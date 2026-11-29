@@ -458,14 +458,13 @@ function UpcomingList({ games, lga, context, injuries, onTeamPick }) {
           return (
             <div key={g.gameId} id={gameAnchor(g)} className="scroll-mt-3">
               {/* Fixed-width columns so every line's @ lines up; the TV
-                  listing takes what's left and wraps rather than squeezing
-                  the teams or cutting channels off. */}
+                  listing takes what's left, on one line. */}
               <div className="flex items-center gap-2 text-xs">
                 <span className="tabular-nums text-[10px] text-stone-500 w-14 shrink-0 whitespace-nowrap">{timeStr}</span>
                 <span className="w-[4.5rem] shrink-0 whitespace-nowrap">{tag(g.away)}</span>
                 <span className="text-stone-400 shrink-0">@</span>
                 <span className="w-[4.5rem] shrink-0 whitespace-nowrap">{tag(g.home)}</span>
-                <span className="flex-1 min-w-0 text-right text-[9px] leading-tight uppercase tracking-wider text-stone-500 break-words">{tv}</span>
+                <span className="flex-1 min-w-0 text-right text-[9px] uppercase tracking-wider text-stone-500 truncate">{tv}</span>
               </div>
               {open[g.gameId] && (
                 <PregameCard key={open[g.gameId]} g={g} tri={open[g.gameId]} lga={lga} context={context} injuries={injuries}
