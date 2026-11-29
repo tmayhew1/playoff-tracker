@@ -126,3 +126,14 @@ test("days step across months and years", () => {
   assert.equal(addDays("2027-01-01", -1), "2026-12-31");
   assert.equal(addDays("2026-10-21", -7), "2026-10-14");
 });
+
+test("the ESPN scoreboard: a game on local channels only reads League Pass", () => {
+  const ev = espnEvent("401800020", "pre", "ORL", "DET", { tip: "2026-11-29T20:00Z" });
+  ev.competitions[0].geoBroadcasts = [
+    { type: { shortName: "TV" }, market: { type: "Home" }, media: { shortName: "FanDuel SN DET" } },
+    { type: { shortName: "TV" }, market: { type: "Away" }, media: { shortName: "FanDuel SN FL" } },
+  ];
+  ev.competitions[0].broadcasts = [{ market: "home", names: ["FanDuel SN DET"] }];
+  const { games } = parseEspnScoreboard({ day: { date: "2026-11-29" }, events: [ev] });
+  assert.deepEqual(games[0].broadcasters, ["League Pass"]);
+});

@@ -73,12 +73,14 @@ export function parseEspnScoreboard(data) {
       const rec = (c.records || []).find((r) => r.type === "total" || r.name === "overall") || c.records?.[0];
       return { tri: toNba(c.team?.abbreviation || ""), score: Number(c.score) || 0, record: rec?.summary || null };
     };
-    // National TV only, the way /api/scores reads the NBA schedule.
+    // National TV when there is any, the way /api/scores reads the NBA
+    // schedule; a game on local channels only reads "League Pass", which
+    // carries every out-of-market game, so each line stays short.
     const national = (comp.geoBroadcasts || [])
-      .filter((b) => b.market?.type === "National")
+      .filter((b) => b.market?.type === "National" && !/radio/i.test(b.type?.shortName || ""))
       .map((b) => b.media?.shortName)
       .filter(Boolean);
-    const broadcasters = national.length ? national : (comp.broadcasts || []).flatMap((b) => b.names || []);
+    const broadcasters = national.length ? national : ["League Pass"];
     const halftime = st.type?.name === "STATUS_HALFTIME";
     const endOfPeriod = st.type?.name === "STATUS_END_PERIOD";
     games.push({
