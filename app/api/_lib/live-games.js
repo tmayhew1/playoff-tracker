@@ -73,12 +73,24 @@ export function parseEspnScoreboard(data) {
       const rec = (c.records || []).find((r) => r.type === "total" || r.name === "overall") || c.records?.[0];
       return { tri: toNba(c.team?.abbreviation || ""), score: Number(c.score) || 0, record: rec?.summary || null };
     };
-    // National TV only, the way /api/scores reads the NBA schedule.
-    const national = (comp.geoBroadcasts || [])
-      .filter((b) => b.market?.type === "National")
+    // National TV when there is any, the way /api/scores reads the NBA
+    // schedule; otherwise the local channels, home market first. ESPN lists
+    // some games' local channels only in geoBroadcasts, others only in
+    // broadcasts, so both are read. Radio is skipped.
+    const geo = (comp.geoBroadcasts || []).filter((b) => !/radio/i.test(b.type?.shortName || ""));
+    const inMarket = (type) => geo
+      .filter((b) => (b.market?.type || "").toLowerCase() === type)
       .map((b) => b.media?.shortName)
       .filter(Boolean);
-    const broadcasters = national.length ? national : (comp.broadcasts || []).flatMap((b) => b.names || []);
+    const listed = (market) => (comp.broadcasts || [])
+      .filter((b) => (b.market || "").toLowerCase() === market)
+      .flatMap((b) => b.names || []);
+    const national = inMarket("national");
+    const broadcasters = national.length ? national : [
+      ...inMarket("home"), ...listed("home"),
+      ...inMarket("away"), ...listed("away"),
+      ...(comp.broadcasts || []).filter((b) => !["home", "away", "national"].includes((b.market || "").toLowerCase())).flatMap((b) => b.names || []),
+    ];
     const halftime = st.type?.name === "STATUS_HALFTIME";
     const endOfPeriod = st.type?.name === "STATUS_END_PERIOD";
     games.push({
