@@ -5,8 +5,7 @@ import { withTeamContext } from "../_lib/team-context";
 import { projectRookies, rookieClassNames } from "../_lib/rookies";
 import { mergeInjuries, parseEspnInjuries, withInjuries } from "../../lib/injuries";
 import { lgaForSeason, valueAdd } from "../../scoring";
-import { seasonToDate, withFinals } from "../_lib/season-to-date";
-import { unbakedGames } from "../_lib/unbaked-games";
+import { seasonToDateWithFinals } from "../_lib/season-to-date";
 import { withSeasonToDate } from "../_lib/in-season";
 
 export const runtime = "nodejs";
@@ -181,20 +180,6 @@ async function readInjuries() {
     return JSON.parse(await readFile(join(process.cwd(), "app", "data", "injuries.json"), "utf8"));
   } catch {
     return null;
-  }
-}
-
-// The baked season so far, with tonight's finals (and any day the bake has
-// missed) on top; just the bake when ESPN can't be reached.
-async function seasonToDateWithFinals(season) {
-  const toDate = await seasonToDate(season);
-  if (!toDate || toDate.complete) return toDate;
-  try {
-    const { games, pending } = await unbakedGames(season, toDate.through, { finalOnly: true });
-    const out = await withFinals(toDate, games);
-    return out === toDate ? toDate : { ...out, partial: pending.includes(out.through) };
-  } catch {
-    return toDate;
   }
 }
 

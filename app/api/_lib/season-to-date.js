@@ -1,7 +1,8 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { aliasedName, normalizeName } from "../../lib/format";
-import { gamesWithBoxes, playerTotals, teamRecords, withGames } from "../../lib/season-to-date";
+import { gamesWithBoxes, playerTotals, teamRecords, wholeDayFinals, withGames } from "../../lib/season-to-date";
+import { unbakedGames } from "./unbaked-games";
 
 // The season in progress from its baked box scores (lib/season-to-date.js),
 // read off disk: the player totals /api/regular-season serves while
@@ -49,6 +50,30 @@ export async function withFinals(toDate, finals) {
     ...toDate, through, baked: toDate.through, finals: added, games,
     players: await withIds(playerTotals(games), toDate.season), records: teamRecords(games),
   };
+}
+
+// The baked season so far with every game ESPN has as final since the bake on
+// top (and any day the bake has missed) — just the bake when ESPN can't be
+// reached. Shared by /api/projections (the Look Ahead) and /api/regular-season
+// (the season totals the breakdowns' "Reg. Season Avg" ticks read), so a
+// season line never trails the month tables, which load those days live.
+// `partial` marks a `through` day whose slate isn't all final yet.
+//
+// `wholeDays` takes only days whose every game is final, stopping at the first
+// that isn't, so `through` stays a clean edge: the leaderboard tops these
+// totals up with /api/regular-season/live from the day AFTER `through`, and a
+// day half-added here would drop its games still being played from the board.
+export async function seasonToDateWithFinals(season, { wholeDays = false } = {}) {
+  const toDate = await seasonToDate(season);
+  if (!toDate || toDate.complete) return toDate;
+  try {
+    const { games: finals, pending } = await unbakedGames(season, toDate.through, { finalOnly: true });
+    const games = wholeDays ? wholeDayFinals(finals, pending) : finals;
+    const out = await withFinals(toDate, games);
+    return out === toDate ? toDate : { ...out, partial: pending.includes(out.through) };
+  } catch {
+    return toDate;
+  }
 }
 
 // The box scores have names only; basketball-reference's slug and position

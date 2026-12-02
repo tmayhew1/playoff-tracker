@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { gamesWithBoxes, inSeasonLga, inSeasonUsageModel, playerTotals, teamDefense, teamRecords, withGames } from "../app/lib/season-to-date.js";
+import { gamesWithBoxes, inSeasonLga, inSeasonUsageModel, playerTotals, teamDefense, teamRecords, wholeDayFinals, withGames } from "../app/lib/season-to-date.js";
 import { addRows, missShrink, updatePlayer, updateTeam } from "../app/lib/in-season.js";
 import { simulateAwards } from "../app/lib/projection-model.js";
 import { playoffsBegun, seasonOf } from "../app/lib/regular-season-games.js";
@@ -198,6 +198,19 @@ test("tonight's finals join the season so far once, in date order", () => {
   assert.equal(bos.pts, 60);
   assert.equal(teamRecords(games).BOS.w, 2);
   assert.equal(withGames(baked, []), baked);
+});
+
+test("wholeDayFinals: only the days whose every game is final", () => {
+  const g = (gameId, date) => ({ gameId, date });
+  const finals = [g("1", "2026-11-30"), g("2", "2026-12-01"), g("3", "2026-12-02")];
+  // Nothing pending: every final counts.
+  assert.deepEqual(wholeDayFinals(finals, []).map((x) => x.gameId), ["1", "2", "3"]);
+  // Tonight half-played: tonight's early finals wait, so `through` stays on
+  // the last whole day and the live feed still reads all of tonight.
+  assert.deepEqual(wholeDayFinals(finals, ["2026-12-02"]).map((x) => x.gameId), ["1", "2"]);
+  // A day stuck pending stops the run there, even with later days final.
+  assert.deepEqual(wholeDayFinals(finals, ["2026-12-02", "2026-12-01"]).map((x) => x.gameId), ["1"]);
+  assert.deepEqual(wholeDayFinals(null, ["2026-12-01"]), []);
 });
 
 test("teamDefense: each team's actual defensive rating and stock rates so far", () => {

@@ -34,6 +34,15 @@ export function withGames(games, extra) {
     .sort((a, b) => a.date.localeCompare(b.date) || (a.gameDateTimeUTC || "").localeCompare(b.gameDateTimeUTC || ""));
 }
 
+// `finals` cut back to whole days: only games dated before the first day in
+// `pending` (days with a game not yet final). A caller whose `through` must be
+// a clean edge — everything after it still to be read live — takes these.
+export function wholeDayFinals(finals, pending) {
+  if (!pending?.length) return finals || [];
+  const cut = pending.reduce((m, d) => (d < m ? d : m));
+  return (finals || []).filter((g) => g.date < cut);
+}
+
 // Every player's totals in `games` (from gamesWithBoxes) on or before
 // `through`: the same row shape a baked regular-season-<season>.json carries,
 // keyed by name — the box scores carry no ids. `team` is the last team played
