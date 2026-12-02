@@ -7,6 +7,7 @@
 //   npm run bake:regular-season                          # every season not yet baked, + top up the current one
 //   npm run bake:regular-season -- --season 2024-25 [--season …] [--force]
 //   npm run bake:regular-season -- --max-seasons 5       # stop after five seasons' worth of work
+//   npm run bake:regular-season -- --br-minutes 300      # then up to 300 BR pages of MM:SS minutes (refineMinutes)
 //
 // Per season it writes:
 //   index.json   — { season, through, complete, games: [...], noBox: [...] }:
@@ -27,7 +28,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  BAKED_DIR, packLine, parseScoreboard, seasonMonths,
+  BAKED_DIR, packLine, parseScoreboard, seasonMonths, unpackLine,
 } from "../app/lib/regular-season-games.js";
 import { boxHasMinutes, espnBoxUrls, parseEspnPayload } from "../app/api/_lib/espn-box.js";
 
@@ -546,6 +547,11 @@ export async function bakeSeason(season, { getJson = fetchJson, getText = fetchT
     brAdded: [...new Set([...(prev?.brAdded || []), ...brAdded])].sort(),
     // Games whose box score came from basketball-reference, not ESPN.
     fromBbref: [...new Set([...(prev?.fromBbref || []).filter((id) => !retried.has(id)), ...fromBr])].sort(),
+    // ESPN games whose minutes refineMinutes has replaced with basketball-
+    // reference's (to the second), and the ones BR hasn't answered for yet.
+    // A game whose box was just re-read starts over.
+    brMinutes: (prev?.brMinutes || []).filter((id) => !retried.has(id)),
+    brMinutesMiss: Object.fromEntries(Object.entries(prev?.brMinutesMiss || {}).filter(([id]) => !retried.has(id))),
     source: "espn",
   };
   const boxed = newGames.length - newGames.filter((g) => noBox.has(g.gameId)).length;
@@ -565,12 +571,148 @@ export async function bakeSeason(season, { getJson = fetchJson, getText = fetchT
     : `${season}: +${newGames.length} games (${boxed} with box scores) through ${through}${complete ? ", complete" : ""}; ${games.length} total, ${noBox.size} without a box score${brAdded.length ? `; ${brAdded.length} from basketball-reference's schedule` : ""}${brErrors.length ? `; BR errors: ${brErrors.slice(0, 2).join("; ")}` : ""}`;
 }
 
+// --- Minutes to the second, from basketball-reference ----------------------
+// ESPN gives whole minutes: a 35:42 night is "36" (or "35"), a few seconds at
+// the end of a quarter "0" — and a line with 0 minutes isn't kept at all.
+// Everything VA charges against a player's time (μ·MP, every per-minute
+// baseline) inherits that rounding, about half a minute a game either way.
+// basketball-reference's box scores carry MM:SS, so once a game is baked its
+// minutes are replaced with BR's, player by player:
+//
+//   - matched on the same side by folded name, or by last name (and first
+//     initial) when the two spell it differently, as the BR fallback does;
+//   - only when the points agree and the minutes are within a minute of
+//     ESPN's — anything else is a different line, and ESPN's is kept;
+//   - a BR line ESPN has no line for (its "0 minutes") is added, but only
+//     when every other player on that side matched, so a spelling the
+//     matcher missed can't count one player twice.
+//
+// One BR page per game, at BR's pace (BR_DELAY_MS), so a run spends a
+// `budget` of pages: the season in progress first, newest games first. A game
+// done is listed in index.brMinutes and never asked again; a page BR doesn't
+// have yet is retried on later runs, up to BR_MINUTES_TRIES.
+export const BR_MINUTES_TRIES = 3;
+const MINUTE_SLACK = 1;
+
+// One side's ESPN lines with BR's minutes laid over them. -> { players, changed, added }.
+// `spell(name)` puts an added BR line's name in ESPN's spelling.
+export function overlayMinutes(espnLines, brLines, spell = (n) => n) {
+  const players = espnLines.map((p) => ({ ...p }));
+  const free = new Set(players.map((_, i) => i));
+  const byNorm = new Map();
+  players.forEach((p, i) => { const k = normName(p.name); if (!byNorm.has(k)) byNorm.set(k, i); });
+  const last = (n) => normName((n || "").replace(/[\s,]+(jr|sr|ii|iii|iv)\.?$/i, "").trim().split(/\s+/).pop());
+  const unmatched = [];
+  let changed = 0;
+  for (const br of brLines) {
+    let i = byNorm.get(normName(br.name));
+    if (i == null || !free.has(i)) {
+      let hits = [...free].filter((j) => last(players[j].name) === last(br.name));
+      if (hits.length > 1) hits = hits.filter((j) => normName(players[j].name)[0] === normName(br.name)[0]);
+      i = hits.length === 1 ? hits[0] : null;
+    }
+    if (i == null) { unmatched.push(br); continue; }
+    free.delete(i);
+    const p = players[i];
+    if ((p.pts || 0) !== (br.pts || 0) || Math.abs((p.mp || 0) - br.mp) > MINUTE_SLACK) continue;
+    if (p.mp !== br.mp) { p.mp = Math.round(br.mp * 100) / 100; changed += 1; }
+  }
+  // Every ESPN line accounted for: what's left on BR's side played seconds
+  // ESPN rounded to nothing.
+  const added = free.size === 0 ? unmatched.filter((b) => b.mp > 0) : [];
+  for (const b of added) players.push({ ...b, name: spell(b.name), starter: !!b.starter });
+  return { players, changed, added: added.length };
+}
+
+// Refine one season's baked minutes, spending at most `budget` BR pages.
+// -> { line, used }.
+export async function refineMinutes(season, { getText = fetchText, outDir = OUT_DIR, budget = 0 } = {}) {
+  const dir = path.join(outDir, season);
+  const indexFile = path.join(dir, "index.json");
+  const index = readJson(indexFile);
+  if (!index?.games?.length || budget <= 0) return { line: null, used: 0 };
+  const done = new Set([...(index.brMinutes || []), ...(index.fromBbref || [])]);
+  const noBox = new Set(index.noBox || []);
+  const miss = { ...(index.brMinutesMiss || {}) };
+  const isBrId = (id) => /^\d{9}[A-Z]{3}$/.test(id);
+  const want = index.games
+    .filter((g) => !done.has(g.gameId) && !noBox.has(g.gameId) && !isBrId(g.gameId) && (miss[g.gameId] || 0) < BR_MINUTES_TRIES)
+    .sort((a, b) => b.gameDateTimeUTC.localeCompare(a.gameDateTimeUTC))
+    .slice(0, budget);
+  if (!want.length) return { line: null, used: 0 };
+
+  const months = new Map();
+  const month = (key) => {
+    if (!months.has(key)) months.set(key, readJson(path.join(dir, `${key}.json`)));
+    return months.get(key);
+  };
+  // The season's ESPN spellings, for a line only BR has: the same folded name
+  // anywhere in the season, else the one on that team with his last name.
+  const spelled = new Map(), espnByTeam = new Map();
+  const fromBbref = new Set(index.fromBbref || []);
+  for (const f of fs.readdirSync(dir)) {
+    if (!/^\d{4}-\d{2}\.json$/.test(f)) continue;
+    const mf = month(f.slice(0, 7));
+    for (const [id, gm] of Object.entries(mf?.games || {})) {
+      if (fromBbref.has(id)) continue;
+      for (const side of [gm.home, gm.away]) for (const r of side.players) {
+        const n = mf.names[r[0]], k = normName(n);
+        if (k && !spelled.has(k)) spelled.set(k, n);
+        if (!espnByTeam.has(side.tri)) espnByTeam.set(side.tri, new Set());
+        espnByTeam.get(side.tri).add(n);
+      }
+    }
+  }
+  const touched = new Set();
+  const newlyDone = [];
+  let changed = 0, added = 0, missed = 0;
+  for (const g of want) {
+    const key = g.date.slice(0, 7);
+    const m = month(key);
+    const entry = m?.games?.[g.gameId];
+    if (!entry) continue;
+    let br = null;
+    try {
+      br = await fetchBrBox(g, season, getText, (n) => n);
+    } catch { /* not posted yet, or BR said no: try again next run */ }
+    if (!br) { miss[g.gameId] = (miss[g.gameId] || 0) + 1; missed += 1; continue; }
+    const brSide = { [br.a.tri]: br.a.players, [br.b.tri]: br.b.players };
+    const ni = new Map(m.names.map((n, i) => [n, i]));
+    const nameIndex = (n) => { if (!ni.has(n)) { ni.set(n, m.names.length); m.names.push(n); } return ni.get(n); };
+    for (const s of ["home", "away"]) {
+      const side = entry[s];
+      const lines = side.players.map((r) => unpackLine(r, m.names));
+      const o = overlayMinutes(lines, brSide[side.tri] || [], (n) => espnSpelling(n, side.tri, spelled, espnByTeam));
+      changed += o.changed;
+      added += o.added;
+      side.players = o.players.map((p) => packLine(p, nameIndex));
+    }
+    delete miss[g.gameId];
+    newlyDone.push(g.gameId);
+    touched.add(key);
+  }
+  for (const key of touched) writeJson(path.join(dir, `${key}.json`), months.get(key));
+  writeJson(indexFile, {
+    ...index,
+    brMinutes: [...new Set([...(index.brMinutes || []), ...newlyDone])].sort(),
+    brMinutesMiss: miss,
+  });
+  return {
+    used: want.length,
+    line: `${season}: minutes from basketball-reference for ${newlyDone.length} games (${changed} lines changed, ${added} added)${missed ? `; ${missed} not on BR yet` : ""}`,
+  };
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const force = args.includes("--force");
   const named = args.flatMap((a, i) => (a === "--season" ? [args[i + 1]] : [])).filter((s) => /^\d{4}-\d{2}$/.test(s || ""));
   const maxAt = args.indexOf("--max-seasons");
   const max = maxAt >= 0 ? Number(args[maxAt + 1]) : Infinity;
+  // basketball-reference pages to spend refining minutes (refineMinutes), the
+  // season in progress first. 0 (the default) leaves minutes as ESPN's.
+  const brAt = args.indexOf("--br-minutes");
+  let brBudget = brAt >= 0 ? Number(args[brAt + 1]) || 0 : 0;
   const today = todayEt();
   // The season in progress first, so a daily run always tops it up.
   const targets = named.length ? named : allSeasons(today).reverse();
@@ -590,6 +732,16 @@ async function main() {
       console.error(e.message);
       // In a workflow, also as an annotation, readable without the full log.
       if (process.env.GITHUB_ACTIONS) console.log(`::warning title=${s} not baked::${e.message.replace(/\r?\n/g, " ")}`);
+      continue;
+    }
+    if (brBudget > 0) {
+      try {
+        const { line, used } = await refineMinutes(s, { budget: brBudget });
+        brBudget -= used;
+        if (line) console.log(line);
+      } catch (e) {
+        console.error(`${s}: minutes from basketball-reference — ${e.message}`);
+      }
     }
   }
   if (failed) process.exit(1);
