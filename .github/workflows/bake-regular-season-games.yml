@@ -29,6 +29,10 @@ on:
         description: "Rebake the named seasons even if already baked"
         required: false
         default: "false"
+      br_minutes:
+        description: "basketball-reference box pages to spend replacing ESPN's whole minutes with MM:SS (~3s each; 0 = none)"
+        required: false
+        default: "4500"
 
 concurrency:
   group: bake-regular-season-games-${{ github.ref }}
@@ -57,10 +61,12 @@ jobs:
         env:
           SEASONS: ${{ inputs.seasons }}
           FORCE: ${{ inputs.force }}
+          BR_MINUTES: ${{ inputs.br_minutes }}
         run: |
           args=""
           for s in $SEASONS; do args="$args --season $s"; done
           if [ "$FORCE" = "true" ]; then args="$args --force"; fi
+          if [ -n "$BR_MINUTES" ]; then args="$args --br-minutes $BR_MINUTES"; fi
           node --import ./scripts/node/register.mjs --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
             scripts/bake-regular-season-games.mjs $args
 

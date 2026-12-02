@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { allSeasons, BAKE_VERSION, bakeSeason, brTri, espnSpelling, etInstant, normName, parseBrSchedule, seasonDays, seasonOf } from "../scripts/bake-regular-season-games.mjs";
+import { allSeasons, BAKE_VERSION, BR_MINUTES_TRIES, bakeSeason, brTri, overlayMinutes, refineMinutes, espnSpelling, etInstant, normName, parseBrSchedule, seasonDays, seasonOf } from "../scripts/bake-regular-season-games.mjs";
 import { bakedThrough, unpackMonth } from "../app/lib/regular-season-games.js";
 
 const ev = (id, date, home, hs, away, as, { type = 2, completed = true, state } = {}) => ({
@@ -430,4 +430,88 @@ test("a season whose schedule check can't be read stays unchecked, and too many 
   const log = await bakeSeason("1999-00", { ...espn(days, { brPages: { "NBA_2000_games-april.html": many } }), outDir: out2, today: "2026-10-17" });
   assert.match(log, /BR errors: schedule: 41 games not matched/);
   assert.equal(read(out2, "1999-00", "index.json").brAdded.length, 0);
+});
+
+// A basketball-reference box page with each line's minutes and points given:
+// rows of [name, "MM:SS", pts], or "RESERVES".
+const brMinutesPage = (sides) => sides.map(([tri, rows]) => `<table id="box-${tri}-game-basic"><tbody>${
+  rows.map((r) => (r === "RESERVES"
+    ? `<tr class="thead"><th>Reserves</th></tr>`
+    : `<tr><th data-stat="player">${r[0]}</th><td data-stat="mp">${r[1]}</td><td data-stat="pts">${r[2]}</td></tr>`)).join("")
+}</tbody></table>`).join("");
+
+test("overlayMinutes: BR's seconds where the line agrees, ESPN's where it doesn't", () => {
+  const espnLines = [
+    { name: "Nikola Jokić", mp: 36, pts: 30 },
+    { name: "Jeff Green", mp: 20, pts: 8 },
+    { name: "Off Line", mp: 30, pts: 10 },
+  ];
+  const o = overlayMinutes(espnLines, [
+    { name: "Nikola Jokic", mp: 35.7, pts: 30 },  // accent folded
+    { name: "Jeffery Green", mp: 19.6, pts: 8 },  // last name, same initial
+    { name: "Off Line", mp: 32.5, pts: 10 },      // 2.5 min apart: not the same line
+    { name: "Garbage Time", mp: 0.4, pts: 0 },    // ESPN's "0 minutes"
+  ]);
+  assert.deepEqual(o.players.map((p) => [p.name, p.mp]), [["Nikola Jokić", 35.7], ["Jeff Green", 19.6], ["Off Line", 30], ["Garbage Time", 0.4]]);
+  assert.deepEqual([o.changed, o.added], [2, 1]);
+  assert.equal(espnLines[0].mp, 36, "the ESPN lines aren't changed in place");
+
+  // Points disagree: kept. A BR line nobody matched while an ESPN line is
+  // still unaccounted for is a spelling miss, not a new player: not added.
+  const p = overlayMinutes([{ name: "A Player", mp: 30, pts: 12 }, { name: "Odd Spelling", mp: 10, pts: 2 }],
+    [{ name: "A Player", mp: 30.2, pts: 14 }, { name: "Different Person", mp: 10.1, pts: 2 }]);
+  assert.deepEqual(p.players.map((x) => [x.name, x.mp]), [["A Player", 30], ["Odd Spelling", 10]]);
+  assert.deepEqual([p.changed, p.added], [0, 0]);
+});
+
+test("refineMinutes lays BR's minutes over a baked season, once per game, and a top-up keeps them", async () => {
+  const out = tmp();
+  process.env.BR_DELAY_MS = "0";
+  const days = {
+    20261021: [ev("701", "2026-10-21T23:30Z", "BOS", 110, "MIA", 104)],
+    20261022: [ev("702", "2026-10-22T23:30Z", "CLE", 99, "ORL", 97)],
+  };
+  await bakeSeason("2026-27", { ...espn(days), outDir: out, today: "2026-10-23" });
+
+  const pages = [];
+  const getText = async (url) => {
+    pages.push(url.split("/").pop());
+    if (url.endsWith("202610210BOS.html")) {
+      return brMinutesPage([
+        ["MIA", [["MIA Star", "36:20", 28], "RESERVES", ["Shared Name", "12:30", 4], ["Deep Bench", "0:24", 0]]],
+        ["BOS", [["BOS Star", "35:42", 28], "RESERVES", ["Shared Name", "12:30", 4]]],
+      ]);
+    }
+    throw new Error("HTTP 404"); // 702 isn't posted yet
+  };
+  const r = await refineMinutes("2026-27", { getText, outDir: out, budget: 5 });
+  assert.equal(r.used, 2);
+  assert.match(r.line, /for 1 games \(2 lines changed, 1 added\); 1 not on BR yet/);
+  assert.deepEqual(pages, ["202610220CLE.html", "202610210BOS.html"], "newest game first");
+
+  const g = unpackMonth(read(out, "2026-27", "2026-10.json")).get("701");
+  assert.deepEqual(g.home.players.map((p) => [p.name, p.mp]), [["BOS Star", 35.7], ["Shared Name", 12.5]]);
+  assert.deepEqual(g.away.players.map((p) => [p.name, p.mp, p.starter]), [["MIA Star", 36.33, true], ["Shared Name", 12.5, false], ["Deep Bench", 0.4, false]]);
+  let index = read(out, "2026-27", "index.json");
+  assert.deepEqual(index.brMinutes, ["701"]);
+  assert.deepEqual(index.brMinutesMiss, { 702: 1 });
+
+  // The next night's top-up keeps the refined lines and the bookkeeping.
+  days[20261023] = [ev("703", "2026-10-23T23:30Z", "NY", 101, "PHI", 100)];
+  await bakeSeason("2026-27", { ...espn(days), outDir: out, today: "2026-10-24" });
+  index = read(out, "2026-27", "index.json");
+  assert.deepEqual(index.brMinutes, ["701"]);
+  assert.deepEqual(index.brMinutesMiss, { 702: 1 });
+  assert.equal(unpackMonth(read(out, "2026-27", "2026-10.json")).get("701").home.players[0].mp, 35.7);
+
+  // Done games aren't asked again; a missing page is given up after a few tries.
+  for (let i = 0; i < BR_MINUTES_TRIES + 1; i++) await refineMinutes("2026-27", { getText, outDir: out, budget: 5 });
+  assert.equal(pages.filter((x) => x === "202610210BOS.html").length, 1);
+  assert.equal(pages.filter((x) => x === "202610220CLE.html").length, BR_MINUTES_TRIES);
+  assert.equal(read(out, "2026-27", "index.json").brMinutesMiss[702], BR_MINUTES_TRIES);
+
+  // No budget, no pages.
+  pages.length = 0;
+  assert.equal((await refineMinutes("2026-27", { getText, outDir: out, budget: 0 })).used, 0);
+  assert.equal(pages.length, 0);
 });

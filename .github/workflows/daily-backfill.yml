@@ -87,10 +87,13 @@ jobs:
       # last night, for the Explore tab's month sections (and a retry of any
       # box score ESPN was missing). Finished seasons are skipped, so outside
       # the season this writes nothing. Never fatal: the page asks ESPN live
-      # for any day the bake hasn't reached.
+      # for any day the bake hasn't reached. Then up to 300 basketball-
+      # reference box pages (~16 min at BR's pace) replace ESPN's whole-minute
+      # MP with BR's MM:SS: last night's games first, then the rest of the
+      # season, then past seasons a few hundred games a day.
       - name: Bake regular-season games
         continue-on-error: true
-        run: node --import ./scripts/node/register.mjs --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/bake-regular-season-games.mjs --max-seasons 2
+        run: node --import ./scripts/node/register.mjs --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/bake-regular-season-games.mjs --max-seasons 2 --br-minutes 300
 
       # The season in progress's league baseline, measured from the box scores
       # just baked and shrunk toward last season's while the sample is thin
