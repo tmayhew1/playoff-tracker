@@ -69,7 +69,7 @@ hint is permanent (c).
 *Proposed (9):* `Per-game Defense VA · combined (RS+PO), ≥16 G` — with the
 column renamed `DEF VA` / `STK/G` and the tap hint moved to the row `title`.
 
-**Yours:**
+**Yours:** `Per-game value added {on defense / on the boards / via playmaking / via scoring} among {combined (reg. seas + playoffs) seasons / reg. seasons / playoff runs} with {16+} G • tap a player for more` — done
 
 ---
 

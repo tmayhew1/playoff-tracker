@@ -45,6 +45,36 @@ const SCATTER_AXES = {
   "Defense": ["Blocks", "Steals"],
 };
 
+// Fine-print phrasing under the context card's ranking: what the value added
+// comes from, and which pool it ranks against.
+const VA_SOURCE = {
+  "Defense": "on defense", "Rebounding": "on the boards",
+  "Passing": "via playmaking", "Scoring": "via scoring",
+  "Points": "via scoring volume", "2-Pointers": "on 2-pointers",
+  "3-Pointers": "on 3-pointers", "Free Throws": "on free throws",
+  "D Rebounds": "from defensive rebounding", "O Rebounds": "from offensive rebounding",
+  "D Rating": "estimated from defensive rating",
+  // Shot-distance bars on the Scoring card (keyed by their bar label).
+  "FT": "on free throws", "Rim": "on rim (0-3 ft) attempts",
+  "Float": "on floater (3-10 ft) attempts", "Mid": "on short mid range (10-16 ft) attempts",
+  "Deep Mid": "on deep mid range (16+ ft) attempts", "3PT": "on 3-pointers", "2PT": "on 2-pointers",
+  // The Scoring card's two roll-up bars.
+  "Eff": "based on shot value efficiency (vs. league-avg. FT, 2P, 3P)",
+  "Impact": "based on shot zone efficiency (vs. league-avg. FT, 3P, and at each 2P shot distance)",
+};
+const vaSource = (key) => VA_SOURCE[key]
+  || `from ${/^[A-Z][a-z]/.test(key) && key !== "D Rating" ? key.toLowerCase() : key}`;
+// Same line on a shot-distribution disc, keyed by the disc's zone.
+const SHARE_SOURCE = {
+  ft: "resulting in free throws", z03: "at the rim (0-3 ft)", z310: "from 3-10 ft",
+  z1016: "from 10-16 ft", z16xp: "from 16+ ft", tp: "from 3", two: "from 2",
+};
+const SCOPE_POOL = {
+  combined: "combined (reg. seas + playoffs) seasons",
+  regular: "reg. seasons",
+  playoff: "playoff runs",
+};
+
 const SEG_SUB = {
   "Points": "PTS", "2-Pointers": "2P", "3-Pointers": "3P", "Free Throws": "FT",
   "Assists": "AST", "Turnovers": "TOV", "D Rebounds": "DRB", "O Rebounds": "ORB",
@@ -1418,7 +1448,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
         ))}
         {/* Fixed two-line height so toggling total↔per-game (which reflows
             "total"/"per-game" across the line break) never shifts the page. */}
-        <div className="text-[8px] italic text-stone-400 mt-0.5 px-1 leading-[1.3] min-h-[2.6em]">Ranked by {shareMode ? metricLabel : `${perGame ? "per-game" : "total"} ${metricLabel} VA`} among {d.attFloor ? `${d.N} qualified ${scopeNoun} players, attempts ≥ ${d.attFloor}` : `${scopeNoun} players with ≥${d.floor} G`} ({selSeg ? `${metricLabel} = ${selSeg.note}` : `${short} = ${rateKind === "total" ? "total" : `${rateKind === "perG" ? "per-game" : "per-36"} rate`}`}) · tap a player for their card.</div>
+        <div className="text-[8px] italic text-stone-400 mt-0.5 px-1 leading-[1.3] min-h-[2.6em]">{shareMode ? `Share of attempts ${SHARE_SOURCE[selSeg.zone] || `from ${selSeg.sub}`}` : `${rateKind === "total" ? "Total" : rateKind === "per36" ? "Per-36" : "Per-game"} value added ${vaSource(selSeg ? (selSeg.cat || selSeg.sub) : catKey)}`} among {SCOPE_POOL[context.scope] || SCOPE_POOL.playoff} with {d.attFloor ? `${d.attFloor}+ attempts` : `${d.floor}+ G`} • tap a player for more</div>
       </div>
 
       {/* View 2 — the split row. Every Basic group card fans its total out into
