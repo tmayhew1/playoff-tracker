@@ -16,6 +16,7 @@ import { useCompareReport } from "../lib/share-state";
 import { useSeasonSoFar } from "../lib/season-so-far";
 import { CategoryContext } from "./category-context";
 import { AwardBoxes, useAwardBoxes } from "./award-boxes";
+import { useAutoView } from "../lib/use-wide";
 
 
 export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS, rate = false, gameNumber, gameSeries, byGame, gameContext, partitions, onPrev, onNext, useTeamColor = false, breakdownTitle, gameTileLabel = "Game", enableSeriesDrill = false, regularSeasonTotals = null, playerConf = null, context = null, season = null, defScope = "rs", showDRating = true, pendingCompare = null, onCompareHandled = null, leadChart = null, singleGame = false, display = null, onDisplayChange = null, seasonSoFar: seasonWant = null, rates = false, onOpenGame = null }) {
@@ -31,9 +32,11 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
   const [ownCategory, setOwnCategory] = useState(null);
   // "basic" folds the ten categories into the four Scoring/Passing/
   // Rebounding/Defense buckets with summed VA; "detail" is the full list.
-  // A `singleGame` card (the Live tab's) is always the full list, headed by
+  // Untapped (null) it follows the screen: Basic on a narrow one, By Category
+  // on a wide one, so turning a phone sideways opens the full list. A
+  // `singleGame` card (the Live tab's) is always the full list, headed by
   // its game number and minutes.
-  const [ownView, setOwnView] = useState(singleGame ? "detail" : "basic");
+  const [ownView, setOwnView] = useState(singleGame ? "detail" : null);
   // Per-36 vs per-game normalization for the counting-stat labels (PTS,
   // AST, DRB, etc.). Only meaningful in multi-game series/playoff views;
   // hidden in the single-game drill-in where raw counts are shown.
@@ -51,7 +54,9 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
   };
   const selectedCategory = toggles.category;
   const setSelectedCategory = (c) => setDisplay({ category: c });
-  const viewMode = toggles.view;
+  // Turning the phone hands Basic / By Category back to the screen.
+  const autoView = useAutoView(() => { if (!singleGame) setDisplay({ view: null, category: null }); });
+  const viewMode = toggles.view || autoView;
   const switchView = (m) => setDisplay({ view: m, category: null });
   const rateMode = toggles.rate;
   const setRateMode = (r) => setDisplay({ rate: r });
@@ -753,7 +758,10 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
   const [rateMode, setRateMode] = useState("perG");
   const [openCat, setOpenCat] = useState(null);
   // "basic" folds the ten categories into Scoring/Passing/Rebounding/Defense.
-  const [viewMode, setViewMode] = useState("basic");
+  // Untapped (null) it follows the screen, as VABreakdown's does.
+  const [tappedView, setViewMode] = useState(null);
+  const autoView = useAutoView(() => { setViewMode(null); setOpenCat(null); });
+  const viewMode = tappedView || autoView;
   // Head-to-head comparison against another player-season from the same scope.
   const [compare, setCompare] = useState(null);
   // Into the page's link, when this breakdown is a board's open row.

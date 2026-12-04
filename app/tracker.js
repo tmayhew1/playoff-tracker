@@ -307,13 +307,18 @@ function ShareButton({ query }) {
     <button
       type="button"
       onClick={onShare}
-      aria-label="Share a link to this view"
-      className="shrink-0 ml-1 flex items-center gap-1 pl-2 pr-1 py-2 text-[11px] font-bold uppercase tracking-widest text-stone-500 border-l border-stone-300 hover:text-stone-900"
+      aria-label={copied ? "Link copied" : "Share a link to this view"}
+      title={copied ? "Link copied" : "Share"}
+      className="shrink-0 ml-1 flex items-center px-2 py-2 text-stone-500 border-l border-stone-300 hover:text-stone-900"
     >
-      <svg aria-hidden="true" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 10V2M4.5 5.5 8 2l3.5 3.5M3 9v4.5h10V9" />
+      {/* Icon only, to save room in the tab row; a check stands in for
+          "Copied" so the button keeps its width. */}
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        {copied
+          ? <path d="M3 8.5 6.5 12 13 4.5" />
+          : <path d="M8 10V2M4.5 5.5 8 2l3.5 3.5M3 9v4.5h10V9" />}
       </svg>
-      {copied ? "Copied" : "Share"}
+      <span className="sr-only" aria-live="polite">{copied ? "Link copied" : ""}</span>
     </button>
   );
 }
