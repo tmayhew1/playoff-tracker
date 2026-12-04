@@ -50,6 +50,10 @@ const SCATTER_AXES = {
 const VA_SOURCE = {
   "Defense": "on defense", "Rebounding": "on the boards",
   "Passing": "via playmaking", "Scoring": "via scoring",
+  "Points": "via scoring volume", "2-Pointers": "on 2-pointers",
+  "3-Pointers": "on 3-pointers", "Free Throws": "on free throws",
+  "D Rebounds": "from defensive rebounding", "O Rebounds": "from offensive rebounding",
+  "D Rating": "estimated from defensive rating",
 };
 const vaSource = (key) => VA_SOURCE[key]
   || `from ${/^[A-Z][a-z]/.test(key) && key !== "D Rating" ? key.toLowerCase() : key}`;
