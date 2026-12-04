@@ -98,6 +98,13 @@ const CAREER_NEUTRAL = "#d6d3d1";
 // moment that gap closes, which is the rule: no bar when the dots touch.
 const PCT_DOT_PX = 10;
 
+// Games played can be fractional (a projected or pro-rated season, e.g.
+// 69.999); show the whole games reached with a "+" rather than the decimal.
+const formatGames = (gp) => {
+  const g = gp || 0;
+  return Number.isInteger(g) ? `${g}` : `${Math.floor(g)}+`;
+};
+
 
 // Head-to-head comparison of two player-seasons, each measured against their
 // OWN season's league baselines (era-fair). Three pieces: a category-win
@@ -840,8 +847,8 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
     <span style={{ color }}>
       <span className="font-semibold">{shortName(r.name)}</span>{" "}
       {r.multi
-        ? `${r.seasons.length} seasons · ${r.gp} G`
-        : `${seasonTag(r.season)} · ${r.gp || 0} G`}
+        ? `${r.seasons.length} seasons · ${formatGames(r.gp)} G`
+        : `${seasonTag(r.season)} · ${formatGames(r.gp)} G`}
     </span>
   );
 
@@ -1020,7 +1027,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
                         played in — two players at the same PTS/G off 34 and 22
                         MPG aren't the same scorer, and PTS/36 below only reads
                         as a projection once you can see how far it reaches. */}
-                    <div className="text-[8px] text-stone-400 text-right leading-tight">{rowSeasonLabel(row)} · {row.gp || 0} G</div>
+                    <div className="text-[8px] text-stone-400 text-right leading-tight">{rowSeasonLabel(row)} · {formatGames(row.gp)} G</div>
                     {anyMinutes && (
                       <div className="text-[8px] text-stone-400 text-right leading-tight whitespace-nowrap">
                         {row.mp > 0 ? `${(row.mp / (row.gp || 1)).toFixed(1)} MPG` : " "}
