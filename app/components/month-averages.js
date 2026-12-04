@@ -37,7 +37,7 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
   // Tap Player, then a name, to open that player's season in By Player.
   const arm = usePlayerArm();
   const year = month.key.slice(0, 4);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [boxes, setBoxes] = useState(() => peekBoxes(season, month));
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState(null);
@@ -252,7 +252,8 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
   useEffect(() => {
     if (!focusName) return;
     if (error) { onFocusHandled?.(); return; }
-    if (!rows) return;
+    // Collapsed by default: a jump to a player opens the board, which loads it.
+    if (!rows) { setOpen(true); return; }
     const key = normalizeName(focusName);
     const hit = rows.find((r) => normalizeName(r.name) === key && (!team || r.team === team));
     if (hit) {
