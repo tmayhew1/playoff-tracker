@@ -54,6 +54,10 @@ const VA_SOURCE = {
   "3-Pointers": "on 3-pointers", "Free Throws": "on free throws",
   "D Rebounds": "from defensive rebounding", "O Rebounds": "from offensive rebounding",
   "D Rating": "estimated from defensive rating",
+  // Shot-distance bars on the Scoring card (keyed by their bar label).
+  "FT": "on free throws", "Rim": "on rim (0-3 ft) attempts",
+  "Float": "on floater (3-10 ft) attempts", "Mid": "on short mid range (10-16 ft) attempts",
+  "Deep Mid": "on deep mid range (16+ ft) attempts", "3PT": "on 3-pointers", "2PT": "on 2-pointers",
 };
 const vaSource = (key) => VA_SOURCE[key]
   || `from ${/^[A-Z][a-z]/.test(key) && key !== "D Rating" ? key.toLowerCase() : key}`;
