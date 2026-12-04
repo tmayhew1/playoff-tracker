@@ -58,6 +58,9 @@ const VA_SOURCE = {
   "FT": "on free throws", "Rim": "on rim (0-3 ft) attempts",
   "Float": "on floater (3-10 ft) attempts", "Mid": "on short mid range (10-16 ft) attempts",
   "Deep Mid": "on deep mid range (16+ ft) attempts", "3PT": "on 3-pointers", "2PT": "on 2-pointers",
+  // The Scoring card's two roll-up bars.
+  "Eff": "based on shot value efficiency (vs. league-avg. FT, 2P, 3P)",
+  "Impact": "based on shot zone efficiency (vs. league-average FT, 3P, and at each 2P shot distance)",
 };
 const vaSource = (key) => VA_SOURCE[key]
   || `from ${/^[A-Z][a-z]/.test(key) && key !== "D Rating" ? key.toLowerCase() : key}`;
