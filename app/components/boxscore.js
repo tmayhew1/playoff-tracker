@@ -230,6 +230,17 @@ export function BoxscoreTable({ rows: rowsIn, sections, expandedKey, setExpanded
 }
 
 
+// How long to wait before asking again for a live box that trails the
+// scoreboard (see GameBanner's loadBox): one entry per retry.
+const BOX_CATCHUP = [3000, 6000, 12000];
+
+// True when either team's players' points in `box` add up to less than that
+// team's score on the scoreboard — the box is from an earlier moment.
+export function boxBehind(box, score) {
+  const pts = (side) => (box?.[side]?.players || []).reduce((n, p) => n + (Number(p.pts) || 0), 0);
+  return pts("home") < (score.home || 0) || pts("away") < (score.away || 0);
+}
+
 // `boxSrc: "espn"` sends the box-score request straight to ESPN, for games
 // whose id is an ESPN event id (the live NBA CDN only 404s on those).
 // `boxLoader`, when given, is asked first and resolves to the box score or
@@ -273,45 +284,73 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
   onBoxRef.current = onBox;
   useEffect(() => { onBoxRef.current?.(box); }, [box]);
 
-  const loadBox = useCallback(async () => {
+  const isLive = liveGame?.gameStatus === 2;
+  const isFinal = liveGame?.gameStatus === 3;
+
+  // A live box follows the scoreboard, not a timer of its own: whatever
+  // moves the score, clock, period or status (the parent's poll) reloads
+  // the box, so the player lines never sit on an older moment than the
+  // score above them. The key also rides on the request URL, so the edge
+  // cache can't answer a newer scoreboard with a box it cached earlier.
+  const syncKey = isLive
+    ? [liveGame.gameStatus, liveGame.gameStatusText, liveGame.period, liveGame.gameClock, liveGame.home?.score, liveGame.away?.score].join("|")
+    : null;
+  const bannerScore = isLive ? { home: liveGame.home?.score ?? 0, away: liveGame.away?.score ?? 0 } : null;
+  const bannerScoreRef = useRef(bannerScore);
+  bannerScoreRef.current = bannerScore;
+  // Only the newest request may land: a slow answer for an older key must
+  // not overwrite a box already loaded for a newer one.
+  const loadSeq = useRef(0);
+  const retryTimer = useRef(null);
+  useEffect(() => () => clearTimeout(retryTimer.current), []);
+
+  const loadBox = useCallback(async (key = "", attempt = 0) => {
     if (!liveGame?.gameId) return;
-    setLoading(true);
+    const seq = ++loadSeq.current;
+    clearTimeout(retryTimer.current);
+    if (attempt === 0) setLoading(true);
     setError(null);
     try {
       const baked = boxLoaderRef.current ? await boxLoaderRef.current().catch(() => null) : null;
+      if (seq !== loadSeq.current) return;
       if (baked) {
         setBox(baked);
         return;
       }
       const dq = liveGame.gameCode ? `&date=${liveGame.gameCode}` : "";
       const sq = boxSrc ? `&src=${boxSrc}` : "";
-      const lq = liveGame.gameStatus === 2 ? "&live=1" : "";
+      const lq = liveGame.gameStatus === 2 ? `&live=1&v=${encodeURIComponent(key)}${attempt ? `&r=${attempt}` : ""}` : "";
       const res = await fetch(`/api/boxscore?gameId=${liveGame.gameId}${dq}${sq}${lq}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`${res.status}`);
       const data = await res.json();
       if (data.error) throw new Error(data.error);
+      if (seq !== loadSeq.current) return;
       setBox(data);
+      // The box feed can trail the scoreboard by a few seconds. If its
+      // players' points still add up to less than the score on the banner,
+      // ask again shortly (a fresh URL each time, past the edge cache).
+      const want = bannerScoreRef.current;
+      if (want && attempt < BOX_CATCHUP.length && boxBehind(data, want)) {
+        retryTimer.current = setTimeout(() => loadBox(key, attempt + 1), BOX_CATCHUP[attempt]);
+      }
     } catch (e) {
+      if (seq !== loadSeq.current) return;
       setError(e.message || "Load failed");
     } finally {
-      setLoading(false);
+      if (seq === loadSeq.current && attempt === 0) setLoading(false);
     }
   }, [liveGame?.gameId, liveGame?.gameCode, liveGame?.gameStatus, boxSrc]);
-
-  const isLive = liveGame?.gameStatus === 2;
-  const isFinal = liveGame?.gameStatus === 3;
 
   useEffect(() => {
     if (staticBox || !liveGame?.gameId) return; // historical box is supplied inline
     if (isLive) {
-      loadBox();
-      const id = setInterval(loadBox, 45000);
-      return () => clearInterval(id);
+      loadBox(syncKey);
+      return;
     }
     if (isFinal && (expanded || teamFilter || finalTop5)) {
       loadBox();
     }
-  }, [staticBox, liveGame?.gameId, isLive, isFinal, expanded, teamFilter, finalTop5, loadBox]);
+  }, [staticBox, liveGame?.gameId, isLive, isFinal, syncKey, expanded, teamFilter, finalTop5, loadBox]);
 
   const { home, away, gameStatus, gameStatusText, gameId, gameDateTimeUTC, period, gameClock } = liveGame;
   const canExpand = !!gameId && (isLive || isFinal);
