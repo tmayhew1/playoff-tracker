@@ -232,13 +232,34 @@ export function BoxscoreTable({ rows: rowsIn, sections, expandedKey, setExpanded
 
 // How long to wait before asking again for a live box that trails the
 // scoreboard (see GameBanner's loadBox): one entry per retry.
-const BOX_CATCHUP = [3000, 6000, 12000];
+const BOX_CATCHUP = [3000, 5000, 8000, 12000, 15000];
 
 // True when either team's players' points in `box` add up to less than that
 // team's score on the scoreboard — the box is from an earlier moment.
 export function boxBehind(box, score) {
   const pts = (side) => (box?.[side]?.players || []).reduce((n, p) => n + (Number(p.pts) || 0), 0);
   return pts("home") < (score.home || 0) || pts("away") < (score.away || 0);
+}
+
+// A live game as of its box score: the score is what the players' points
+// add up to, and the period and clock are the box's own where the feed
+// carries them (the NBA's does; ESPN's doesn't). The scoreboard and box feeds
+// update on their own schedules, so a card that showed the scoreboard's score
+// over the box's players could disagree with itself; reading both from the
+// box keeps them one moment. Anything but a live game with its box loaded
+// comes back as it was.
+export function syncedGame(g, box) {
+  if (!g || g.gameStatus !== 2 || !box || box.gameId == null || String(box.gameId) !== String(g.gameId)) return g;
+  const sides = [box.home, box.away];
+  if (!sides.every((s) => s && Array.isArray(s.players))) return g;
+  const pts = (tri) => {
+    const s = sides.find((x) => x.tri === tri);
+    return s ? s.players.reduce((n, p) => n + (Number(p.pts) || 0), 0) : null;
+  };
+  const h = pts(g.home.tri), a = pts(g.away.tri);
+  if (h == null || a == null) return g;
+  const clock = box.gameStatus === 2 && box.period ? { period: box.period, gameClock: box.gameClock || "", gameStatusText: box.status || g.gameStatusText } : null;
+  return { ...g, ...clock, home: { ...g.home, score: h }, away: { ...g.away, score: a } };
 }
 
 // `boxSrc: "espn"` sends the box-score request straight to ESPN, for games
@@ -352,7 +373,10 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
     }
   }, [staticBox, liveGame?.gameId, isLive, isFinal, syncKey, expanded, teamFilter, finalTop5, loadBox]);
 
-  const { home, away, gameStatus, gameStatusText, gameId, gameDateTimeUTC, period, gameClock } = liveGame;
+  // The score and clock shown are the box's moment (syncedGame), so they
+  // always agree with the player lines under them.
+  const shownGame = useMemo(() => syncedGame(liveGame, box), [liveGame, box]);
+  const { home, away, gameStatus, gameStatusText, gameId, gameDateTimeUTC, period, gameClock } = shownGame;
   const canExpand = !!gameId && (isLive || isFinal);
 
   const formatPeriod = (p) => {
@@ -421,7 +445,7 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
 
   // Like the score cards: only the leader's badge is filled in (a tie keeps
   // whoever led last, else home); the other side's is outlined.
-  const ahead = gameLeader(liveGame);
+  const ahead = gameLeader(shownGame);
   const outlined = [home.tri, away.tri].filter((t) => t !== ahead);
 
   const sortedPlayers = useMemo(() => getSortedPlayers(box, lga), [box, lga]);

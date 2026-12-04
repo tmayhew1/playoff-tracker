@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BoxscoreTable, LiveGameBanner, SHOT_CATS } from "./boxscore";
+import { BoxscoreTable, LiveGameBanner, SHOT_CATS, syncedGame } from "./boxscore";
 import { valueAdd, valueAddByCategory } from "../scoring";
 import { TeamScoreCard } from "./scoreboard";
 import { gameLeader } from "../lib/leader";
@@ -210,7 +210,11 @@ const gameAnchor = (g) => `live-game-${g.gameId}`;
 // followed by the team's players who didn't play, under Out (with `context`);
 // a live game's by the ones `injuries` (the league's report, /api/injuries)
 // rules out.
-export function GameCard({ g, lgaFor, baselineSeason, lga: lgaIn, boxLoader, focus, onFocusHandled, onTeamPick, keepInView, context, injuries }) {
+export function GameCard({ g: feedGame, lgaFor, baselineSeason, lga: lgaIn, boxLoader, focus, onFocusHandled, onTeamPick, keepInView, context, injuries }) {
+  const [box, setBox] = useState(null);
+  // A live game's score is read from its box once that's loaded, so the
+  // cards above never run ahead of (or behind) the player lines below.
+  const g = useMemo(() => syncedGame(feedGame, box), [feedGame, box]);
   const lga = lgaIn || lgaFor(baselineSeason, g.kind === "playoffs" ? "po" : "rs");
   const kind = KIND_LABEL[g.kind];
   // The index scope and season a player's card reads his season so far from:
@@ -222,7 +226,6 @@ export function GameCard({ g, lgaFor, baselineSeason, lga: lgaIn, boxLoader, foc
     [soFarScope, soFarDate]
   );
   const [team, setTeam] = useState(null);
-  const [box, setBox] = useState(null);
   // The shooting category ("2P" / "3P" / "FT") the box is sorted by.
   const [cat, setCat] = useState(null);
   const cardRef = useRef(null);
@@ -290,7 +293,7 @@ export function GameCard({ g, lgaFor, baselineSeason, lga: lgaIn, boxLoader, foc
         ))}
       </div>}
       <LiveGameBanner
-        liveGame={g}
+        liveGame={feedGame}
         gameLabel={kind}
         lga={lga}
         teams={{}}

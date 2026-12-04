@@ -165,6 +165,10 @@ export async function GET(req) {
       gameId,
       status: game.gameStatusText,
       gameStatus: game.gameStatus,
+      // The box's own moment, so a live card can show the clock its stat
+      // lines are from (syncedGame in components/boxscore.js).
+      period: game.period ?? null,
+      gameClock: game.gameClock || "",
       home: {
         tri: game.homeTeam?.teamTricode,
         score: game.homeTeam?.score ?? 0,
