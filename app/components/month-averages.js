@@ -23,7 +23,8 @@ import { scrollBehavior } from "../lib/motion";
 // `onTeam`) belongs to the month section, which filters its games by it too;
 // tapping a row's team sets it from here, and the section's picker
 // (`teamControl`) sits in this header beside the minimum-games chip.
-const DEFAULT_DISPLAY = { view: "basic", category: null, rate: "perG" };
+// view null: Basic / By Category follows the screen width (lib/use-wide.js).
+const DEFAULT_DISPLAY = { view: null, category: null, rate: "perG" };
 
 // `focusName` (a category card's "Recent games") opens that player's row and
 // brings it to the top of the screen once the month's box scores are in, then
