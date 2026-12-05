@@ -10,10 +10,11 @@ import { CompareSlotProvider, useShareReport } from "../lib/share-state";
 import { Sparkline } from "./ui/sparkline";
 import { defVAInfo, useDefRatings } from "../lib/defense";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { GOLD, GOLD_BG, MIDNIGHT_PURPLE, NEGATIVE_EDGE, fmtG, normalizeName, shortName, teamColor, teamInk, withAlpha } from "../lib/format";
+import { GOLD, GOLD_BG, NEGATIVE_EDGE, fmtG, normalizeName, shortName, teamColor, teamInk, withAlpha } from "../lib/format";
 import { aggregateSeasons, careerYearsOf } from "../lib/multi-season";
 import { buildScopePools } from "../lib/players";
-import { UsgAdjChip, lgaScopeFor, useRowLga, useSeasonLga, usgAdjRows, useUsgAdjIndex } from "../lib/va-mode";
+import { lgaScopeFor, useRowLga, useSeasonLga, usgAdjRows, useUsgAdjIndex, useVAMode } from "../lib/va-mode";
+import { AdvancedSettingsButton } from "./advanced-settings";
 import { scrollBehavior } from "../lib/motion";
 import { useIndexWithLiveLines } from "../lib/season-so-far";
 
@@ -351,7 +352,7 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
   // leaderboard carries. VA+ re-scores the whole career table: the sort, the
   // TOT/per-game columns, the bar widths, the career total in the subtitle,
   // and the D-Rating layer inside every drill-in below.
-  const [metric, setMetric] = useState("va"); // "va" | "vaPlus"
+  const { metric } = useVAMode(); // "va" | "vaPlus" — set in Advanced settings
   // Scroll-driven pinned header, the same mechanism the By Season board uses
   // (leaderboard.js) and for the same reason: who this table is about, which
   // metric it is reading and what the columns mean all scroll off within a
@@ -777,43 +778,9 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
             right-aligned in either layout, so the chips sit under the card's
             right edge rather than under the name they no longer sit beside. */}
         <div className="flex flex-wrap items-center justify-end gap-1.5 sm:pt-1 sm:shrink-0">
-          {/* Which baseline the scoring-volume term is measured against. Same
-              state as the switch under the tab strip, put here because this
-              board is one of the things it re-scores — the career total on the
-              left included. */}
-          <UsgAdjChip />
-          {/* VA vs VA+ (adds defensive net rating). Midnight purple when on —
-              the same control, in the same palette, as the By Season board's. */}
-          <div className="inline-flex normal-case tracking-normal text-[10px] font-semibold rounded-sm overflow-hidden border" style={{ borderColor: metric === "vaPlus" ? MIDNIGHT_PURPLE : "#d6d3d1" }}>
-            <button
-              type="button"
-              onClick={() => setMetric("va")}
-              className="px-1.5 py-0.5"
-              style={metric === "va" ? { backgroundColor: MIDNIGHT_PURPLE, color: "#fff" } : { backgroundColor: "#fff", color: "#78716c" }}
-              aria-pressed={metric === "va"}
-            >VA</button>
-            <button
-              type="button"
-              onClick={() => setMetric("vaPlus")}
-              className="px-1.5 py-0.5 border-l"
-              style={metric === "vaPlus" ? { backgroundColor: MIDNIGHT_PURPLE, borderColor: MIDNIGHT_PURPLE } : { backgroundColor: "#fff", borderColor: "#d6d3d1" }}
-              aria-pressed={metric === "vaPlus"}
-            >
-              {/* VA+ wears the defensive strip's palette — gold (defense
-                  adds) bleeding into red (defense subtracts) — in both
-                  states, so the metric is recognizable at a glance. The
-                  purple fill, not the text color, marks which side is on. */}
-              <span
-                style={{
-                  backgroundImage: `linear-gradient(100deg, ${GOLD} 20%, #dc2626 90%)`,
-                  WebkitBackgroundClip: "text",
-                  backgroundClip: "text",
-                  color: "transparent",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >VA+</span>
-            </button>
-          </div>
+          {/* VA+ and USG-ADJ live behind this (components/advanced-settings.js);
+              it names whichever is on, so a re-priced board still says so. */}
+          <AdvancedSettingsButton />
           {minGames != null && (
             <button
               onClick={() => setMinGames(null)}
