@@ -274,7 +274,8 @@ export function syncedGame(g, box) {
 // `gameNumberFor`. `focusPlayer`, a name on the `teamFilter` team, opens
 // that player's card once the box loads, scrolls to it (unless
 // `focusScroll` is false), then calls
-// `onFocusHandled`. `teamCat` (a SHOT_CATS key) sorts the `teamFilter`
+// `onFocusHandled`; a new `focusToken` (the focus object) does it again for
+// the same player. `teamCat` (a SHOT_CATS key) sorts the `teamFilter`
 // team's box by that category's VA and shows its columns. `seasonSoFar`
 // passes through to the player cards (BoxscoreTable). `teamOut` are the
 // `teamFilter` team's players who sat the game out (a live game's: who are
@@ -290,7 +291,7 @@ export function LiveGameBanner(props) {
   return <GameBanner {...props} />;
 }
 
-function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LGA, teams = TEAMS, useTeamColor, boxSrc, boxLoader, hideScore, teamFilter, onTeamClear, onBox, singleGame, gameNumberFor, focusPlayer, focusScroll = true, onFocusHandled, finalTop5, teamCat, seasonSoFar }) {
+function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LGA, teams = TEAMS, useTeamColor, boxSrc, boxLoader, hideScore, teamFilter, onTeamClear, onBox, singleGame, gameNumberFor, focusPlayer, focusScroll = true, focusToken = null, onFocusHandled, finalTop5, teamCat, seasonSoFar }) {
   const gameNumber = gameLabel ? Number((gameLabel.match(/\d+/) || [])[0]) || null : null;
   const [expanded, setExpanded] = useState(false);
   const [expandedPlayer, setExpandedPlayer] = useState(null);
@@ -463,21 +464,27 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
 
   const rootRef = useRef(null);
   const scrollTo = useRef(null);
+  // Bumped by each focus that scrolls, so the scroll runs again even when the
+  // player's card is already the one open (a second tap on the same game).
+  const [scrollTick, setScrollTick] = useState(0);
   useEffect(() => {
     if (!focusPlayer || !box || !teamPlayers) return;
     const i = teamPlayers.findIndex((p) => normalizeName(p.name) === normalizeName(focusPlayer));
     if (i >= 0) {
       const key = rowKeyOf(teamPlayers[i], i);
-      if (focusScroll) scrollTo.current = key;
       setExpandedPlayer(key);
+      if (focusScroll) {
+        scrollTo.current = key;
+        setScrollTick((t) => t + 1);
+      }
     }
     onFocusHandled?.();
-  }, [focusPlayer, focusScroll, box, teamPlayers, onFocusHandled]);
+  }, [focusPlayer, focusScroll, focusToken, box, teamPlayers, onFocusHandled]);
   useEffect(() => {
     if (!expandedPlayer || scrollTo.current !== expandedPlayer) return;
     scrollTo.current = null;
     rootRef.current?.querySelector(`[data-row-key="${CSS.escape(expandedPlayer)}"]`)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
-  }, [expandedPlayer]);
+  }, [expandedPlayer, scrollTick]);
   // A live game always leads with its top five; a final only where the
   // caller asks (`finalTop5`: the Live tab, Explore's regular-season days).
   const showTop5 = (isLive || (isFinal && finalTop5)) && top5.length > 0 && !expanded && !teamFilter;
