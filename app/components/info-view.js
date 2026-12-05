@@ -124,8 +124,8 @@ export function InfoView() {
             {" "}<span className="tabular-nums">ē = {fmt(LGA.laPTSperM / USG.muUsg)}</span> on the
             possessions he used (poss. used = FGA + <span className="tabular-nums">{USG_FTA_W}</span> × FTA);
             the second is what he was worth for carrying more — or less — load than a typical minute,
-            priced at the same rate. Flip <span className="font-semibold">Volume baseline</span>
-            {" "}(above the boards, on Explore and any season tab) and the second half is paid at
+            priced at the same rate. Turn on <span className="font-semibold">Usage-adjusted scoring</span>
+            {" "}in Advanced settings (the sliders icon on either Explore board) and the second half is paid at
             {" "}<span className="tabular-nums">{VOLUME_CREDIT}×</span> instead of in full: volume still
             counts, just not at face value.
           </p>
@@ -176,7 +176,7 @@ export function InfoView() {
         <p className="mb-2">Defensive value then comes from two terms: <span className="font-semibold">IND</span>, the player&apos;s edge over his own team&apos;s defense, and <span className="font-semibold">TM+</span>, a share of the team&apos;s edge over the league — earned by steal-and-block rate when the team is good, shrinking with activity when it&apos;s bad.</p>
         <p className="mb-2">Both of those lean on a team line drawn from the team&apos;s <em>whole</em> season, and the player was only there for part of it. What the rating is really asking is how the defense held up over the possessions <em>he</em> played, so the team line is <span className="font-semibold">weighted by how much of the season he was present for</span>, the rest taken at the league line. Play every night and it&apos;s your team&apos;s line, unchanged. Play eleven games for a team that finished seven points worse than the league and you carry under half of that gap — eleven games is not enough to say a full season&apos;s collapse describes your minutes. The weight comes from the spread of team defense game to game (±11.5 per 100) against the spread between teams over a season (±3).</p>
         <p className="mb-2">A <span className="font-semibold">season still in progress</span> is short on evidence everywhere: two games in, even the box-score estimate is two games of team defense. Its whole rating is read as a claim about the full 82-game schedule and <span className="font-semibold">regressed toward the line by the same weight</span>, using the games played so far. About an eighth of it counts at 2 games, two-thirds at 20 and nine-tenths at 50. Once the season is over, nothing is regressed.</p>
-        <p><span className="font-semibold">VA+ = VA + defensive value.</span> The VA view on either Explore board — By Season and By Player both carry the switch — keeps the pure box-score stat; toggle VA+ to re-score everything with the defensive layer. The <span className="font-semibold">D Rating</span> tab ranks every player-season by it, sortable by any column.</p>
+        <p><span className="font-semibold">VA+ = VA + defensive value.</span> Plain VA keeps the pure box-score stat; turn on <span className="font-semibold">Add defense</span> in Advanced settings (the sliders icon on either Explore board) to re-score everything with the defensive layer. The <span className="font-semibold">D Rating</span> tab ranks every player-season by it, sortable by any column.</p>
       </Step>
 
       <Step n="8" title="Shot Zones &amp; Shooting comps">
