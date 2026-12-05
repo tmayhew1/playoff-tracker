@@ -16,7 +16,7 @@ import { scrollBehavior } from "../lib/motion";
 import { usePlayerNav } from "../lib/player-nav";
 
 
-export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav = null, onNavigateToPlayer = null, onNavHandled = null, onOpenPlayerSeason = null, onOpenPlayerRun = null, onOpenInLive = null }) {
+export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav = null, onNavigateToPlayer = null, onNavHandled = null, onOpenPlayerSeason = null, onOpenPlayerRun = null, onOpenInLive = null, team = null, onTeam = null }) {
   // `lga` is the REGULAR-SEASON baseline for this season; the playoff one is
   // derived here rather than passed, because this board scores both sides of
   // the season and each scope needs its own (spec §4.8). The rs scope keeps
@@ -40,7 +40,11 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
   const [dataSeason, setDataSeason] = useState(null);
   const [rsSeason, setRsSeason] = useState(null);
   const [showAll, setShowAll] = useState(false);
-  const [teamFilter, setTeamFilter] = useState(null);
+  // The team filter. Given `onTeam`, it is the parent's (`team`), shared with
+  // the season's month sections so the two always filter alike.
+  const [ownTeam, setOwnTeam] = useState(null);
+  const teamFilter = onTeam ? team : ownTeam;
+  const setTeamFilter = onTeam || setOwnTeam;
   const [expanded, setExpanded] = useState(null);
   // Tap a column header (TOT VA, VA/G) to override the composite default
   // sort. Toggles back to composite if the same column is tapped twice.
@@ -183,7 +187,7 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
       .catch((e) => !cancelled && setRsError(e.message || "Load failed"))
       .finally(() => !cancelled && setRsLoading(false));
     return () => { cancelled = true; };
-  }, [season]);
+  }, [season]); // eslint-disable-line react-hooks/exhaustive-deps -- setTeamFilter is a state setter
 
   // The season in progress is baked through last night; tonight's games, and
   // any the bake hasn't caught up to, come from ESPN as they're played and
@@ -390,7 +394,7 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
       setNavCompare(null);
     }
     onNavHandled?.();
-  }, [pendingNav, season, scope, poPlayers, dataSeason, rsPlayers, rsSeason, combinedPlayers, onNavHandled]);
+  }, [pendingNav, season, scope, poPlayers, dataSeason, rsPlayers, rsSeason, combinedPlayers, onNavHandled, setTeamFilter]);
 
   // The open row, and what it's compared with, for the page's link
   // (lib/share-state.js). While a navigation is still waiting on rows, the
