@@ -44,8 +44,11 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
   const [expanded, setExpanded] = useState(null);
   const [showAll, setShowAll] = useState(false);
   // A one-game spot-up can top a per-game table, so it opens qualified to
-  // players with at least half the month's most games; the chip clears it.
+  // players with at least half the most games anyone in view played this
+  // month (the team's own, under a team filter); the chip clears it. A new
+  // team filter goes back to that default.
   const [minGames, setMinGames] = useState(undefined);
+  useEffect(() => { setMinGames(undefined); }, [team]);
   // The month an open row's breakdown reads, when another month's bar was
   // tapped; null reads this month.
   const [viewKey, setViewKey] = useState(null);
@@ -242,8 +245,14 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
   }, [open, season, rsLookup]);
 
   const rows = useMemo(() => (boxes ? monthRows(season, month, boxes, lga) : null), [boxes, lga, season, month]);
-  const qualifier = useMemo(() => (rows?.length ? Math.ceil(Math.max(...rows.map((r) => r.gp)) / 2) : null), [rows]);
-  const min = minGames === undefined ? qualifier : minGames;
+  // Half the most games played by anyone in view — the team's players under a
+  // team filter, so a team with one game this month isn't cut to nothing.
+  const qualifier = useMemo(() => {
+    const pool = rows ? rows.filter((r) => !team || r.team === team) : [];
+    return pool.length ? Math.ceil(Math.max(...pool.map((r) => r.gp)) / 2) : null;
+  }, [rows, team]);
+  // A ≥1 game cut is no cut: open unfiltered then.
+  const min = minGames === undefined ? (qualifier > 1 ? qualifier : null) : minGames;
   const filtered = rows ? rows.filter((r) => (!min || r.gp >= min) && (!team || r.team === team)) : [];
   const visible = showAll ? filtered : filtered.slice(0, 10);
 
