@@ -159,8 +159,9 @@ export function ExploreRoundSection({ roundKey, series, lga, season }) {
 // `pager` ({ prev, next, onStep, open, onOpenChange }) shows one month of the
 // season under way at a time: ‹ › step to the month before or after (as About
 // Last Night steps nights), and the open state is the pager's, so stepping
-// keeps the month open or shut as it was.
-export function ExploreMonthSection({ month, allMonths, lga, season, focus: outerFocus = null, onFocusHandled: outerHandled = null, onOpenElsewhere = null, pager = null }) {
+// keeps the month open or shut as it was. `filter` ({ team, onTeam }) hands
+// the team filter to the parent, so it too holds as the month changes.
+export function ExploreMonthSection({ month, allMonths, lga, season, focus: outerFocus = null, onFocusHandled: outerHandled = null, onOpenElsewhere = null, pager = null, filter = null }) {
   // A game opened from the month's own averages (a breakdown's selected game)
   // takes the same path as an outside focus: that team's card, his line open.
   const [ownFocus, setOwnFocus] = useState(null);
@@ -172,12 +173,16 @@ export function ExploreMonthSection({ month, allMonths, lga, season, focus: oute
   const [ownOpen, setOwnOpen] = useState(!!focus);
   const open = pager ? pager.open : ownOpen;
   const setOpen = pager ? pager.onOpenChange : setOwnOpen;
-  const [team, setTeam] = useState(null);
+  // A shared team filter (`filter`: { team, onTeam }) outlives the section:
+  // it holds as the pager steps and matches the season's leaderboard.
+  const [ownTeam, setOwnTeam] = useState(null);
+  const team = filter ? filter.team : ownTeam;
+  const setTeam = filter ? filter.onTeam : setOwnTeam;
   useEffect(() => {
     if (!focus) return;
     setOpen(true);
     setTeam(focus.team);
-  }, [focus, setOpen]);
+  }, [focus, setOpen, setTeam]);
   const focusGameId = useMemo(() => (focus
     ? month.games.find((g) => g.date === focus.date && (g.home?.tri === focus.team || g.away?.tri === focus.team))?.gameId || null
     : null), [focus, month]);
@@ -199,7 +204,7 @@ export function ExploreMonthSection({ month, allMonths, lga, season, focus: oute
   }, [onFocusHandled]);
   const avgHandled = useMemo(() => handledBy("avg"), [handledBy]);
   const cardHandled = useMemo(() => handledBy("card"), [handledBy]);
-  const teams = useMemo(() => [...new Set(month.games.flatMap((g) => [g.home?.tri, g.away?.tri]).filter(Boolean))].sort(), [month]);
+  const teams = useMemo(() => [...new Set((filter ? allMonths : [month]).flatMap((m) => m.games).flatMap((g) => [g.home?.tri, g.away?.tri]).filter(Boolean))].sort(), [filter, allMonths, month]);
   const days = useMemo(() => (open
     ? groupByDay(month.games).reverse()
         .map((d) => ({ ...d, games: d.games.filter((g) => !team || g.home?.tri === team || g.away?.tri === team).reverse() }))
@@ -207,43 +212,57 @@ export function ExploreMonthSection({ month, allMonths, lga, season, focus: oute
     : []), [open, month, team]);
   const teamGames = team ? days.reduce((n, d) => n + d.games.length, 0) : month.games.length;
   const context = useSeasonContext({ enabled: open, season, allMonths, through: month.key, lga });
-  const teamControl = teams.length > 1 && (team ? (
+  // The team filter sits in the month's header, styled to it: a tinted chip
+  // when set (tap to clear), otherwise a bare small-caps picker.
+  const teamControl = open && teams.length > 1 && (team ? (
     <button
+      type="button"
       onClick={() => setTeam(null)}
       style={{ backgroundColor: withAlpha(teamColor(team), 0.14), color: teamInk(team), borderColor: withAlpha(teamColor(team), 0.4) }}
-      className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 border inline-flex items-center gap-1"
+      className="shrink-0 self-center text-[10px] font-bold uppercase tracking-wider leading-none px-1.5 py-0.5 border inline-flex items-center gap-1"
       aria-label="Clear the team filter"
     >
-      {team} <span className="opacity-60">×</span>
+      {team} <span className="opacity-60" aria-hidden>×</span>
     </button>
   ) : (
-    <select
-      value=""
-      onChange={(e) => setTeam(e.target.value || null)}
-      className="shrink-0 text-[10px] px-1 py-0.5 border bg-white text-stone-500 border-stone-300 rounded-none"
-      aria-label="Filter the month by team"
-    >
-      <option value="">All teams</option>
-      {teams.map((t) => <option key={t} value={t}>{t}</option>)}
-    </select>
+    <span className="relative shrink-0 inline-flex items-center">
+      <select
+        value=""
+        onChange={(e) => setTeam(e.target.value || null)}
+        className="appearance-none bg-transparent border-0 rounded-none p-0 pr-2.5 text-[10px] font-normal uppercase tracking-wider text-stone-500 cursor-pointer"
+        aria-label="Filter the month by team"
+      >
+        <option value="">All teams</option>
+        {teams.map((t) => <option key={t} value={t}>{t}</option>)}
+      </select>
+      <span className="pointer-events-none absolute right-0 text-[8px] text-stone-400" aria-hidden>▾</span>
+    </span>
   ));
+  const toggle = () => setOpen(!open);
   return (
     <div className="mb-3">
-      {/* The heading holds the button, not the other way round: a heading
+      {/* The heading holds the buttons, not the other way round: a heading
           inside a <button> is invalid, and assistive tech drops it. */}
-      <h2 className={`mb-2 ${pager ? "flex items-center border-b-2 border-stone-900" : ""}`}>
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className={`flex items-baseline justify-between pb-1.5 text-left ${pager ? "flex-1 min-w-0" : "w-full border-b-2 border-stone-900"}`}
-        >
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 flex items-center gap-2">
+      <h2 className="mb-2 flex items-center border-b-2 border-stone-900">
+        <div className="flex-1 min-w-0 flex items-baseline gap-3 pb-1.5">
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={toggle}
+            className="shrink-0 text-left text-xs font-bold uppercase tracking-[0.2em] text-stone-900 flex items-center gap-2"
+          >
             <span className="text-stone-400 text-[10px]" aria-hidden>{open ? "▾" : "▸"}</span>
             {month.label} {month.key.slice(0, 4)}
-          </span>
-          <span className="text-[10px] uppercase tracking-wider text-stone-400">{open ? teamGames : month.games.length} games</span>
-        </button>
+            <span className="sr-only">, {open ? teamGames : month.games.length} games</span>
+          </button>
+          {teamControl}
+          {/* The rest of the bar opens and shuts the month too, as it did
+              when the whole bar was one button. */}
+          <button type="button" onClick={toggle} tabIndex={-1} aria-hidden
+            className="flex-1 min-w-0 text-right text-[10px] uppercase tracking-wider text-stone-400 whitespace-nowrap">
+            {open ? teamGames : month.games.length} games
+          </button>
+        </div>
         {pager && (
           <>
             <button type="button" onClick={() => pager.onStep(pager.prev)} disabled={!pager.prev} aria-label="Earlier month"
@@ -253,7 +272,7 @@ export function ExploreMonthSection({ month, allMonths, lga, season, focus: oute
           </>
         )}
       </h2>
-      {open && <MonthAverages month={month} allMonths={allMonths} lga={lga} season={season} team={team} onTeam={setTeam} teamControl={teamControl}
+      {open && <MonthAverages month={month} allMonths={allMonths} lga={lga} season={season} team={team} onTeam={setTeam}
         focusName={focus?.recent && focusGameId ? focus.name : null} onFocusHandled={avgHandled}
         onOpenGame={(f) => (f.date?.startsWith(month.key) ? setOwnFocus({ ...f }) : onOpenElsewhere?.(f))} />}
       {open && days.map((d) => (
@@ -331,7 +350,10 @@ async function latestGameDate(season, months, { team, name }) {
 // `paged` (the season under way, above its board) shows one month at a time,
 // the latest first, with arrows to step through the rest; a focus turns to
 // its month.
-export function RegularSeasonMonths({ season, lga, grouped = false, paged = false, focus: outerFocus = null, onFocusHandled: outerHandled = null }) {
+//
+// `team`/`onTeam` share one team filter across every month and the season's
+// leaderboard; without them a paged list keeps one of its own across months.
+export function RegularSeasonMonths({ season, lga, grouped = false, paged = false, focus: outerFocus = null, onFocusHandled: outerHandled = null, team = null, onTeam = null }) {
   // A game opened from one month's averages but played in another (a
   // breakdown read on another month, or on his last ten): routed to its
   // month like an outside focus.
@@ -390,7 +412,8 @@ export function RegularSeasonMonths({ season, lga, grouped = false, paged = fals
   // carried from month to month as the arrows step.
   const [pageKey, setPageKey] = useState(null);
   const [pageOpen, setPageOpen] = useState(false);
-  useEffect(() => { setPageKey(null); setPageOpen(false); }, [season]);
+  const [pageTeam, setPageTeam] = useState(null);
+  useEffect(() => { setPageKey(null); setPageOpen(false); setPageTeam(null); }, [season]);
   useEffect(() => { if (focusMonth) setPageKey(focusMonth.key); }, [focusMonth]);
   const onPageOpen = useCallback((o) => setPageOpen(o), []);
 
@@ -413,10 +436,11 @@ export function RegularSeasonMonths({ season, lga, grouped = false, paged = fals
       onOpenChange: onPageOpen,
     };
   }
+  const filter = onTeam ? { team, onTeam } : paged ? { team: pageTeam, onTeam: setPageTeam } : null;
   const months = (
     <>
       {shown.map((m) => <ExploreMonthSection key={m.key} month={m} allMonths={data.months} lga={lga} season={season}
-        focus={m === focusMonth ? target : null} onFocusHandled={onFocusHandled} onOpenElsewhere={openElsewhere} pager={pager} />)}
+        focus={m === focusMonth ? target : null} onFocusHandled={onFocusHandled} onOpenElsewhere={openElsewhere} pager={pager} filter={filter} />)}
       {data.partial && (
         <div className="text-[10px] text-stone-400 italic pb-3 text-center">Some days didn’t load — try again later</div>
       )}
@@ -704,8 +728,11 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
   const inProgress = season === CURRENT_SEASON;
 
   // The season's VA leaderboard, in whichever scope it's asked for.
+  // One team filter for the board and the months beside it, so setting or
+  // clearing it in either does both.
+  const [team, setTeam] = useState(null);
   const board = (sc) => (
-    <PlayoffLeaderboard season={season} lga={lga} scope={sc} pendingNav={seasonNav} onNavigateToPlayer={navigateSeasonToPlayer} onNavHandled={clearSeasonNav} onOpenPlayerSeason={navigatePlayerToSeason} onOpenPlayerRun={navigatePlayerToRun} onOpenInLive={onOpenInLive} />
+    <PlayoffLeaderboard team={team} onTeam={setTeam} season={season} lga={lga} scope={sc} pendingNav={seasonNav} onNavigateToPlayer={navigateSeasonToPlayer} onNavHandled={clearSeasonNav} onOpenPlayerSeason={navigatePlayerToSeason} onOpenPlayerRun={navigatePlayerToRun} onOpenInLive={onOpenInLive} />
   );
 
   const tabCls = (active) =>
@@ -785,13 +812,13 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
             // The season under way lists its games first, then the board.
             inProgress ? (
               <>
-                <RegularSeasonMonths season={season} lga={lga} paged focus={gameNav} onFocusHandled={clearGameNav} />
+                <RegularSeasonMonths season={season} lga={lga} team={team} onTeam={setTeam} paged focus={gameNav} onFocusHandled={clearGameNav} />
                 {board("regular")}
               </>
             ) : (
               <>
                 {board("regular")}
-                <RegularSeasonMonths season={season} lga={lga} focus={gameNav} onFocusHandled={clearGameNav} />
+                <RegularSeasonMonths season={season} lga={lga} team={team} onTeam={setTeam} focus={gameNav} onFocusHandled={clearGameNav} />
               </>
             )
           ) : scope === "playoffs" && noPlayoffs ? (
@@ -804,7 +831,7 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
               {scope === "combined" && (
                 <>
                   {board(scope)}
-                  <RegularSeasonMonths season={season} lga={lga} grouped focus={gameNav} onFocusHandled={clearGameNav} />
+                  <RegularSeasonMonths season={season} lga={lga} team={team} onTeam={setTeam} grouped focus={gameNav} onFocusHandled={clearGameNav} />
                 </>
               )}
               {loading && <div className="text-[10px] text-stone-500 italic py-4 text-center">Loading {season} playoffs…</div>}

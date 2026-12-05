@@ -312,6 +312,7 @@ export function GameCard({ g: feedGame, lgaFor, baselineSeason, lga: lgaIn, boxL
         gameNumberFor={gameNumberFor}
         focusPlayer={focus?.name}
         focusScroll={focus?.scroll !== false}
+        focusToken={focus}
         onFocusHandled={onFocusHandled}
       />
     </div>
