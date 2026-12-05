@@ -21,8 +21,8 @@ import { scrollBehavior } from "../lib/motion";
 // VA-by-month chart, whose other months can be tapped to read the player's
 // breakdown for that month instead. The month's team filter (`team`,
 // `onTeam`) belongs to the month section, which filters its games by it too;
-// tapping a row's team sets it from here, and the section's picker
-// (`teamControl`) sits in this header beside the minimum-games chip.
+// tapping a row's team sets it from here; the section's picker sits in the
+// month's own header.
 // view null: Basic / By Category follows the screen width (lib/use-wide.js).
 const DEFAULT_DISPLAY = { view: null, category: null, rate: "perG" };
 
@@ -33,7 +33,7 @@ const DEFAULT_DISPLAY = { view: null, category: null, rate: "perG" };
 // his season by month in the bars above to drill into a month. `onOpenGame({ date, team, name })`
 // opens a game from an open row's breakdown (its selected game's label) —
 // this month's, or another month's read from the chart.
-export function MonthAverages({ month, allMonths, lga, season, team = null, onTeam, teamControl, focusName = null, onFocusHandled = null, onOpenGame = null }) {
+export function MonthAverages({ month, allMonths, lga, season, team = null, onTeam, focusName = null, onFocusHandled = null, onOpenGame = null }) {
   // Tap Player, then a name, to open that player's season in By Player.
   const arm = usePlayerArm();
   const year = month.key.slice(0, 4);
@@ -285,7 +285,6 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
           <span className="text-stone-400">{open ? "▾" : "▸"}</span>
           {month.label} {year} Averages
         </button>
-        {teamControl}
         {open && rows && (min ? (
           <button
             onClick={() => setMinGames(null)}
