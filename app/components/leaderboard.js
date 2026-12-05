@@ -6,9 +6,10 @@ import { combinedLga, lgaForSeason, valueAddParts, ZONES, zoneGames, zoneMinutes
 import { VABreakdown, VACategoryBreakdown } from "./va-breakdown";
 import { defVAInfo, useDefRatings } from "../lib/defense";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { GOLD, MIDNIGHT_PURPLE, NEGATIVE_EDGE, fmtG, normalizeName, splitName, teamColor, teamInk, withAlpha } from "../lib/format";
+import { GOLD, NEGATIVE_EDGE, fmtG, normalizeName, splitName, teamColor, teamInk, withAlpha } from "../lib/format";
 import { buildScopePools, findIndexPlayer } from "../lib/players";
-import { UsgAdjChip, lgaScopeFor, usgAdjRows, useSeasonLga, useUsgAdjIndex, useVAMode } from "../lib/va-mode";
+import { lgaScopeFor, usgAdjRows, useSeasonLga, useUsgAdjIndex, useVAMode } from "../lib/va-mode";
+import { AdvancedSettingsButton } from "./advanced-settings";
 import { CompareSlotProvider, useShareReport } from "../lib/share-state";
 import { addLiveLines, addLiveLinesToIndex } from "../lib/live-lines";
 import { useLiveLines } from "../lib/live-feed";
@@ -89,7 +90,7 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
   const clearNavCompare = useCallback(() => setNavCompare(null), []);
   // VA vs VA+ (VA + defensive net rating). VA+ re-scores the whole board:
   // sort, the TOT/VA-G columns, and the bar widths all switch.
-  const [metric, setMetric] = useState("va"); // "va" | "vaPlus"
+  const { metric } = useVAMode(); // "va" | "vaPlus" — set in Advanced settings
   // Scroll-driven pinned header. Rather than position:sticky (which leaves a
   // ghost white bar on iOS Safari after un-sticking), we render the header a
   // second time in a position:fixed overlay, but ONLY while the card straddles
@@ -510,43 +511,9 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
             own line as a unit instead of the chips compressing (which used to
             break "≥N games" onto two lines when a team filter was also on). */}
         <div className="flex items-center gap-1.5 shrink-0 ml-auto">
-          {/* Which baseline the scoring-volume term uses, and the switch for
-              it: the numbers here are otherwise indistinguishable from the
-              standard ones, and the pinned header is often all that's on
-              screen. Same state as the control under the tab strip, and the
-              same chip By Player carries. */}
-          <UsgAdjChip />
-          {/* VA vs VA+ (adds defensive net rating). Midnight purple when on. */}
-          <div className="inline-flex normal-case tracking-normal text-[10px] font-semibold rounded-sm overflow-hidden border" style={{ borderColor: metric === "vaPlus" ? MIDNIGHT_PURPLE : "#d6d3d1" }}>
-            <button
-              type="button"
-              onClick={() => setMetric("va")}
-              className="px-1.5 py-0.5"
-              style={metric === "va" ? { backgroundColor: MIDNIGHT_PURPLE, color: "#fff" } : { backgroundColor: "#fff", color: "#78716c" }}
-              aria-pressed={metric === "va"}
-            >VA</button>
-            <button
-              type="button"
-              onClick={() => setMetric("vaPlus")}
-              className="px-1.5 py-0.5 border-l"
-              style={metric === "vaPlus" ? { backgroundColor: MIDNIGHT_PURPLE, borderColor: MIDNIGHT_PURPLE } : { backgroundColor: "#fff", borderColor: "#d6d3d1" }}
-              aria-pressed={metric === "vaPlus"}
-            >
-              {/* VA+ wears the defensive strip's palette — gold (defense
-                  adds) bleeding into red (defense subtracts) — in both
-                  states, so the metric is recognizable at a glance. The
-                  purple fill, not the text color, marks which side is on. */}
-              <span
-                style={{
-                  backgroundImage: `linear-gradient(100deg, ${GOLD} 20%, #dc2626 90%)`,
-                  WebkitBackgroundClip: "text",
-                  backgroundClip: "text",
-                  color: "transparent",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >VA+</span>
-            </button>
-          </div>
+          {/* VA+ and USG-ADJ live behind this (components/advanced-settings.js);
+              it names whichever is on, so a re-priced board still says so. */}
+          <AdvancedSettingsButton />
           {minGames != null && (
             <button
               onClick={() => setMinGames(null)}

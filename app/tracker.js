@@ -4,7 +4,7 @@ import { Component, useCallback, useEffect, useRef, useState } from "react";
 import { HISTORY } from "./historical";
 import dynamic from "next/dynamic";
 import { ExploreView } from "./components/explore";
-import { VABaselineToggle } from "./components/va-baseline-toggle";
+import { AdvancedSettingsButton, AdvancedSettingsPanel } from "./components/advanced-settings";
 import { VAModeProvider, useVAMode } from "./lib/va-mode";
 import { shareQuery } from "./lib/share-params";
 import { ShareProvider, useShareStore } from "./lib/share-state";
@@ -65,6 +65,9 @@ export function PlayoffTracker({ initial = null }) {
   return (
     <VAModeProvider initialUsgAdj={!!initial?.usg}>
       <Tracker initial={initial} />
+      {/* Rendered once, here: the sliders icons that open it sit in board
+          headers that mount and unmount (the pinned copies) as the page scrolls. */}
+      <AdvancedSettingsPanel />
     </VAModeProvider>
   );
 }
@@ -239,10 +242,8 @@ function Tracker({ initial }) {
 
         <main>
 
-        {/* Trey vs Spencer: which draft season, then the baseline switch (a
-            season page has no selectors of its own). Explore renders its own
-            copy of the switch below the By Season/By Player and scope rows —
-            see ExploreView. */}
+        {/* Trey vs Spencer: which draft season, then Advanced settings (a
+            season page has no board header to carry the button). */}
         {tab === "tvs" && (
           <>
             <div className="mb-2 flex gap-1.5" role="tablist" aria-label="Draft season">
@@ -257,7 +258,9 @@ function Tracker({ initial }) {
                 >{s}</button>
               ))}
             </div>
-            <VABaselineToggle />
+            {/* A season page has no board header of its own, so the settings
+                button sits under the season picker instead. */}
+            <div className="mb-4 flex justify-end"><AdvancedSettingsButton /></div>
           </>
         )}
 
