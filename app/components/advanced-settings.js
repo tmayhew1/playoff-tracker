@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { LGA, USG_FTA_W, VOLUME_CREDIT } from "../scoring";
+import { USG_FTA_W, VOLUME_CREDIT } from "../scoring";
 import { GOLD, MIDNIGHT_PURPLE } from "../lib/format";
 import { useVAMode } from "../lib/va-mode";
+import { VAExplainer } from "./va-explainer";
 
 
 // Advanced settings: the one home for the switches that change how VA is
@@ -106,40 +107,6 @@ function SettingRow({ title, tag, on, onChange, color, children }) {
   );
 }
 
-const SERIF = { fontFamily: "Georgia, 'Times New Roman', serif" };
-
-// The ten categories, in plain words. Constants come from the current
-// season's baselines so the panel can't drift from the scorer.
-const fmt = (v, d = 2) => (v ?? 0).toFixed(d);
-const GROUPS = [
-  {
-    title: "Scoring",
-    items: [
-      ["Scoring volume", `Points per minute above the league's typical ${fmt(LGA.laPTSperM, 3)}, times minutes.`],
-      ["3-pointers", `3PT% above the league's ${fmt(LGA.la3P * 100, 1)}%, times attempts, at 3 points each.`],
-      ["2-pointers", `2PT% above the league's ${fmt(LGA.la2P * 100, 1)}%, times attempts, at 2 points each.`],
-      ["Free throws", `FT% above the league's ${fmt(LGA.laFT * 100, 1)}%, times attempts.`],
-    ],
-  },
-  {
-    title: "Playmaking & defense",
-    items: [
-      ["Assists", `Assists above the league rate, each worth the ${fmt(LGA.laFGPTSperMake * (1 - LGA.laFG))} points the pass added to the basket.`],
-      ["Steals", `Steals above the league rate, each worth a possession (${fmt(LGA.laPTSperPoss)} pts).`],
-      ["Blocks", "Blocks above the league rate, worth a possession when the defense secures the miss."],
-      ["Turnovers", `Turnovers above the league rate, each costing a possession (${fmt(LGA.laPTSperPoss)} pts).`],
-    ],
-  },
-  {
-    title: "Rebounding",
-    items: [
-      ["Def. rebounds", "Boards above the league rate, worth the possession they end — more for a player who claims a big share of them."],
-      ["Off. rebounds", "Boards above the league rate, worth the extra possession they create."],
-    ],
-  },
-];
-
-
 export function AdvancedSettingsPanel() {
   const { usgAdj, setUsgAdj, metric, setMetric, settingsOpen, setSettingsOpen } = useVAMode();
   const closeRef = useRef(null);
@@ -186,35 +153,7 @@ export function AdvancedSettingsPanel() {
 
       <div className="max-w-2xl mx-auto px-4 py-4 space-y-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         {/* How VA is built, before the switches that change it. */}
-        <section className="p-3 bg-white border border-stone-300">
-          <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-stone-900 mb-2">How Value Added works</h3>
-          <p className="text-xs text-stone-700 leading-relaxed mb-2">
-            VA is the <span className="font-semibold">points a player creates above — or below — the typical NBA player</span> given
-            the same workload. Every box-score skill is scored the same way:
-          </p>
-          <div className="p-2 mb-3 bg-stone-50 border border-stone-200 rounded text-center text-xs text-stone-700" style={SERIF}>
-            ( player rate − <span className="text-amber-700 font-semibold">league rate</span> ) × opportunity × point value
-          </div>
-          {GROUPS.map((g) => (
-            <div key={g.title} className="mb-2.5">
-              <div className="text-[9px] uppercase tracking-widest text-stone-400 mb-1">{g.title}</div>
-              {g.items.map(([label, desc]) => (
-                <div key={label} className="py-1 border-b border-stone-100 last:border-b-0">
-                  <div className="text-xs font-semibold text-stone-700">{label}</div>
-                  <div className="text-[11px] text-stone-500 leading-snug">{desc}</div>
-                </div>
-              ))}
-            </div>
-          ))}
-          <div className="p-2 bg-stone-900 text-white text-center text-xs font-semibold tracking-wide" style={SERIF}>
-            VA = the sum of all ten
-          </div>
-          <p className="text-[10px] text-stone-500 leading-relaxed mt-2">
-            League rates are each season&apos;s minutes-weighted medians, so a typical player scores 0 and a few
-            high-usage stars can&apos;t drag the bar. Zero is average, not replacement — a negative VA means
-            below-average production for the minutes played. The full formulas are on the Info tab.
-          </p>
-        </section>
+        <VAExplainer />
 
         <div>
           <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-stone-500 mb-2">Settings</h3>
