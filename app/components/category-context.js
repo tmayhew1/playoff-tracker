@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useId } from "react";
+import React, { useState, useMemo, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { ZONES, valueAddByCategory, lgaForSeason, zoneShotValue, hasZoneData, zoneGames, zoneMinutes } from "../scoring";
 import { PerGameToggle, comparePlayerKey } from "./compare";
 import { DEF_TEAM_NOTE_W, defVAInfo, teamLineNote } from "../lib/defense";
@@ -28,6 +28,27 @@ const ZONE_DIST = Object.fromEntries(ZONES.map((z) => [z.key, z.label]));
 // row's: a 2-point distance divides by the games its zones cover (`games`,
 // scoring.js::zoneGames — fewer than G on a row tonight's games have moved),
 // and Impact sums each of its six distances' own (`perG`).
+// A popup centered under its anchor, nudged sideways only as far as it takes
+// to stay inside `boundsRef` — so it sits as centered as the card allows.
+function ClampedPopup({ boundsRef, className = "", children }) {
+  const ref = useRef(null);
+  const [dx, setDx] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current, box = boundsRef.current;
+    if (!el || !box) return;
+    const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    const base = r.left - dx; // position with no nudge applied
+    const lo = b.left - base, hi = b.right - (base + r.width);
+    const next = lo > 0 ? lo : hi < 0 ? hi : 0;
+    if (Math.abs(next - dx) > 0.5) setDx(next);
+  });
+  return (
+    <div ref={ref} className={`absolute left-1/2 ${className}`} style={{ transform: `translateX(calc(-50% + ${dx}px))` }}>
+      {children}
+    </div>
+  );
+}
+
 function segPerGame(seg, r, lx, s) {
   if (seg.perG) return seg.perG(r, lx, s);
   return seg.val(r, lx, s) / ((seg.games ? seg.games(r) : r.gp) || 1);
@@ -418,6 +439,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
   // confirmation the compare panel's compared-player chip uses; useGatedGo
   // owns the shared mechanics.
   const seasonGo = useGatedGo();
+  const trendRowRef = useRef(null);
 
   // The player every view is about: the owner, or the tapped player. Their
   // identity entry is the owner's index entry by default, or one rebuilt from
@@ -1788,7 +1810,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
             {/* justify-start + a 10%-of-graph cap on each column keeps a
                 one-to-three-season career from ballooning into a few enormous
                 bars; a full career still packs tightly under the cap. */}
-            <div className="flex items-stretch justify-start gap-[2px] h-20 px-1">
+            <div ref={trendRowRef} className="flex items-stretch justify-start gap-[2px] h-20 px-1">
               {d.mine.map((x, i) => {
                 const hPct = (Math.abs(x.m) / tSpan) * 100 * plotScale;
                 const topPct = x.m >= 0 ? zeroPct - hPct : zeroPct;
@@ -1798,12 +1820,6 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
                 const isHere = !focused && x.season === seasonKey;
                 const navigable = canGoSeason && !isHere;
                 const isArmed = seasonGo.isArmed(x.season);
-                // Popup anchor: columns cap at 10% of the row, so a short
-                // career sits entirely on the left. Keep the popup inside the
-                // card by left-aligning it near the left edge and
-                // right-aligning it near the right, centering it in between.
-                const frac = (i + 0.5) * Math.min(1 / d.mine.length, 0.1);
-                const anchor = frac < 0.2 ? "left-0" : frac > 0.8 ? "right-0" : "left-1/2 -translate-x-1/2";
                 // ‹ › stepping: only to bars that could be armed themselves.
                 const armable = (y) => canGoSeason && !(!focused && y.season === seasonKey);
                 let prevX = null, nextX = null;
@@ -1822,7 +1838,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
                     disabled={!target}
                     onClick={() => target && seasonGo.arm(target.season)}
                     aria-label={target ? `${dir < 0 ? "Previous" : "Next"} season: ${target.season}` : `No ${dir < 0 ? "earlier" : "later"} season`}
-                    className={`self-stretch flex items-center px-0.5 text-[11px] font-bold leading-none touch-manipulation ${target ? "text-stone-700 hover:text-stone-900 cursor-pointer" : "text-stone-300 cursor-default"}`}
+                    className={`self-stretch flex items-center px-[1px] text-[11px] font-bold leading-none touch-manipulation ${target ? "text-stone-900 hover:brightness-150 cursor-pointer" : "text-stone-400/60 cursor-default"}`}
                   >
                     <span aria-hidden>{dir < 0 ? "‹" : "›"}</span>
                   </button>
@@ -1886,36 +1902,38 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
                       // restates) rather than above it — there's only the
                       // header gap up there, and covering the section title
                       // reads worse than covering three axis ticks.
-                      <div className={`absolute top-full mt-1 z-20 ${anchor}`}>
+                      <ClampedPopup boundsRef={trendRowRef} className="top-full mt-1 z-20">
                         <span
                           ref={seasonGo.goRef}
-                          className="inline-flex items-stretch gap-1 whitespace-nowrap rounded-sm px-0.5 py-[2px] shadow-sm"
-                          style={{ backgroundColor: GOLD_BG, border: `1px solid ${withAlpha(GOLD, 0.5)}` }}
+                          className="inline-flex items-stretch gap-0.5 whitespace-nowrap rounded-sm px-[1px] py-[1px] shadow-sm"
+                          // GOLD_BG is translucent: lay it over white so the axis labels
+                          // and hint underneath don't bleed through the text.
+                          style={{ background: `linear-gradient(${GOLD_BG}, ${GOLD_BG}), #fff`, border: `1px solid ${withAlpha(GOLD, 0.7)}` }}
                         >
                           {stepBtn(prevX, -1)}
-                          <span className="flex flex-col">
-                            <span className="inline-flex items-center gap-1.5">
-                              <span className="text-[9px] font-semibold tabular-nums text-stone-700">{x.season}</span>
+                          <span className="flex flex-col items-center justify-center">
+                            <span className="inline-flex items-center gap-1">
+                              <span className="text-[9px] font-semibold tabular-nums text-stone-900">{x.season}</span>
                               {x.team && (
                                 <span className="text-[8px] font-bold uppercase tracking-wider" style={{ color: teamInk(x.team) }}>{x.team}</span>
                               )}
-                              <span className={`text-[9px] font-semibold tabular-nums ${x.m < 0 ? "text-red-600" : "text-stone-700"}`}>{fmtM(x.m)}</span>
+                              <span className={`text-[9px] font-bold tabular-nums ${x.m < 0 ? "text-red-700" : "text-stone-900"}`}>{fmtM(x.m)}</span>
                               <button
                                 type="button"
                                 onClick={() => seasonGo.confirm(() => goToSeason(x))}
-                                className="text-[9px] font-semibold inline-flex items-center gap-0.5 rounded-sm bg-stone-900 text-white px-1.5 py-[1px] hover:brightness-125 touch-manipulation"
+                                className="text-[8px] font-semibold leading-none inline-flex items-center gap-0.5 rounded-sm bg-stone-900 text-white px-1 py-[2px] hover:brightness-125 touch-manipulation"
                                 title={`Open ${self.name} ${x.season}`}
                               >
                                 Go <span aria-hidden>→</span>
                               </button>
                             </span>
                             {rateLine != null && rateLine !== "" && (
-                              <span className="text-[8px] tabular-nums text-stone-500 leading-tight">{rateLine}</span>
+                              <span className="text-[8px] font-medium tabular-nums text-stone-700 leading-none mt-[1px]">{rateLine}</span>
                             )}
                           </span>
                           {stepBtn(nextX, 1)}
                         </span>
-                      </div>
+                      </ClampedPopup>
                     )}
                   </div>
                 );
