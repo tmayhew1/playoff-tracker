@@ -916,7 +916,9 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
         for (const r of seasonPool) if (metric(r, lgaS, s.season) > m) rank += 1;
         // team rides along so a tapped bar can hand the navigation target a
         // complete player-season (season + team + identity).
-        return { season: s.season, team: s.team || null, m, rank, poolN: seasonPool.length };
+        // row + lgaS ride along so the armed-bar popup can print that
+        // season's rate line at render time (rateMode isn't an input here).
+        return { season: s.season, team: s.team || null, m, rank, poolN: seasonPool.length, row: sRow, lgaS };
       });
 
     return { floor, N, rank: selfIdx + 1, win, top: pool[0]?.r || null,
@@ -1802,6 +1804,29 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
                 // right-aligning it near the right, centering it in between.
                 const frac = (i + 0.5) * Math.min(1 / d.mine.length, 0.1);
                 const anchor = frac < 0.2 ? "left-0" : frac > 0.8 ? "right-0" : "left-1/2 -translate-x-1/2";
+                // ‹ › stepping: only to bars that could be armed themselves.
+                const armable = (y) => canGoSeason && !(!focused && y.season === seasonKey);
+                let prevX = null, nextX = null;
+                if (isArmed) {
+                  for (let j = i - 1; j >= 0; j--) if (armable(d.mine[j])) { prevX = d.mine[j]; break; }
+                  for (let j = i + 1; j < d.mine.length; j++) if (armable(d.mine[j])) { nextX = d.mine[j]; break; }
+                }
+                const rateLine = isArmed && x.row
+                  ? (selSeg ? selSeg.rate(x.row, x.lgaS, x.season)
+                    : CAT_SHOOTING[catKey] ? maLabel(...CAT_SHOOTING[catKey](x.row), x.row)
+                    : catRateLabel(x.row, catKey, rateKind))
+                  : null;
+                const stepBtn = (target, dir) => (
+                  <button
+                    type="button"
+                    disabled={!target}
+                    onClick={() => target && seasonGo.arm(target.season)}
+                    aria-label={target ? `${dir < 0 ? "Previous" : "Next"} season: ${target.season}` : `No ${dir < 0 ? "earlier" : "later"} season`}
+                    className={`self-stretch flex items-center px-0.5 text-[11px] font-bold leading-none touch-manipulation ${target ? "text-stone-700 hover:text-stone-900 cursor-pointer" : "text-stone-300 cursor-default"}`}
+                  >
+                    <span aria-hidden>{dir < 0 ? "‹" : "›"}</span>
+                  </button>
+                );
                 return (
                   <div key={x.season} className="flex-1 relative min-w-0" style={{ maxWidth: "10%" }} title={`${x.season}: ${fmtM(x.m)}${topRank ? ` · #${topRank} in league` : ""}${navigable ? " · tap to open" : ""}`}>
                     <div className="absolute inset-x-0 h-px bg-stone-200" style={{ top: `${zeroPct}%` }} />
@@ -1863,23 +1888,32 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
                       // reads worse than covering three axis ticks.
                       <div className={`absolute top-full mt-1 z-20 ${anchor}`}>
                         <span
-                          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm px-1.5 py-[2px] shadow-sm"
+                          ref={seasonGo.goRef}
+                          className="inline-flex items-stretch gap-1 whitespace-nowrap rounded-sm px-0.5 py-[2px] shadow-sm"
                           style={{ backgroundColor: GOLD_BG, border: `1px solid ${withAlpha(GOLD, 0.5)}` }}
                         >
-                          <span className="text-[9px] font-semibold tabular-nums text-stone-700">{x.season}</span>
-                          {x.team && (
-                            <span className="text-[8px] font-bold uppercase tracking-wider" style={{ color: teamInk(x.team) }}>{x.team}</span>
-                          )}
-                          <span className={`text-[9px] font-semibold tabular-nums ${x.m < 0 ? "text-red-600" : "text-stone-700"}`}>{fmtM(x.m)}</span>
-                          <button
-                            ref={seasonGo.goRef}
-                            type="button"
-                            onClick={() => seasonGo.confirm(() => goToSeason(x))}
-                            className="text-[9px] font-semibold inline-flex items-center gap-0.5 rounded-sm bg-stone-900 text-white px-1.5 py-[1px] hover:brightness-125 touch-manipulation"
-                            title={`Open ${self.name} ${x.season}`}
-                          >
-                            Go <span aria-hidden>→</span>
-                          </button>
+                          {stepBtn(prevX, -1)}
+                          <span className="flex flex-col">
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="text-[9px] font-semibold tabular-nums text-stone-700">{x.season}</span>
+                              {x.team && (
+                                <span className="text-[8px] font-bold uppercase tracking-wider" style={{ color: teamInk(x.team) }}>{x.team}</span>
+                              )}
+                              <span className={`text-[9px] font-semibold tabular-nums ${x.m < 0 ? "text-red-600" : "text-stone-700"}`}>{fmtM(x.m)}</span>
+                              <button
+                                type="button"
+                                onClick={() => seasonGo.confirm(() => goToSeason(x))}
+                                className="text-[9px] font-semibold inline-flex items-center gap-0.5 rounded-sm bg-stone-900 text-white px-1.5 py-[1px] hover:brightness-125 touch-manipulation"
+                                title={`Open ${self.name} ${x.season}`}
+                              >
+                                Go <span aria-hidden>→</span>
+                              </button>
+                            </span>
+                            {rateLine != null && rateLine !== "" && (
+                              <span className="text-[8px] tabular-nums text-stone-500 leading-tight">{rateLine}</span>
+                            )}
+                          </span>
+                          {stepBtn(nextX, 1)}
                         </span>
                       </div>
                     )}
@@ -1899,7 +1933,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
               ))}
             </div>
             {canGoSeason && (
-              <div className="text-[8px] italic text-stone-400 mt-1 px-1">Tap a season, then <span className="font-semibold not-italic">Go →</span>, to open that {focused ? `${shortName(self.name)} ` : ""}season.</div>
+              <div className="text-[8px] italic text-stone-400 mt-1 px-1">Tap a season (‹ › to step), then <span className="font-semibold not-italic">Go →</span>, to open that {focused ? `${shortName(self.name)} ` : ""}season.</div>
             )}
           </>
         )}
