@@ -98,7 +98,7 @@ function SettingRow({ title, tag, on, onChange, color, children }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="subhead">{title}</div>
-          <div className="text-[10px] font-semibold uppercase tracking-[0.15em] text-stone-500 mt-0.5">{tag}</div>
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 mt-0.5">{tag}</div>
         </div>
         <Switch on={on} onChange={onChange} label={title} color={color} />
       </div>
@@ -149,7 +149,7 @@ export function AdvancedSettingsPanel() {
             ref={closeRef}
             type="button"
             onClick={close}
-            className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] bg-stone-900 text-white"
+            className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest bg-stone-900 text-white"
           >Done</button>
         </div>
       </div>
@@ -209,7 +209,7 @@ export function AdvancedSettingsPanel() {
         <button
           type="button"
           onClick={close}
-          className="w-full py-3 text-xs font-bold uppercase tracking-[0.2em] bg-stone-900 text-white"
+          className="w-full py-3 text-xs font-bold uppercase tracking-widest bg-stone-900 text-white"
         >Done</button>
       </div>
     </div>
