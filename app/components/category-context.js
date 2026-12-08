@@ -69,6 +69,13 @@ const SHARE_SOURCE = {
   ft: "resulting in free throws", z03: "at the rim (0-3 ft)", z310: "from 3-10 ft",
   z1016: "from 10-16 ft", z16xp: "from 16+ ft", tp: "from 3", two: "from 2",
 };
+// Which attempts a shooting board's floor counts, named on the fine print
+// ("98+ 3PA"): keyed by shot-distance bar or by shooting category.
+const ATT_NOUN = {
+  ft: "FTA", z03: "rim attempts", z310: "floater attempts", z1016: "short mid range attempts",
+  z16xp: "deep mid range attempts", tp: "3PA", two: "2PA",
+  "3-Pointers": "3PA", "2-Pointers": "2PA", "Free Throws": "FTA",
+};
 const SCOPE_POOL = {
   combined: "combined (reg. seas + playoffs) seasons",
   regular: "reg. seasons",
@@ -1448,7 +1455,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
         ))}
         {/* Fixed two-line height so toggling total↔per-game (which reflows
             "total"/"per-game" across the line break) never shifts the page. */}
-        <div className="text-[8px] italic text-stone-400 mt-0.5 px-1 leading-[1.3] min-h-[2.6em]">{shareMode ? `Share of attempts ${SHARE_SOURCE[selSeg.zone] || `from ${selSeg.sub}`}` : `${rateKind === "total" ? "Total" : "Per-game"} value added ${vaSource(selSeg ? (selSeg.cat || selSeg.sub) : catKey)}`} among {SCOPE_POOL[context.scope] || SCOPE_POOL.playoff} with {d.attFloor ? `${d.attFloor}+ attempts` : `${d.floor}+ G`}{rateKind === "per36" && !shareMode && !selSeg?.scaleFree ? " • stats per 36" : ""} • tap a player for more</div>
+        <div className="text-[8px] italic text-stone-400 mt-0.5 px-1 leading-[1.3] min-h-[2.6em]">{shareMode ? `Share of attempts ${SHARE_SOURCE[selSeg.zone] || `from ${selSeg.sub}`}` : `${rateKind === "total" ? "Total" : "Per-game"} value added ${vaSource(selSeg ? (selSeg.cat || selSeg.sub) : catKey)}`} among {SCOPE_POOL[context.scope] || SCOPE_POOL.playoff} with {d.attFloor ? `${d.attFloor}+ ${shareMode ? (catKey === "2-Pointers" ? "2PA" : "shots") : ATT_NOUN[selSeg ? (selSeg.cat || selSeg.key) : catKey] || "attempts"}` : `${d.floor}+ G`}{rateKind === "per36" && !shareMode && !selSeg?.scaleFree ? " • stats per 36" : ""} • tap a player for more</div>
       </div>
 
       {/* View 2 — the split row. Every Basic group card fans its total out into
