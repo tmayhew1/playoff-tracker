@@ -5,7 +5,7 @@ import { fetchBakedJson } from "./fetch-cache";
 import { buildScopePools, findIndexPlayer } from "./players";
 import { useRowLga, useUsgAdjIndex, lgaScopeFor } from "./va-mode";
 import { useLiveLines } from "./live-feed";
-import { addLiveLinesToIndex } from "./live-lines";
+import { addLiveLinesToIndex, sameFeed } from "./live-lines";
 import { lgaForSeason, valueAddParts } from "../scoring";
 
 // A player's season so far, for a single game's card (the Live tab's): his
@@ -69,8 +69,18 @@ export function useSeasonSoFar(p, want, enabled) {
 // /api/players priced the rest of the index; the caller's useUsgAdjIndex
 // re-prices every row for the active mode. Null `inSeason` (playoffs, a
 // finished season) hands the index back as it came.
-export function useIndexWithLiveLines(players, inSeason) {
-  const live = useLiveLines((players && inSeason?.season) || null, (players && inSeason?.through) || null);
+//
+// The lines must start where the INDEX stops, not where the caller's own
+// totals stop. The regular-season board's totals already take in every game
+// gone final since the bake, so its feed starts later than the index's: laid
+// on the index, it skipped those games, and a card ranked a row a game or two
+// short of the one it was opened from. `shared`, a feed the caller already
+// polls, is reused only when it starts from the same night (sameFeed);
+// otherwise this polls its own.
+export function useIndexWithLiveLines(players, inSeason, shared = null) {
+  const reuse = !!players && sameFeed(inSeason, shared);
+  const own = useLiveLines((players && !reuse && inSeason?.season) || null, (players && !reuse && inSeason?.through) || null);
+  const live = reuse ? shared : own;
   return useMemo(() => {
     if (!players || !inSeason || !live?.lines?.length) return players;
     const std = lgaForSeason(inSeason.season);
