@@ -81,7 +81,7 @@ export function InfoView() {
     <div className="space-y-5">
       <header className="text-center border-y-2 border-stone-900 py-2">
         <div className="font-serif text-2xl font-bold text-stone-900 leading-tight">How it works</div>
-        <div className="text-[10px] uppercase tracking-[0.2em] text-stone-500 mt-1">
+        <div className="text-[10px] uppercase tracking-widest text-stone-500 mt-1">
           {refreshed
             ? <>Updated {timeAgo(status.lastRefresh)}, covering {status.earliestSeason} to {status.latestSeason}</>
             : status ? "Every NBA season since 1979-80" : "Checking for the latest games…"}

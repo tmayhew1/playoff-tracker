@@ -18,7 +18,7 @@ import { useVAMode } from "../lib/va-mode";
 export function VABaselineToggle({ className = "mb-4" }) {
   const { usgAdj, setUsgAdj } = useVAMode();
   const cls = (active) =>
-    `px-2 py-1 text-[9px] uppercase tracking-[0.15em] border ${active
+    `px-2 py-1 text-[9px] uppercase tracking-wider border ${active
       ? "bg-stone-900 text-white border-stone-900"
       : "bg-white text-stone-500 border-stone-300 hover:bg-stone-50"}`;
   return (
@@ -29,7 +29,7 @@ export function VABaselineToggle({ className = "mb-4" }) {
           scroll on the narrowest phones). Wrapped, the pair drops to its own
           line under the label and stays right-aligned. */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="text-[9px] uppercase tracking-[0.2em] text-stone-400 shrink-0">Scoring baseline</span>
+        <span className="text-[9px] uppercase tracking-widest text-stone-400 shrink-0">Scoring baseline</span>
         <div className="inline-flex ml-auto shrink-0">
           <button type="button" onClick={() => setUsgAdj(false)} className={cls(!usgAdj)} aria-pressed={!usgAdj} aria-label="LG AVG, the league average scoring baseline">
             LG AVG

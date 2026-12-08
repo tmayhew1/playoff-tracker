@@ -83,14 +83,14 @@ export function DraftView() {
     <div>
       <div className="mb-3 p-3 bg-white border border-stone-300 flex flex-wrap items-end gap-3">
         <label className="flex-1 min-w-[8rem]">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-stone-500 block mb-1">Draft</span>
+          <span className="text-[10px] uppercase tracking-widest text-stone-500 block mb-1">Draft</span>
           <select value={season || ""} onChange={(e) => setSeason(e.target.value)}
             className="w-full text-sm font-bold text-stone-900 bg-white border border-stone-300 px-2 py-1.5">
             {seasons.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
         <div>
-          <span className="text-[10px] uppercase tracking-[0.3em] text-stone-500 block mb-1">Advising</span>
+          <span className="text-[10px] uppercase tracking-widest text-stone-500 block mb-1">Advising</span>
           <div className="flex">
             {OWNERS.map((o) => (
               <button key={o} onClick={() => setMe(o)}
