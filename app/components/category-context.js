@@ -1448,7 +1448,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
         ))}
         {/* Fixed two-line height so toggling total↔per-game (which reflows
             "total"/"per-game" across the line break) never shifts the page. */}
-        <div className="text-[8px] italic text-stone-400 mt-0.5 px-1 leading-[1.3] min-h-[2.6em]">{shareMode ? `Share of attempts ${SHARE_SOURCE[selSeg.zone] || `from ${selSeg.sub}`}` : `${rateKind === "total" ? "Total" : rateKind === "per36" ? "Per-36" : "Per-game"} value added ${vaSource(selSeg ? (selSeg.cat || selSeg.sub) : catKey)}`} among {SCOPE_POOL[context.scope] || SCOPE_POOL.playoff} with {d.attFloor ? `${d.attFloor}+ attempts` : `${d.floor}+ G`} • tap a player for more</div>
+        <div className="text-[8px] italic text-stone-400 mt-0.5 px-1 leading-[1.3] min-h-[2.6em]">{shareMode ? `Share of attempts ${SHARE_SOURCE[selSeg.zone] || `from ${selSeg.sub}`}` : `${rateKind === "total" ? "Total" : "Per-game"} value added ${vaSource(selSeg ? (selSeg.cat || selSeg.sub) : catKey)}`} among {SCOPE_POOL[context.scope] || SCOPE_POOL.playoff} with {d.attFloor ? `${d.attFloor}+ attempts` : `${d.floor}+ G`}{rateKind === "per36" && !shareMode && !selSeg?.scaleFree ? " • stats per 36" : ""} • tap a player for more</div>
       </div>
 
       {/* View 2 — the split row. Every Basic group card fans its total out into
