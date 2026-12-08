@@ -16,6 +16,15 @@ module.exports = {
         serif: ["var(--font-serif)", "Georgia", "serif"],
         display: ["var(--font-playfair)", "Georgia", "serif"],
       },
+      // Newspaper spacing for small capitals. Stock Tailwind spreads
+      // uppercase labels and buttons ("BY SEASON", "26 GAMES") 0.05 to 0.1em
+      // apart, which reads like a web app; a sports page sets them close,
+      // with just enough air for caps to breathe. Every widely spaced label
+      // in the app uses one of these two steps.
+      letterSpacing: {
+        wider: "0.03em",
+        widest: "0.05em",
+      },
       colors: {
         stone: { 500: "#6f6863" },
         red: { 600: "#d1141b" },

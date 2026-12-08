@@ -167,6 +167,9 @@ export const HISTORY = {
 
 const ROUND_BASE = { r1: 1, r2: 2, r3: 4, r4: 8 };
 const ROUND_LABEL = { r1: "First Round", r2: "Conf Semis", r3: "Conf Finals", r4: "Finals" };
+// Spelled out for the round headlines; ROUND_LABEL stays short for the small
+// scoreboard rows that share a line with the opponent.
+const ROUND_HEADLINE = { r1: "First Round", r2: "Conference Semifinals", r3: "Conference Finals", r4: "Finals" };
 
 export function scoreHistory(season) {
   const h = HISTORY[season];
@@ -217,7 +220,7 @@ export function historyRounds(season, gamesData) {
   }
   return ["r1", "r2", "r3", "r4"].map((key) => ({
     key,
-    label: ROUND_LABEL[key],
+    label: ROUND_HEADLINE[key],
     series: h.bracket[key].map((s) => {
       const loser = s.teams[0] === s.winner ? s.teams[1] : s.teams[0];
       return {

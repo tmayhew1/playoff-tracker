@@ -45,7 +45,7 @@ const LOOK_AHEAD = "look-ahead";
 const CURRENT_SEASON = seasonOf();
 
 
-export const ROUND_LABELS = { r1: "First Round", r2: "Conf Semis", r3: "Conf Finals", r4: "Finals" };
+export const ROUND_LABELS = { r1: "First Round", r2: "Conference Semifinals", r3: "Conference Finals", r4: "Finals" };
 
 
 export function ExploreSeriesRow({ s, lga, season }) {
@@ -460,7 +460,7 @@ export function RegularSeasonMonths({ season, lga, grouped = false, paged = fals
         >
           <span className="headline text-stone-900 flex items-center gap-2">
             <span className="text-stone-400 text-[10px]" aria-hidden>{open ? "▾" : "▸"}</span>
-            Reg Season
+            Regular Season
           </span>
           <span className="text-[10px] uppercase tracking-wider text-stone-400">{data.months.reduce((n, m) => n + m.games.length, 0)} games</span>
         </button>
@@ -735,10 +735,10 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
   );
 
   const tabCls = (active) =>
-    `flex-1 text-[10px] uppercase tracking-[0.2em] px-3 py-2 border ${active ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-600 border-stone-300 hover:bg-stone-50"}`;
+    `flex-1 text-[10px] uppercase tracking-widest px-3 py-2 border ${active ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-600 border-stone-300 hover:bg-stone-50"}`;
 
   const scopeCls = (active) =>
-    `flex-1 text-[9px] uppercase tracking-[0.15em] px-2 py-1.5 border ${active ? "bg-stone-700 text-white border-stone-700" : "bg-white text-stone-500 border-stone-300 hover:bg-stone-50"}`;
+    `flex-1 text-[9px] uppercase tracking-wider px-2 py-1.5 border ${active ? "bg-stone-700 text-white border-stone-700" : "bg-white text-stone-500 border-stone-300 hover:bg-stone-50"}`;
 
   return (
     <LookAheadNavProvider value={openLookAhead}>
@@ -772,9 +772,9 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
               projected season reads as a different kind of page at a glance. */}
           <div className={`mb-4 p-3 border ${lookAhead ? "bg-amber-50 border-amber-400" : "bg-white border-stone-300"}`}>
             <div className="flex items-center justify-between gap-2 mb-1">
-              <label htmlFor="explore-season" className={`text-[10px] uppercase tracking-[0.3em] block ${lookAhead ? "text-amber-800" : "text-stone-500"}`}>Season</label>
+              <label htmlFor="explore-season" className={`text-[10px] uppercase tracking-widest block ${lookAhead ? "text-amber-800" : "text-stone-500"}`}>Season</label>
               {lookAhead && (
-                <span className="text-[9px] font-bold uppercase tracking-[0.15em] px-1.5 py-0.5 border border-amber-400 bg-amber-100 text-amber-800">Projected</span>
+                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-amber-400 bg-amber-100 text-amber-800">Projected</span>
               )}
             </div>
             <select
@@ -798,7 +798,7 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
                 onClick={() => setSeason(LOOK_AHEAD)}
                 className="mt-2 w-full flex items-center justify-between gap-2 px-2 py-1.5 border border-amber-400 bg-amber-50 text-left hover:bg-amber-100"
               >
-                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-amber-800">{LOOK_AHEAD_SEASON} Look Ahead</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">{LOOK_AHEAD_SEASON} Look Ahead</span>
                 <span className="text-[10px] text-amber-700">Projections · MVP odds · All-NBA →</span>
               </button>
             )}

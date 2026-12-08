@@ -419,7 +419,7 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
   // as the words it stands for. `scopeLabel` keeps the spelled-out ones for the
   // empty-state sentence below, which has no such constraint and would
   // otherwise read "…in the 1996-97 reg seas board".
-  const title = scope === "regular" ? "Reg Seas Leaders"
+  const title = scope === "regular" ? "Season Leaders"
     : scope === "combined" ? "Combined Leaders"
     : "Playoff Leaders";
   const scopeLabel = scope === "regular" ? "regular season"
@@ -504,7 +504,7 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
   // in flow inside the card and again in the fixed overlay while pinned.
   const headerBlock = (
     <>
-      <div className="px-3 pt-2.5 pb-1.5 text-[10px] uppercase tracking-[0.3em] text-stone-500 border-b border-stone-200 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+      <div className="px-3 pt-2.5 pb-1.5 text-[10px] uppercase tracking-widest text-stone-500 border-b border-stone-200 flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <span className="subhead normal-case tracking-normal">{title}</span>
         {/* Chip group stays glued together and right-aligned (ml-auto); when
             the title + all three chips can't share one line it wraps to its
