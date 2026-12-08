@@ -157,7 +157,7 @@ export function InfoView() {
         <p><span className="font-semibold">Legacy</span> weighs every game by how much it mattered for a title, so a Finals game counts for more than a game in March.</p>
       </Section>
 
-      <Section kicker="Column guide" title="Reading the Usage tab">
+      <Section kicker="Column guide" title="Reading the Usage and D Rating tabs">
         <p className="mb-2 text-xs text-stone-500">The Usage tab asks how a player&apos;s scoring-volume VA would move if volume were priced another way. Each season gets its own line for how many points a minute players usually score at a given shot volume (shot volume = FGA + {USG_FTA_W} × FTA). Playoff rows use the regular-season line.</p>
         <ColumnGuide title="Usage" items={[
           ["PTS/M", "Points per minute."],
@@ -169,6 +169,15 @@ export function InfoView() {
           ["Vol", "Credit for carrying more, or less, of the scoring load than a typical minute. Eff + Vol = VA."],
           ["λ", `Eff plus Vol at the slider's rate. At 1 it is plain VA; ${VOLUME_CREDIT} is what USG-adjusted uses.`],
           ["Δ", "The chosen option minus VA: how much it would change his total VA. The other nine categories don't move."],
+        ]} />
+        <p className="mb-2 mt-3 text-xs text-stone-500">The D Rating tab ranks every player-season by defensive value added per game. Each player&apos;s rating starts from a box-score estimate and is updated by the points opponents actually scored with him on the floor, measured against that season&apos;s league line.</p>
+        <ColumnGuide title="D Rating" items={[
+          ["DRTG", "His defensive rating: points allowed per 100 possessions. Lower is better."],
+          ["Team", "His team's defense over the season, weighted by how much of the season he was there for."],
+          ["IND", "Points per game he saved compared with his own team's defense."],
+          ["TM+", "His share of his team's edge over the league line, set by his steal and block rate."],
+          ["D/G", "Defensive value added per game. IND + TM+ = D/G."],
+          ["–", "Traded: no single team to measure him against."],
         ]} />
       </Section>
 

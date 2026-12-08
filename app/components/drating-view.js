@@ -135,13 +135,10 @@ export function DRatingView() {
         />
       </div>
       {lga && (
+        // Column definitions live in the Info tab's column guide.
         <div className="text-[9px] text-stone-400 mb-1.5">
-          League line <span className="tabular-nums text-stone-600">{(leagueDRtgFor(defs, sel, lga, scope) ?? lga.laPTSperPoss * 100).toFixed(1)}</span> ·
-          DRTG = box-score estimate, calibrated onto the play-by-play scale (within-team spread ×0.5), as the prior (≈1500 poss) — updated by on-court play-by-play as possessions accrue (2000-01+; earlier seasons all-estimate) ·
-          IND = player's edge over his own team's D · TM+ = his stock-rate share of the team's edge vs the league line ·
-          TEAM = that team's D over the season, weighted by the share of the season the player was there for and the
-          balance taken at the league line (whole-season players carry it in full; an 11-of-72-game season carries ~46%) ·
-          both as points/game, so IND + TM+ = D/G · “–” = no single-team context (traded)
+          Defensive value added per game vs league line (<span className="tabular-nums text-stone-600">{(leagueDRtgFor(defs, sel, lga, scope) ?? lga.laPTSperPoss * 100).toFixed(1)}</span>) •
+          IND + TM+ = D/G • – = Traded
         </div>
       )}
       {(() => {
