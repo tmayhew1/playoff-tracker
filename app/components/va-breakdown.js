@@ -8,7 +8,7 @@ import { CompareButton, ComparePanel, resolveCompareTarget, useFreshRows } from 
 import { ComparePicker } from "./compare-picker";
 import { defVAInfo, teamLineNote, useDefRatings } from "../lib/defense";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { comparePalette, normalizeName, seasonTag, shortName, teamColor } from "../lib/format";
+import { comparePalette, fmtG, normalizeName, seasonTag, shortName, teamColor } from "../lib/format";
 import { aggregateSnapshots } from "../lib/players";
 import { GROUP_STAT, VA_CATEGORY_ORDER, VA_GROUPS, VA_PARTITIONS_AFTER, catVATotal, groupOfCat } from "../lib/va";
 import { useLgaFor, usgAdjRows } from "../lib/va-mode";
@@ -480,9 +480,9 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
             {!singleGame && <div className={`grid gap-2 items-end ${multiGame ? "grid-cols-3" : "grid-cols-2"}`}>
               <div className="flex flex-col justify-end text-center">
                 <div className="text-[9px] uppercase tracking-widest text-stone-500 leading-tight">{selectedDate ? "Date" : effectiveGameNumber || singleGame ? gameTileLabel : "Games"}</div>
-                <div className="tabular-nums text-base font-semibold text-stone-700">{selectedDate || effectiveGameNumber || (singleGame ? "–" : p.gp || 1)}</div>
+                <div className="tabular-nums text-base font-semibold text-stone-700">{selectedDate || effectiveGameNumber || (singleGame ? "–" : fmtG(p.gp || 1))}</div>
                 {compare && atSeasonLevel && (
-                  <div className="tabular-nums text-[10px] font-semibold rounded-sm mx-auto px-1" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{cmpRow.gp || 0}</div>
+                  <div className="tabular-nums text-[10px] font-semibold rounded-sm mx-auto px-1" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{fmtG(cmpRow.gp)}</div>
                 )}
               </div>
               <div className="flex flex-col justify-end text-center">
