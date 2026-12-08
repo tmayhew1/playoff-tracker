@@ -24,7 +24,7 @@ body {
 /* Newspaper type. Prose and italic notes read in the serif, like the body of
    a news story; tables, numbers and controls stay in Public Sans. :where keeps
    this at zero specificity, so a font-sans or font-display class still wins. */
-:where(p, .italic) {
+:where(p, li, .italic) {
   font-family: var(--font-serif), Georgia, serif;
 }
 /* A section headline: "About Last Night", a month, a page title. */
