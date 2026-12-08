@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { USG_FTA_W, VOLUME_CREDIT } from "../scoring";
+import { VOLUME_CREDIT } from "../scoring";
 import { GOLD, MIDNIGHT_PURPLE } from "../lib/format";
 import { useVAMode } from "../lib/va-mode";
 import { VAExplainer } from "./va-explainer";
@@ -97,15 +97,18 @@ function SettingRow({ title, tag, on, onChange, color, children }) {
     <div className="p-3 bg-white border border-stone-300">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-sm font-bold text-stone-900">{title}</div>
-          <div className="text-[10px] font-semibold uppercase tracking-[0.15em] text-stone-400 mt-0.5">{tag}</div>
+          <div className="subhead">{title}</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.15em] text-stone-500 mt-0.5">{tag}</div>
         </div>
         <Switch on={on} onChange={onChange} label={title} color={color} />
       </div>
-      <div className="mt-2 text-xs text-stone-600 leading-relaxed space-y-1.5">{children}</div>
+      <div className="mt-2 text-sm text-stone-700 leading-relaxed space-y-1.5">{children}</div>
     </div>
   );
 }
+
+// "half", or the credit as a multiple if it's ever set to something else.
+const volumeWord = VOLUME_CREDIT === 0.5 ? "half" : `${VOLUME_CREDIT}×`;
 
 export function AdvancedSettingsPanel() {
   const { usgAdj, setUsgAdj, metric, setMetric, settingsOpen, setSettingsOpen } = useVAMode();
@@ -138,7 +141,7 @@ export function AdvancedSettingsPanel() {
     >
       <div className="sticky top-0 z-10 bg-stone-100/95 backdrop-blur border-b-2 border-stone-900">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-          <h2 id="advanced-settings-title" className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.3em] text-stone-900">
+          <h2 id="advanced-settings-title" className="headline flex items-center gap-2 text-stone-900">
             <SlidersIcon className="w-4 h-4" />
             Advanced settings
           </h2>
@@ -156,47 +159,48 @@ export function AdvancedSettingsPanel() {
         <VAExplainer />
 
         <div>
-          <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-stone-500 mb-2">Settings</h3>
-          <p className="text-[11px] text-stone-500 leading-relaxed mb-3">
-            Both apply across the app — the leaderboards, player careers, breakdowns, box scores and comparisons.
+          <h3 className="subhead mb-1">Settings</h3>
+          <p className="text-xs text-stone-500 leading-relaxed mb-3">
+            Both apply across the app: the leaderboards, player careers, breakdowns, box scores and comparisons.
           </p>
           <div className="space-y-3">
             <SettingRow
               title="Add defense"
-              tag={<><VaPlusLabel /> · VA + defensive value</>}
+              tag={<>Shows as <VaPlusLabel /></>}
               on={metric === "vaPlus"}
               onChange={(v) => setMetric(v ? "vaPlus" : "va")}
               color={MIDNIGHT_PURPLE}
             >
               <p>
-                Steals and blocks miss most of defense. VA+ adds each player-season&apos;s defensive value, built from a
-                calibrated defensive rating: his edge over his own team&apos;s defense, plus a share of the team&apos;s edge over the league.
+                Steals and blocks miss most of defense. VA+ adds a defensive value to each season: how his team&apos;s
+                defense did with him on the floor compared with the rest of the team, plus a share of how the
+                team&apos;s defense compared with the league.
               </p>
               <p className="text-stone-500">
-                <span className="font-semibold text-stone-700">What changes:</span> the boards re-sort by VA+, the columns
-                read VA+ and VA+/G, and each row shows its defensive strip (gold adds, red subtracts).
+                <span className="font-semibold text-stone-700">What changes:</span> the boards sort by VA+, the columns
+                read VA+ and VA+/G, and each row shows its defense bar (gold adds points, red takes them away).
               </p>
             </SettingRow>
 
             <SettingRow
               title="Usage-adjusted scoring"
-              tag="USG-ADJ · scoring baseline"
+              tag="Shows as USG-ADJ"
               on={usgAdj}
               onChange={setUsgAdj}
             >
               <p>
-                By default (<span className="font-semibold">LG AVG</span>), scoring volume pays a player in full for every
-                point above the league&apos;s per-minute rate — absorbing a big load is rewarded at face value.
+                By default, scoring volume is paid in full: every point above what the league scores in his minutes
+                counts, because someone has to score the points.
               </p>
               <p>
-                USG-ADJ splits that line in two: points above the going rate on the possessions he used
-                (FGA + {USG_FTA_W} × FTA), paid in full, and the extra load he carried, paid at {VOLUME_CREDIT}×.
-                Efficiency counts the same; volume still counts, just not at face value.
+                Usage-adjusted scoring splits that in two. Points above the going rate on the shots and free throws
+                he took are still paid in full. The extra scoring load he carried is paid at {volumeWord} value.
+                Efficiency counts the same, and volume still counts, just not at full value.
               </p>
               <p className="text-stone-500">
-                <span className="font-semibold text-stone-700">What changes:</span> every VA is re-priced. High-usage
-                scorers usually drop, efficient low-usage players rise. Legacy and College don&apos;t change — they
-                use the standard baseline.
+                <span className="font-semibold text-stone-700">What changes:</span> every VA is recalculated.
+                High-usage scorers usually drop and efficient low-usage players rise. Legacy and College don&apos;t
+                change, because they always use the standard scoring line.
               </p>
             </SettingRow>
           </div>
@@ -205,7 +209,7 @@ export function AdvancedSettingsPanel() {
         <button
           type="button"
           onClick={close}
-          className="w-full py-3 text-[11px] font-bold uppercase tracking-[0.2em] bg-stone-900 text-white"
+          className="w-full py-3 text-xs font-bold uppercase tracking-[0.2em] bg-stone-900 text-white"
         >Done</button>
       </div>
     </div>

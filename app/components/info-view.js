@@ -129,12 +129,12 @@ export function InfoView() {
           {" "}<span className="font-semibold">γ</span> rewards a rebounder by how much of the glass he covers: the more boards he grabs, the more his team would miss him, so each one is worth more.
         </p>
         <p className="text-xs text-stone-500">
-          <span className="font-semibold">USG-adjusted</span> is a second way to read the scoring line, switched on above the boards. It still pays for scoring volume, but at {VOLUME_CREDIT}× instead of full value. The standard view pays it in full, because someone has to score the points.
+          <span className="font-semibold">USG-adjusted</span> is a second way to read the scoring line. Turn it on in Advanced settings, the sliders button on either Explore board. It still pays for scoring volume, but at {VOLUME_CREDIT}× instead of full value. The standard view pays it in full, because someone has to score the points.
         </p>
       </Section>
 
       <Section kicker="Beyond the box score" title="Defense, shot zones and legacy">
-        <p className="mb-2"><span className="font-semibold">VA+</span> adds a defensive rating: a player&apos;s box-score defense, updated by how many points opponents actually scored with him on the floor (1996-97 onward). The more he plays, the more the real results count.</p>
+        <p className="mb-2"><span className="font-semibold">VA+</span> adds a defensive rating: a player&apos;s box-score defense, updated by how many points opponents actually scored with him on the floor (1996-97 onward). The more he plays, the more the real results count. Turn it on with Add defense in Advanced settings.</p>
         <p className="mb-2"><span className="font-semibold">Shot Zones</span> splits 2-point shooting into four distances, so a finisher at the rim and a mid-range shooter each get credit for their own skill.</p>
         <p><span className="font-semibold">Legacy</span> weighs every game by how much it mattered for a title, so a Finals game counts for more than a game in March.</p>
       </Section>

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  LEAGUE_AVERAGES, assistPrice, baselinePts, possUsed, reboundGamma, valueAddByCategory, USG_FTA_W,
+  LEAGUE_AVERAGES, assistPrice, baselinePts, possUsed, reboundGamma, valueAddByCategory,
 } from "../scoring";
 import { fetchBakedJson } from "../lib/fetch-cache";
 import { normalizeName } from "../lib/format";
@@ -17,8 +17,10 @@ import { useVAMode } from "../lib/va-mode";
 // Every league number is drawn in LEAGUE (the amber of "league rate" in the
 // formula line), so a reader can tell at a glance which figures are the
 // league's and which are the player's.
+//
+// Type follows the app's newspaper faces (app/layout.js): headings use
+// .subhead, prose is serif by default, numbers and labels stay in the sans.
 
-const SERIF = { fontFamily: "Georgia, 'Times New Roman', serif" };
 const LEAGUE_CLS = "text-amber-700 font-semibold";
 
 // A league figure.
@@ -57,21 +59,21 @@ function CategoryList({ lga, season }) {
     {
       title: "Rebounding",
       items: [
-        ["Def. rebounds", <>Boards per minute above the league&apos;s <L>{f(lga.laDRBperM, 3)}</L>, worth the possession they end — more for a player who claims a big share of them.</>],
+        ["Def. rebounds", <>Boards per minute above the league&apos;s <L>{f(lga.laDRBperM, 3)}</L>, worth the possession they end, and more for a player who grabs a big share of them.</>],
         ["Off. rebounds", <>Boards per minute above the league&apos;s <L>{f(lga.laORBperM, 3)}</L>, worth the extra possession they create.</>],
       ],
     },
   ];
   return (
     <>
-      <div className="text-[10px] text-stone-400 mb-2">League figures: {season} regular season.</div>
+      <div className="text-[10px] text-stone-500 mb-2">League figures are from the {season} regular season.</div>
       {groups.map((g) => (
         <div key={g.title} className="mb-2.5">
-          <div className="text-[9px] uppercase tracking-widest text-stone-400 mb-1">{g.title}</div>
+          <div className="text-[10px] font-semibold uppercase tracking-widest text-stone-500 mb-1">{g.title}</div>
           {g.items.map(([label, desc]) => (
             <div key={label} className="py-1 border-b border-stone-100 last:border-b-0">
               <div className="text-xs font-semibold text-stone-700">{label}</div>
-              <div className="text-[11px] text-stone-500 leading-snug">{desc}</div>
+              <p className="text-xs text-stone-600 leading-snug">{desc}</p>
             </div>
           ))}
         </div>
@@ -104,7 +106,7 @@ function workedLines(r, lga) {
       calc: usg
         ? <><P>{r.pts}</P> PTS − <L>{f(baselinePts(r, lga), 1)}</L> expected for his minutes and <P>{f(possUsed(r), 1)}</P> possessions used</>
         : <>{perMin(r.pts, lga.laPTSperM)}</>,
-      note: usg ? `USG-ADJ is on: the expected points weigh possessions used (FGA + ${USG_FTA_W} × FTA) as well as minutes.` : null,
+      note: usg ? "Usage-adjusted scoring is on, so the expected points count the shots and free throws he took as well as his minutes." : null,
     },
     { key: "3-Pointers", label: "3-pointers", stat: <>{r.tpm}/{r.tpa} 3PT</>, calc: shot(r.tpm, r.tpa, lga.la3P, 3) },
     { key: "2-Pointers", label: "2-pointers", stat: <>{twoPm}/{twoPa} 2PT</>, calc: shot(twoPm, twoPa, lga.la2P, 2) },
@@ -117,18 +119,18 @@ function workedLines(r, lga) {
     {
       key: "Blocks", label: "Blocks", stat: <>{r.blk} BLK</>,
       calc: <>{perMin(r.blk, lga.laBLKperM)} × <L>{f(pi, 3)}</L> pts × <L>{f(lga.laDRBrate, 3)}</L></>,
-      note: "The last factor is how often the defense recovers a missed shot.",
+      note: "The last number is how often the defense recovers a missed shot.",
     },
     { key: "Turnovers", label: "Turnovers", stat: <>{r.tov} TOV</>, calc: <>−{perMin(r.tov, lga.laTOVperM)} × <L>{f(pi, 3)}</L> pts</> },
     {
       key: "D Rebounds", label: "Def. rebounds", stat: <>{r.drb} DRB</>,
       calc: <>{perMin(r.drb, lga.laDRBperM)} × <P>{f(gD, 2)}</P> × <L>{f(pi, 3)}</L> pts × <L>{f(lga.laORBrate, 3)}</L></>,
-      note: <>{f(gD, 2)} is his rebound credit, from the share of available boards he grabs; the last factor is how often the offense would have kept the ball.</>,
+      note: <>{f(gD, 2)} is his rebound credit: the bigger his share of the available boards, the more each one is worth. The last number is how often the other team would have kept the ball.</>,
     },
     {
       key: "O Rebounds", label: "Off. rebounds", stat: <>{r.orb} ORB</>,
       calc: <>{perMin(r.orb, lga.laORBperM)} × <P>{f(gO, 2)}</P> × <L>{f(pi, 3)}</L> pts × <L>{f(lga.laDRBrate, 3)}</L></>,
-      note: <>{f(gO, 2)} is his rebound credit; the last factor is how often the defense would have had the board.</>,
+      note: <>{f(gO, 2)} is his rebound credit. The last number is how often the defense would have had the board.</>,
     },
   ].map((l) => ({ ...l, value: cat[l.key] }));
 }
@@ -181,12 +183,12 @@ function WorkedExample() {
 
   return (
     <div className="mt-4 pt-3 border-t border-stone-200">
-      <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-stone-900 mb-1">See it for a player</h4>
-      <p className="text-[11px] text-stone-500 leading-snug mb-2">
+      <h4 className="subhead mb-1">See it for a player</h4>
+      <p className="text-xs text-stone-600 leading-snug mb-2">
         Pick a player and season to see every category of his regular-season VA worked out.
       </p>
       {error ? (
-        <div className="text-[11px] text-red-600">Couldn&apos;t load players: {error}</div>
+        <div className="text-xs text-red-600">Couldn&apos;t load players: {error}</div>
       ) : (
         <div className="flex gap-1.5">
           <div className="relative flex-1 min-w-0">
@@ -232,41 +234,41 @@ function WorkedExample() {
         </div>
       )}
       {!player && players && (
-        <button type="button" onClick={tryLuka} className="mt-1.5 text-[11px] text-amber-700 underline underline-offset-2">
+        <button type="button" onClick={tryLuka} className="mt-1.5 text-xs text-amber-700 underline underline-offset-2">
           Try Luka Doncic
         </button>
       )}
 
       {row && !lines && (
-        <div className="mt-3 text-[11px] text-stone-500 italic">No league baseline for {row.season}, so it can&apos;t be worked out here.</div>
+        <div className="mt-3 text-xs text-stone-500 italic">No league baseline for {row.season}, so it can&apos;t be worked out here.</div>
       )}
       {row && lines && (
         <div className="mt-3">
-          <div className="text-[11px] text-stone-500 mb-1.5">
-            <span className="font-semibold text-stone-800">{player.name}</span> · {row.season} · {row.team} · {row.gp} games · {f(row.mp, 1)} min
-            {row.partial && <span className="italic"> · season so far</span>}
+          <div className="text-xs text-stone-500 mb-1.5">
+            <span className="font-semibold text-stone-800">{player.name}</span>, {row.season} {row.team}: {row.gp} games, {f(row.mp, 1)} min
+            {row.partial && <span className="italic"> (season so far)</span>}
           </div>
           <div className="divide-y divide-stone-100 border-y border-stone-200">
             {lines.map((l) => (
               <div key={l.key} className="py-1.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-xs font-semibold text-stone-700">{l.label} <span className="font-normal text-stone-400">· {l.stat}</span></span>
+                  <span className="text-xs font-semibold text-stone-700">{l.label} <span className="font-normal text-stone-500 ml-1">{l.stat}</span></span>
                   <span className={`text-xs font-bold tabular-nums shrink-0 ${l.value < 0 ? "text-red-600" : "text-stone-900"}`}>{signed(l.value)}</span>
                 </div>
-                <div className="text-[11px] text-stone-500 tabular-nums leading-snug" style={SERIF}>{l.calc}</div>
-                {l.note && <div className="text-[10px] text-stone-400 leading-snug mt-0.5">{l.note}</div>}
+                <div className="text-xs text-stone-500 tabular-nums leading-snug">{l.calc}</div>
+                {l.note && <p className="text-[11px] text-stone-500 leading-snug mt-0.5">{l.note}</p>}
               </div>
             ))}
           </div>
           <div className="mt-2 p-2 bg-stone-900 text-white flex items-baseline justify-between gap-2">
-            <span className="text-xs font-semibold tracking-wide" style={SERIF}>VA = the sum of all ten</span>
+            <span className="font-serif text-sm font-semibold">VA is the sum of all ten</span>
             <span className="text-sm font-bold tabular-nums">
               {signed(total)}
               <span className="text-[10px] font-normal text-stone-300 ml-1.5">{signed(total / Math.max(1, row.gp), 2)}/G</span>
             </span>
           </div>
-          <p className="text-[10px] text-stone-400 leading-snug mt-1.5">
-            Figures in each line are rounded; the category values use the exact numbers, so the total matches the leaderboard.
+          <p className="text-[11px] text-stone-500 leading-snug mt-1.5">
+            Figures in each line are rounded. The category values use the exact numbers, so the total matches the leaderboard.
             {usgAdj && " Usage-adjusted scoring is on, so the scoring line uses its baseline."}
             {metric === "vaPlus" && " VA+ adds his defensive value on top of this total."}
           </p>
@@ -282,32 +284,32 @@ export function VAExplainer() {
   const lga = LEAGUE_AVERAGES[LATEST];
   return (
     <section className="p-3 bg-white border border-stone-300">
-      <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-stone-900 mb-2">How Value Added is Calculated</h3>
-      <p className="text-xs text-stone-700 leading-relaxed">
-        Value Added (VA) is the estimated points a player adds above the median NBA player, given their minutes
-        played and shot attempts. Each box score statistic is compared to a league-average baseline and then
-        translated into a point value, then aggregated.{" "}
+      <h3 className="subhead mb-2">How Value Added is calculated</h3>
+      <p className="text-sm text-stone-700 leading-relaxed">
+        Value Added (VA) is how many points a player added above what a typical NBA player would produce in the
+        same minutes and shot attempts. Ten box-score stats are each compared with the league&apos;s rate and
+        turned into points, and the ten add up to VA.{" "}
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="font-semibold text-amber-700 whitespace-nowrap"
+          className="font-sans text-xs font-semibold text-amber-700 whitespace-nowrap"
         >{open ? "Show less ↑" : "Learn more →"}</button>
       </p>
 
       {open && (
         <div className="mt-3">
-          <div className="p-2 mb-3 bg-stone-50 border border-stone-200 rounded text-center text-xs text-stone-700" style={SERIF}>
+          <div className="font-serif p-2 mb-3 bg-stone-50 border border-stone-200 rounded text-center text-sm text-stone-700">
             ( player rate − <span className={LEAGUE_CLS}>league rate</span> ) × opportunity × point value
           </div>
           <CategoryList lga={lga} season={LATEST} />
-          <div className="p-2 bg-stone-900 text-white text-center text-xs font-semibold tracking-wide" style={SERIF}>
-            VA = the sum of all ten
+          <div className="font-serif p-2 bg-stone-900 text-white text-center text-sm font-semibold">
+            VA is the sum of all ten
           </div>
-          <p className="text-[10px] text-stone-500 leading-relaxed mt-2">
-            League rates are each season&apos;s minutes-weighted medians, so a typical player scores 0 and a few
-            high-usage stars can&apos;t drag the bar. Zero is average, not replacement — a negative VA means
-            below-average production for the minutes played. The full formulas are on the Info tab.
+          <p className="text-xs text-stone-600 leading-relaxed mt-2">
+            Each league rate is that season&apos;s typical minute: half of all minutes are played above it and half
+            below, so a few stars can&apos;t pull it up. Zero means typical production for the minutes played, and a
+            negative VA means below it. The full formulas are on the Info tab.
           </p>
           <WorkedExample />
         </div>
