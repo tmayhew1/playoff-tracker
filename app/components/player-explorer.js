@@ -562,6 +562,7 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
   // The career bar under the name, split by team. Whole career, not the
   // filtered view — a team filter narrows the table, never the career.
   const teamSplit = splitByTeam(seasons, seasons, vaOf);
+  const chipTeam = teamFilter && !teamSplit.segments.some((t) => t.team === teamFilter) ? teamFilter : null;
 
   // Same composite scoring as the By Season leaderboard: each axis as a
   // fraction of that axis's leader, summed.
@@ -772,11 +773,20 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
               replaces the subtitle that used to list seasons, teams and the
               career total: the table below already shows each season. A team
               that netted below zero has no length to draw, so it isn't shown. */}
+          {/* Tapping a segment filters the table to that team, and tapping it
+              again clears it, the same toggle as a row's team badge. While a
+              team is on, the other segments dim: the bar is the filter's
+              indicator, so it needs no chip of its own. */}
           {teamSplit.segments.length > 0 && (
-            <CareerTeamBar segments={teamSplit.segments} className="mt-2" />
+            <CareerTeamBar
+              segments={teamSplit.segments}
+              active={teamFilter}
+              onPick={(t) => { setTeamArmed(false); setTeamFilter(teamFilter === t ? null : t); }}
+              className="mt-2"
+            />
           )}
         </div>
-        {(minGames != null || teamFilter) && (
+        {(minGames != null || chipTeam) && (
         <div className="flex flex-wrap items-center justify-end gap-1.5">
           {minGames != null && (
             <button
@@ -787,7 +797,9 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
               ≥{minGames} games <span className="text-stone-400">×</span>
             </button>
           )}
-          {teamFilter && (() => {
+          {/* Only for a team the bar can't show (one that netted below zero),
+              where dimming would leave nothing lit. */}
+          {chipTeam && (() => {
             const c = teamColor(teamFilter);
             return (
               <button
