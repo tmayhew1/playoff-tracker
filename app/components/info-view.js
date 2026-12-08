@@ -47,7 +47,7 @@ function ColumnGuide({ title, items }) {
       <dl className="text-xs">
         {items.map(([k, v]) => (
           <div key={k} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-2 py-1 border-b border-stone-100 last:border-b-0">
-            <dt className="font-semibold text-stone-900 uppercase tracking-wider text-[10px] pt-px">{k}</dt>
+            <dt className="font-semibold text-stone-900 tracking-wider text-[10px] pt-px">{k}</dt>
             <dd className="text-stone-600">{v}</dd>
           </div>
         ))}
@@ -161,19 +161,19 @@ export function InfoView() {
         <p className="mb-2 text-xs text-stone-500">The Usage tab asks how a player&apos;s scoring-volume VA would move if volume were priced another way. Each season gets its own line for how many points a minute players usually score at a given shot volume (shot volume = FGA + {USG_FTA_W} × FTA). Playoff rows use the regular-season line.</p>
         <ColumnGuide title="Usage" items={[
           ["PTS/M", "Points per minute."],
-          ["Pred", "Points per minute that season's line expects at this player's shot volume."],
+          ["PRED", "Points per minute that season's line expects at this player's shot volume."],
           ["VA", "Scoring volume as VA counts it today, against the typical minute."],
           ["USG", "The same, measured against Pred instead."],
-          ["Cap", "The same, against whichever is lower, Pred or the typical minute. It can never lower a player."],
-          ["Eff", "Points above the going rate on the shots and free throws he used."],
-          ["Vol", "Credit for carrying more, or less, of the scoring load than a typical minute. Eff + Vol = VA."],
+          ["CAP", "The same, against whichever is lower, Pred or the typical minute. It can never lower a player."],
+          ["EFF", "Points above the going rate on the shots and free throws he used."],
+          ["VOL", "Credit for carrying more, or less, of the scoring load than a typical minute. Eff + Vol = VA."],
           ["λ", `Eff plus Vol at the slider's rate. At 1 it is plain VA; ${VOLUME_CREDIT} is what USG-adjusted uses.`],
           ["Δ", "The chosen option minus VA: how much it would change his total VA. The other nine categories don't move."],
         ]} />
         <p className="mb-2 mt-3 text-xs text-stone-500">The D Rating tab ranks every player-season by defensive value added per game. Each player&apos;s rating starts from a box-score estimate and is updated by the points opponents actually scored with him on the floor, measured against that season&apos;s league line.</p>
         <ColumnGuide title="D Rating" items={[
           ["DRTG", "His defensive rating: points allowed per 100 possessions. Lower is better."],
-          ["Team", "His team's defense over the season, weighted by how much of the season he was there for."],
+          ["TEAM", "His team's defense over the season, weighted by how much of the season he was there for."],
           ["IND", "Points per game he saved compared with his own team's defense."],
           ["TM+", "His share of his team's edge over the league line, set by his steal and block rate."],
           ["D/G", "Defensive value added per game. IND + TM+ = D/G."],

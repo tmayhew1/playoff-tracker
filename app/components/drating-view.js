@@ -138,7 +138,7 @@ export function DRatingView() {
         // Column definitions live in the Info tab's column guide.
         <div className="text-[9px] text-stone-400 mb-1.5">
           Defensive value added per game vs league line (<span className="tabular-nums text-stone-600">{(leagueDRtgFor(defs, sel, lga, scope) ?? lga.laPTSperPoss * 100).toFixed(1)}</span>) •
-          IND + TM+ = D/G • – = Traded
+          IND + TM+ = D/G • –&nbsp;=&nbsp;Traded
         </div>
       )}
       {(() => {
