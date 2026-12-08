@@ -467,7 +467,6 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
     ? { ps: openSeason, run: null, vs: rowVs || (rowCompare?.season === openSeason ? rowCompare.compare : null) }
     : { ps: pendingSeason || null, run: null, vs: pendingSeason ? pendingCompare || null : null }));
 
-  const runNoun = scope === "playoffs" ? "playoff run" : scope === "regular" ? "regular season" : "combined season";
   const seasons = player.seasons;
 
   // Apply an incoming "open this season" navigation (a trend bar's "Go →").
@@ -560,13 +559,9 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
   // The active total for a row — VA, or VA+ (VA + dVA) when the toggle is on.
   // A season with no rating keeps its plain VA, so VA+ always exists.
   const vaOf = (x) => (metric === "vaPlus" ? (x.va || 0) + (dvaOf(x) || 0) : (x.va || 0));
-  // The career line under the name. Whole career, not the filtered view — a
-  // team filter narrows the table, never what the player's career added up to.
-  // The same whole career, split by team for the bar under the name.
+  // The career bar under the name, split by team. Whole career, not the
+  // filtered view — a team filter narrows the table, never the career.
   const teamSplit = splitByTeam(seasons, seasons, vaOf);
-  const careerTotal = metric === "vaPlus"
-    ? seasons.reduce((t, x) => t + vaOf(x), 0)
-    : player.careerVa;
 
   // Same composite scoring as the By Season leaderboard: each axis as a
   // fraction of that axis's leader, summed.
@@ -772,19 +767,13 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
             <AdvancedSettingsButton />
           </div>
           </div>
-          <div className="text-[10px] uppercase tracking-widest text-stone-500 mt-0.5">
-            {player.seasons.length} {runNoun}{player.seasons.length === 1 ? "" : "s"} · career {metric === "vaPlus" ? "VA+" : "VA"}{" "}
-            {/* The career line follows the toggle too — a table reading VA+
-                under a VA career total would be two different careers. */}
-            <span className="tabular-nums text-stone-700 font-semibold">{careerTotal.toFixed(1)}</span>
-          </div>
           {/* The career split by team, earliest first, the same split Legacy
-              draws (lib/team-segments.js) and on the same total as the line
-              above: VA, or VA+ when that is on. It replaces the list of team
-              codes that used to run on in the line above. A team that netted
-              below zero has no length to draw, so it isn't shown. */}
+              draws (lib/team-segments.js), on VA or VA+ when that is on. It
+              replaces the subtitle that used to list seasons, teams and the
+              career total: the table below already shows each season. A team
+              that netted below zero has no length to draw, so it isn't shown. */}
           {teamSplit.segments.length > 0 && (
-            <CareerTeamBar segments={teamSplit.segments} className="mt-1.5" />
+            <CareerTeamBar segments={teamSplit.segments} className="mt-2" />
           )}
         </div>
         {(minGames != null || teamFilter) && (
