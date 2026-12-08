@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, useRef } from "react";
-import { USAGE_MODELS, USG_FTA_W, VOLUME_CREDIT, cappedVolumeVA, fittedLineLga, lgaForSeason, possUsed, splitVolumeVA, usageModelFor, usageSplit, volumeVA } from "../scoring";
+import { USAGE_MODELS, VOLUME_CREDIT, cappedVolumeVA, fittedLineLga, lgaForSeason, possUsed, splitVolumeVA, usageModelFor, usageSplit, volumeVA } from "../scoring";
 import { fetchBakedJson } from "../lib/fetch-cache";
 import { MIDNIGHT_PURPLE, normalizeName, teamInk } from "../lib/format";
 import { Render } from "./ui/render";
@@ -504,26 +504,13 @@ export function UsageView() {
         </label>
       </div>
       {model && lga && (
+        // The method lives in the Info tab's column guide; the table keeps
+        // one plain line.
         <div className="text-[9px] text-stone-400 mb-1.5">
-          {sel} line <span className="tabular-nums text-stone-600">
-            PTS/min ≈ {model.b.toFixed(3)} × (poss. used/min) {model.a >= 0 ? "+" : "−"} {Math.abs(model.a).toFixed(3)}
-          </span> (R² <span className="tabular-nums text-stone-600">{model.r2.toFixed(2)}</span>,
-          fit on {model.n} player-seasons) · poss. used = FGA + {USG_FTA_W} × FTA ·
-          PRED = that line at this player&apos;s own usage, against the flat median
-          {" "}<span className="tabular-nums text-stone-600">{lga.laPTSperM.toFixed(3)}</span> PTS/min ·
-          VA = scoring volume on the median baseline, USG = the same on the fitted line,
-          CAP = the same on min(PRED, median) — the capped candidate, which charges the
-          fitted line only where it asks LESS than the median minute, so it equals VA for
-          everyone at or above median usage and can never lower a player ·
-          EFF + VOL is today&apos;s VA split exactly in two — what he scored above the going
-          rate on the possessions he used, and what he was worth for carrying more or less
-          load than a median minute — and λ pays the second half at the dial&apos;s rate
-          (λ=1 is plain VA to the decimal, λ=0 charges purely per possession used;
-          the USG-ADJ switch ships λ={VOLUME_CREDIT}) ·
-          Δ = {deltaVs === "cap" ? "CAP" : deltaVs === "spl" ? "λ" : "USG"} − VA, exactly what
-          adopting that baseline moves this player&apos;s total VA by (the other nine
-          categories don&apos;t change)
-          {scope === "po" && " · playoff rows are scored against the season's regular-season line, as all VA baselines are"}
+          How each player&apos;s scoring value moves under other ways of pricing volume •
+          Δ = what the chosen option changes his total VA by
+          {scope === "po" && " • playoff rows use the regular-season line"}
+          {" "}• column guide in the Info tab
         </div>
       )}
       {showPlot && plotRows && plotRows.length > 0 && (
