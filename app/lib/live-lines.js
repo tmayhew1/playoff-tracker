@@ -91,6 +91,15 @@ export function addLiveLines(players, lines) {
   return rows;
 }
 
+// Whether `feed` (an /api/regular-season/live payload) is the one to lay over
+// an index whose season-so-far rows run through `inSeason.through`: the same
+// season, starting the day after the same night. A feed that starts later
+// leaves out the games in between, and one that starts earlier counts some
+// twice.
+export function sameFeed(inSeason, feed) {
+  return !!(inSeason && feed && feed.season === inSeason.season && feed.through === inSeason.through);
+}
+
 // The same lines laid over the player index (/api/players) the breakdown
 // card ranks against, so a card opened from the board reads the board's row
 // in a field moved as far: each player's `season` row (the season so far,

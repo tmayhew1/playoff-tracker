@@ -6,7 +6,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addLiveLines, addLiveLinesToIndex, clockSeconds, gameFraction, liveLines } from "../app/lib/live-lines.js";
+import { addLiveLines, addLiveLinesToIndex, clockSeconds, gameFraction, liveLines, sameFeed } from "../app/lib/live-lines.js";
 import { zoneGames, zoneMinutes, zoneVAVec } from "../app/scoring.js";
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≉ ${b}`);
@@ -125,4 +125,47 @@ test("the player index takes the same lines on its season-so-far rows", () => {
   // The index itself is left as it was.
   assert.equal(index[0].seasons[1].gp, 2);
   assert.equal(addLiveLinesToIndex(index, "2026-27", [], () => 0), index);
+});
+
+// The regular-season board's totals take in every game gone final since the
+// bake (/api/regular-season, seasonToDateWithFinals), so its live feed starts
+// later than the player index's (/api/players, the bake alone). A card opened
+// from the board ranks the index's row for the same player: laid with the
+// board's feed, the index skipped the games in between, and the rankings
+// row read 12/31 from three over 5 G while the breakdown above it read the
+// board's later games (and AST/36 split the same way). The index takes the feed that
+// starts where it stops, and then the two rows are the same row.
+test("sameFeed takes only a feed that starts where the index stops", () => {
+  const inSeason = { season: "2026-27", through: "2026-12-05" };
+  assert.equal(sameFeed(inSeason, { season: "2026-27", through: "2026-12-05", lines: [] }), true);
+  // The board's feed after it has folded in two nights of finals.
+  assert.equal(sameFeed(inSeason, { season: "2026-27", through: "2026-12-07", lines: [] }), false);
+  assert.equal(sameFeed(inSeason, { season: "2025-26", through: "2026-12-05", lines: [] }), false);
+  assert.equal(sameFeed(null, { season: "2026-27", through: "2026-12-05" }), false);
+  assert.equal(sameFeed(inSeason, null), false);
+});
+
+test("the index row and the board row agree once each takes the feed from its own night", () => {
+  const blank = { pts: 0, ast: 0, stl: 0, blk: 0, tov: 0, drb: 0, orb: 0, fgm: 0, fga: 0, ftm: 0, fta: 0 };
+  const line = (date, frac, s) => ({ ...blank, name: "Tyrese Haliburton", tri: "IND", gameId: date, date, frac, live: frac < 1, ...s });
+  // Baked through Dec 5: 5 G, 12/31 from three.
+  const baked = { ...blank, mp: 147.72, tpm: 12, tpa: 31, ast: 44 };
+  const dec7 = line("2026-12-07", 1, { mp: 33.5, tpm: 6, tpa: 8, ast: 11 });
+  const tonight = line("2026-12-08", 0.5, { mp: 16, tpm: 2, tpa: 3, ast: 4 });
+  // The board: the bake plus Dec 7's final, then the feed from Dec 7 on.
+  const board = addLiveLines([{ name: "Tyrese Haliburton", team: "IND", slug: "halibty01", g: 6,
+    ...baked, mp: baked.mp + dec7.mp, tpm: 18, tpa: 39, ast: 55 }], [tonight])[0];
+  const index = [{ slug: "halibty01", name: "Tyrese Haliburton", seasons: [{ season: "2026-27", team: "IND", gp: 5, partial: true, ...baked }] }];
+  const row = (idx) => idx[0].seasons.find((s) => s.season === "2026-27");
+  const vaOf = () => 0;
+
+  // From the index's own night: every game the board has, and no more.
+  const fixed = row(addLiveLinesToIndex(index, "2026-27", [dec7, tonight], vaOf));
+  for (const k of ["mp", "tpm", "tpa", "ast"]) close(fixed[k], board[k]);
+  close(fixed.gp, board.g);
+
+  // The board's feed laid on the index (the old wiring) drops Dec 7.
+  const stale = row(addLiveLinesToIndex(index, "2026-27", [tonight], vaOf));
+  assert.equal(stale.tpa, board.tpa - dec7.tpa);
+  close(stale.gp, board.g - 1);
 });

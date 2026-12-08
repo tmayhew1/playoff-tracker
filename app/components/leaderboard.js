@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { TEAMS, TEAM_CONF } from "../teams";
-import { combinedLga, lgaForSeason, valueAddParts, ZONES, zoneGames, zoneMinutes } from "../scoring";
+import { combinedLga, valueAddParts, ZONES, zoneGames, zoneMinutes } from "../scoring";
 import { VABreakdown, VACategoryBreakdown } from "./va-breakdown";
 import { defVAInfo, useDefRatings } from "../lib/defense";
 import { fetchBakedJson } from "../lib/fetch-cache";
@@ -11,7 +11,8 @@ import { buildScopePools, findIndexPlayer } from "../lib/players";
 import { lgaScopeFor, usgAdjRows, useSeasonLga, useUsgAdjIndex, useVAMode } from "../lib/va-mode";
 import { AdvancedSettingsButton } from "./advanced-settings";
 import { CompareSlotProvider, useShareReport } from "../lib/share-state";
-import { addLiveLines, addLiveLinesToIndex } from "../lib/live-lines";
+import { addLiveLines } from "../lib/live-lines";
+import { useIndexWithLiveLines } from "../lib/season-so-far";
 import { useLiveLines } from "../lib/live-feed";
 import { scrollBehavior } from "../lib/motion";
 import { usePlayerNav } from "../lib/player-nav";
@@ -296,23 +297,24 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
   //
   // The board's live lines (games the bake hasn't caught up to) ride on the
   // index's season-so-far rows too, so the card opened from a row ranks that
-  // same row — ESPN's box scores — in a field moved as far, until the next
-  // bake folds them in (lib/live-lines.js).
-  const ctxLive = useMemo(() => {
-    const idx = ctxByScope[scope] || null;
-    if (scope === "playoffs" || rsSeason !== season) return idx;
-    // Priced at the standard baseline, as /api/players priced the rest of the
-    // index: useUsgAdjIndex below adds the USG-ADJ delta on top, so the
-    // mode-aware `lga` here would count it twice.
-    const std = lgaForSeason(season);
-    return addLiveLinesToIndex(idx, season, live?.lines, (row) => valueAddParts(row, std).va);
-  }, [ctxByScope, scope, rsSeason, season, live]);
+  // same row in a field moved as far, until the next bake folds them in
+  // (lib/live-lines.js). They have to start where the INDEX's rows stop
+  // (its `inSeason.through`), not where the board's do: the board's totals
+  // already take in every game gone final since the bake, so its own feed
+  // starts a night or two later, and laid on the index it left those games
+  // out — the rankings row read a game or two short of the breakdown row
+  // above it (3P% and AST/36 that didn't match). useIndexWithLiveLines reuses the
+  // board's feed when the two start from the same night, and polls its own
+  // otherwise. Priced at the standard baseline, as /api/players priced the
+  // rest of the index: useUsgAdjIndex below adds the USG-ADJ delta on top.
+  const ctxEntry = ctxByScope[scope] || null;
+  const ctxLive = useIndexWithLiveLines(ctxEntry?.players || null, scope === "playoffs" ? null : ctxEntry?.inSeason || null, live);
   const ctxPlayers = useUsgAdjIndex(ctxLive, lgaScopeFor(scope));
   useEffect(() => {
     if (expanded == null || ctxByScope[scope]) return;
     let cancelled = false;
     fetchBakedJson(`/api/players?scope=${scope}`)
-      .then((d) => { if (!cancelled) setCtxByScope((c) => ({ ...c, [scope]: d.players || [] })); })
+      .then((d) => { if (!cancelled) setCtxByScope((c) => ({ ...c, [scope]: { players: d.players || [], inSeason: d.inSeason || null } })); })
       .catch(() => {}); // context is an enhancement; the breakdown works without it
     return () => { cancelled = true; };
   }, [expanded, scope, ctxByScope]);
