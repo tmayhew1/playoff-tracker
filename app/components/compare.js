@@ -937,7 +937,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
             onClick={toggleAll}
             aria-pressed={anyOpen}
             title={anyOpen ? "Close every group and raw-stats card" : "Open every group and raw-stats card"}
-            className="shrink-0 w-4 rounded-sm border border-stone-200 bg-white text-[8px] uppercase tracking-[0.15em] text-stone-400 hover:text-stone-700 hover:border-stone-300 flex items-center justify-center"
+            className="shrink-0 w-4 rounded-sm border border-stone-200 bg-white text-[8px] uppercase tracking-wider text-stone-400 hover:text-stone-700 hover:border-stone-300 flex items-center justify-center"
             style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
           >
             {anyOpen ? "Collapse All" : "Expand All"}

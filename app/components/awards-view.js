@@ -103,7 +103,7 @@ function SeasonPicker({ seasons, cur, onPick, children }) {
   const i = seasons.indexOf(cur);
   return (
     <div className="mb-4 p-3 bg-white border border-stone-300">
-      <label className="text-[10px] uppercase tracking-[0.3em] text-stone-500 block mb-1" htmlFor="award-season">Season</label>
+      <label className="text-[10px] uppercase tracking-widest text-stone-500 block mb-1" htmlFor="award-season">Season</label>
       <div className="flex gap-1.5">
         <button type="button" aria-label="Previous season" disabled={i <= 0} onClick={() => onPick(seasons[i - 1])}
           className="w-9 border border-stone-300 bg-white text-stone-700 disabled:text-stone-300">‹</button>
@@ -297,7 +297,7 @@ function MipMethod({ model }) {
   const [show, setShow] = useState(false);
   return (
     <div className="mb-4 border border-stone-300 bg-white">
-      <button type="button" onClick={() => setShow((s) => !s)} className="w-full px-3 py-2 text-left text-[10px] uppercase tracking-[0.3em] text-stone-500 flex items-center gap-2">
+      <button type="button" onClick={() => setShow((s) => !s)} className="w-full px-3 py-2 text-left text-[10px] uppercase tracking-widest text-stone-500 flex items-center gap-2">
         <span className="text-stone-400 text-[10px]">{show ? "▾" : "▸"}</span> How this works
       </button>
       {show && (
@@ -473,7 +473,7 @@ function PickMethod({ award, model }) {
   const bt = model.backtest;
   return (
     <div className="mb-4 border border-stone-300 bg-white">
-      <button type="button" onClick={() => setShow((s) => !s)} className="w-full px-3 py-2 text-left text-[10px] uppercase tracking-[0.3em] text-stone-500 flex items-center gap-2">
+      <button type="button" onClick={() => setShow((s) => !s)} className="w-full px-3 py-2 text-left text-[10px] uppercase tracking-widest text-stone-500 flex items-center gap-2">
         <span className="text-stone-400 text-[10px]">{show ? "▾" : "▸"}</span> How this works
       </button>
       {show && (

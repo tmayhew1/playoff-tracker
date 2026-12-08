@@ -287,7 +287,7 @@ export function LookAhead({ target = null, onTargetHandled = null }) {
           const maxW = Math.max(1, ...teams.map((t) => t.wins));
           return (
             <div key={conf} className="border-b border-stone-200 last:border-0">
-              <div className="px-3 pt-2 pb-1 flex items-baseline justify-between text-[9px] uppercase tracking-[0.2em]">
+              <div className="px-3 pt-2 pb-1 flex items-baseline justify-between text-[9px] uppercase tracking-widest">
                 <span className="font-bold text-stone-700">{conf === "E" ? "East" : "West"}</span>
                 <span className="text-stone-400 tracking-wider">
                   {[["proj", "Proj"], ["now", ins ? "Now" : "Last"]].map(([k, label], j) => (
@@ -455,7 +455,7 @@ export function LookAhead({ target = null, onTargetHandled = null }) {
 
       {/* Method */}
       <div className="mb-4 border border-stone-300 bg-white">
-        <button type="button" onClick={() => setShowMethod((s) => !s)} className="w-full px-3 py-2 text-left text-[10px] uppercase tracking-[0.3em] text-stone-500 flex items-center gap-2">
+        <button type="button" onClick={() => setShowMethod((s) => !s)} className="w-full px-3 py-2 text-left text-[10px] uppercase tracking-widest text-stone-500 flex items-center gap-2">
           <span className="text-stone-400 text-[10px]">{showMethod ? "▾" : "▸"}</span> How this works
         </button>
         {showMethod && <Method data={data} />}
@@ -556,7 +556,7 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, set
         </div>
         {groups.map((g, gi) => (
           <div key={gi} className={gi ? "border-t border-dashed border-stone-300" : ""}>
-            {g.head && <div className="px-3 pt-2 pb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-stone-700">{g.head}</div>}
+            {g.head && <div className="px-3 pt-2 pb-1 text-[9px] font-bold uppercase tracking-widest text-stone-700">{g.head}</div>}
             {g.rows.map((e, k) => {
               if (g.restart && k === 0) rank = 0;
               rank++;

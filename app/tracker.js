@@ -212,7 +212,7 @@ function Tracker({ initial }) {
               the two lines read more evenly. Both lines centered as a unit. */}
           <div className="flex items-baseline justify-center gap-1.5 mb-1">
             <span className="font-display text-xl font-bold italic text-stone-800 leading-none">Trey&rsquo;s</span>
-            <span className="text-xs uppercase tracking-[0.3em] text-stone-500">NBA Box Score</span>
+            <span className="text-xs uppercase tracking-widest text-stone-500">NBA Box Score</span>
           </div>
           <h1 className="font-display text-2xl font-black text-stone-900 leading-none tracking-tight">Value Added Tracker</h1>
         </header>
@@ -253,7 +253,7 @@ function Tracker({ initial }) {
                   role="tab"
                   aria-selected={tvsSeason === s}
                   onClick={() => setTvsSeason(s)}
-                  className={`flex-1 text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-2 border ${tvsSeason === s ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-600 border-stone-300 hover:bg-stone-50"}`}
+                  className={`flex-1 text-[10px] font-bold uppercase tracking-widest px-3 py-2 border ${tvsSeason === s ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-600 border-stone-300 hover:bg-stone-50"}`}
                 >{s}</button>
               ))}
             </div>
