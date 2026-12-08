@@ -473,7 +473,7 @@ export function LookAhead({ target = null, onTargetHandled = null }) {
 // player is exactly on their projection.
 const AWARD_SUBS = [["mvp", "MVP"], ["mip", "MIP"], ["roy", "ROY"], ["allnba", "All-NBA"], ["allstar", "All-Star"]];
 const BOARD = {
-  mvp: { title: "Most Valuable", col: "MVP%", odds: (r) => r.mvp, note: "The likeliest winners · 65-game rule applied" },
+  mvp: { title: "Most Valuable Player", col: "MVP%", odds: (r) => r.mvp, note: "The likeliest winners · 65-game rule applied" },
   mip: { title: "Most Improved", col: "MIP%", improvers: true,
     note: "VA/G so far against the preseason projection, as the season stands · rookies excluded · half the leader’s games and above zero to count" },
   roy: { title: "Rookie of the Year", col: "ROY%", odds: (r) => r.roy, rookies: true, minutes: true, note: "Every projected rookie · from VA+ and minutes per game" },

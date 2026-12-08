@@ -418,7 +418,7 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
   // as the words it stands for. `scopeLabel` keeps the spelled-out ones for the
   // empty-state sentence below, which has no such constraint and would
   // otherwise read "…in the 1996-97 reg seas board".
-  const title = scope === "regular" ? "Reg Seas Leaders"
+  const title = scope === "regular" ? "Season Leaders"
     : scope === "combined" ? "Combined Leaders"
     : "Playoff Leaders";
   const scopeLabel = scope === "regular" ? "regular season"

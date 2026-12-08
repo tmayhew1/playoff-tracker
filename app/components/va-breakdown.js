@@ -425,15 +425,15 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
               const ctx = gameContext.find((g) => g?.seriesIdx === selectedSeriesIdx);
               const opp = ctx?.opp;
               // Leaderboard-only: replace "Series vs OPP" with round-specific
-              // labels — "First Round vs. POR", "Western Semis vs. MIN",
-              // "Western Conf Finals vs. OKC", "NBA Finals vs NYK". Falls
+              // labels — "First Round vs. POR", "Western Semifinals vs. MIN",
+              // "Western Finals vs. OKC", "NBA Finals vs NYK". Falls
               // back to "Series vs OPP" when round info isn't in scope.
               const round = ctx?.round;
               const conf = playerConf === "W" ? "Western" : playerConf === "E" ? "Eastern" : null;
               const oppEm = opp ? <span className="italic">{` vs. ${opp}`}</span> : null;
               if (round === 1) return <>First Round{oppEm}</>;
-              if (round === 2 && conf) return <>{conf} Semis{oppEm}</>;
-              if (round === 3 && conf) return <>{conf} Conf Finals{oppEm}</>;
+              if (round === 2 && conf) return <>{conf} Semifinals{oppEm}</>;
+              if (round === 3 && conf) return <>{conf} Finals{oppEm}</>;
               if (round === 4) return <>NBA Finals{oppEm}</>;
               return <>Series{opp ? <span className="italic">{` vs ${opp}`}</span> : null}</>;
             }

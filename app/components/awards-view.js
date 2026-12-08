@@ -318,7 +318,7 @@ function MipMethod({ model }) {
 // What differs between the three boards that rank players by one season's VA+.
 const PICK = {
   mvp: {
-    title: "Most Valuable", col: "MVP%", vote: true,
+    title: "Most Valuable Player", col: "MVP%", vote: true,
     note: (m, ruled) => `The ${m.field} best by VA+${ruled ? `, ${m.minGames}+ games` : ""}, and anyone who drew a vote · ranked by MVP odds`,
     meta: (S, list) => (S.winner ? `MVP: ${S.winner.name} · ranked #${S.winner.rank} of ${list.length}` : null),
     tag: () => "MVP",
