@@ -15,6 +15,8 @@ import { aggregateSeasons, careerYearsOf } from "../lib/multi-season";
 import { buildScopePools } from "../lib/players";
 import { lgaScopeFor, useRowLga, useSeasonLga, usgAdjRows, useUsgAdjIndex, useVAMode } from "../lib/va-mode";
 import { AdvancedSettingsButton } from "./advanced-settings";
+import { CareerTeamBar } from "./ui/career-team-bar";
+import { splitByTeam } from "../lib/team-segments";
 import { scrollBehavior } from "../lib/motion";
 import { useIndexWithLiveLines } from "../lib/season-so-far";
 
@@ -465,7 +467,6 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
     ? { ps: openSeason, run: null, vs: rowVs || (rowCompare?.season === openSeason ? rowCompare.compare : null) }
     : { ps: pendingSeason || null, run: null, vs: pendingSeason ? pendingCompare || null : null }));
 
-  const runNoun = scope === "playoffs" ? "playoff run" : scope === "regular" ? "regular season" : "combined season";
   const seasons = player.seasons;
 
   // Apply an incoming "open this season" navigation (a trend bar's "Go →").
@@ -558,11 +559,9 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
   // The active total for a row — VA, or VA+ (VA + dVA) when the toggle is on.
   // A season with no rating keeps its plain VA, so VA+ always exists.
   const vaOf = (x) => (metric === "vaPlus" ? (x.va || 0) + (dvaOf(x) || 0) : (x.va || 0));
-  // The career line under the name. Whole career, not the filtered view — a
-  // team filter narrows the table, never what the player's career added up to.
-  const careerTotal = metric === "vaPlus"
-    ? seasons.reduce((t, x) => t + vaOf(x), 0)
-    : player.careerVa;
+  // The career bar under the name, split by team. Whole career, not the
+  // filtered view — a team filter narrows the table, never the career.
+  const teamSplit = splitByTeam(seasons, seasons, vaOf);
 
   // Same composite scoring as the By Season leaderboard: each axis as a
   // fraction of that axis's leader, summed.
@@ -728,19 +727,17 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
   // scrolled past. One block, used twice, so the two copies cannot drift.
   const headerBlock = (
     <>
-      {/* Stacked on a phone, side by side from sm up: the chip stack squeezed
-          the name column to a third of the width, which wrapped a
-          well-travelled career's subtitle into four lines. Given its own row,
-          the subtitle reads across the whole card and the chips keep their
-          full labels. */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1.5 sm:gap-2">
+      {/* The name, with the advanced-settings button at the right of its row;
+          under it the career line and the career split by team. Filter chips,
+          when any are on, take a row of their own beneath, right-aligned. */}
+      <div className="mb-3 flex flex-col gap-1.5">
         <div className="min-w-0">
-          {/* The selection chip rides on the NAME's line rather than in the
-              filter stack at the right: the subtitle under it already wraps to
-              two lines for a well-travelled career, and a chip squeezed into
-              the narrow right-hand column wrapped its own label with it. Here
-              it sits beside a short string with the whole row to grow into. */}
-          <div className="flex items-baseline gap-2 flex-wrap">
+          {/* The advanced-settings button rides on the name's row, right-aligned,
+              rather than in the chip stack: it is always there, so it never
+              needs a row of its own, and the filter chips (which come and go)
+              no longer push the header down when it is the only one. */}
+          <div className="flex items-start gap-2">
+          <div className="flex items-baseline gap-2 flex-wrap min-w-0 flex-1">
             <h2 className="headline text-stone-900">{player.name}</h2>
             {selecting && (
               <button
@@ -764,23 +761,23 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
               </button>
             )}
           </div>
-          <div className="text-[10px] uppercase tracking-widest text-stone-500 mt-0.5">
-            {player.seasons.length} {runNoun}{player.seasons.length === 1 ? "" : "s"} · {player.teams.join(" / ")} · career {metric === "vaPlus" ? "VA+" : "VA"}{" "}
-            {/* The career line follows the toggle too — a table reading VA+
-                under a VA career total would be two different careers. */}
-            <span className="tabular-nums text-stone-700 font-semibold">{careerTotal.toFixed(1)}</span>
+          <div className="shrink-0 pt-1">
+            {/* VA+ and USG-ADJ live behind this (components/advanced-settings.js);
+                it names whichever is on, so a re-priced board still says so. */}
+            <AdvancedSettingsButton />
           </div>
+          </div>
+          {/* The career split by team, earliest first, the same split Legacy
+              draws (lib/team-segments.js), on VA or VA+ when that is on. It
+              replaces the subtitle that used to list seasons, teams and the
+              career total: the table below already shows each season. A team
+              that netted below zero has no length to draw, so it isn't shown. */}
+          {teamSplit.segments.length > 0 && (
+            <CareerTeamBar segments={teamSplit.segments} className="mt-2" />
+          )}
         </div>
-        {/* The chip stack wraps rather than compressing: with the metric
-            toggle now standing beside a team filter and a games threshold,
-            three chips and a long name can't share one line on a phone — so on
-            a phone they don't, and the stack takes a row of its own. It stays
-            right-aligned in either layout, so the chips sit under the card's
-            right edge rather than under the name they no longer sit beside. */}
-        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:pt-1 sm:shrink-0">
-          {/* VA+ and USG-ADJ live behind this (components/advanced-settings.js);
-              it names whichever is on, so a re-priced board still says so. */}
-          <AdvancedSettingsButton />
+        {(minGames != null || teamFilter) && (
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
           {minGames != null && (
             <button
               onClick={() => setMinGames(null)}
@@ -804,6 +801,7 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
             );
           })()}
         </div>
+        )}
       </div>
       <div className="flex items-center gap-2 text-[9px] uppercase tracking-wider text-stone-400 py-1 px-2 border-b border-stone-200">
         <button
