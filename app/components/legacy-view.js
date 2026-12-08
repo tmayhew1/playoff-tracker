@@ -2,7 +2,7 @@
 
 import { Fragment, useState, useEffect } from "react";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { teamColor } from "../lib/format";
+import { barColor, splitByTeam } from "../lib/team-segments";
 import { anchorCLI, gameWeight, rsCLI, seriesGameWeight, ALPHA_DEFAULT, OMEGA_DEFAULT } from "../lib/leverage";
 import { PEAK_SEASONS_DEFAULT } from "../lib/legacy";
 import { positionChips, positionParent } from "../lib/positions";
@@ -67,16 +67,8 @@ const GAME_FLOORS = [
 ];
 
 
-// A season row's team code is the team the row was built from: the playoff team
-// where there was a run, otherwise whatever the regular-season file carried —
-// which for a player traded mid-year is a "2TM"/"3TM" total rather than a
-// franchise. Those keep their code but take a neutral grey: the season happened,
-// it just cannot be attributed to one set of colors.
-const isMultiTeam = (t) => !t || /^(TOT|\d+TM)$/.test(t);
-const barColor = (t) => (isMultiTeam(t) ? "#a8a29e" : teamColor(t));
-
-
-// The career bar, split by who the career was played for.
+// The career bar, split by who the career was played for (lib/team-segments.js,
+// shared with the player header in Explore).
 //
 // Widths are shares of whatever the bar is currently drawn on, not of some third
 // quantity: under Legacy that is each season's LVA — the column that sums to
@@ -84,38 +76,14 @@ const barColor = (t) => (isMultiTeam(t) ? "#a8a29e" : teamColor(t));
 // computed over. Either way the colors partition the number underneath them
 // rather than a different one.
 //
-// Ordered by first season, so a career reads left to right the way it was
-// played. That order is taken from the WHOLE career even when only the peak
-// seasons are being measured — LeBron's peak window opens in Miami, and sorting
-// on it would put Miami ahead of Cleveland and reshuffle the colors the moment
-// the reader switched columns.
+// The order is taken from the WHOLE career even when only the peak seasons are
+// being measured — LeBron's peak window opens in Miami, and sorting on it would
+// put Miami ahead of Cleveland and reshuffle the colors the moment the reader
+// switched columns.
 function teamSegments(seasons, sortKey, peakSeasons) {
   const all = seasons || [];
   const scored = sortKey === "peak" ? all.slice(0, peakSeasons) : all;
-  const by = new Map();
-  const at = (key) => {
-    if (!by.has(key)) by.set(key, { team: key, value: 0, first: null, seasons: 0 });
-    return by.get(key);
-  };
-  for (const s of all) {
-    const t = at(s.team || "—");
-    if (t.first == null || s.season < t.first) t.first = s.season;
-  }
-  for (const s of scored) {
-    const t = at(s.team || "—");
-    t.value += s.lva;
-    t.seasons += 1;
-  }
-
-  // A stint a player spent below replacement subtracts from the total; it cannot
-  // subtract from the bar, which has no negative length. Clamped away and the
-  // rest renormalized, so the segments still fill exactly the bar they sit in.
-  const segs = [...by.values()]
-    .filter((t) => t.value > 0)
-    .sort((a, b) => (a.first < b.first ? -1 : a.first > b.first ? 1 : 0));
-  const sum = segs.reduce((s, t) => s + t.value, 0);
-  if (!(sum > 0)) return [];
-  return segs.map((t) => ({ ...t, share: t.value / sum }));
+  return splitByTeam(all, scored, (s) => s.lva).segments;
 }
 
 
