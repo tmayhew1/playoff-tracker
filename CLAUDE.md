@@ -55,8 +55,8 @@ blend weight).
    blended playoff baseline for their own season (spec §4.8).
 6. **The ten categories sum to the headline exactly**, on every surface. If two
    views disagree about the same number, that is a bug.
-7. **Absence is not zero.** Where a source has no data (shot zones before
-   1996-97, on-court data before 2000-01), withhold the feature. Never let a
+7. **Absence is not zero.** Where a source has no data (shot zones and
+   on-court defense before 1996-97), withhold the feature. Never let a
    missing measurement read as below average.
 
 The full math lives in `docs/value-added-spec.md` (rendered:
@@ -118,6 +118,9 @@ baked JSON; fix the bake script and re-run it.
   purpose, update the pin and say why.
 - For UI work, load the change at a phone width in a browser before calling
   it done, and say what you checked.
+- The Info tab (`app/components/info-view.js`) tells fans the goal and the
+  VA beliefs above in plain words. When this file's goal, beliefs, sources
+  or non-goals change, update the Info tab to match, and the other way round.
 - The audits in `docs/` (standards, toggles, captions) are the record of past
   decisions. Check them before redoing something they already settled, and
   mark items FIXED when you fix them.
