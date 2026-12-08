@@ -69,7 +69,7 @@ hint is permanent (c).
 *Proposed (9):* `Per-game Defense VA · combined (RS+PO), ≥16 G` — with the
 column renamed `DEF VA` / `STK/G` and the tap hint moved to the row `title`.
 
-**Yours:** `Per-game value added {on defense / on the boards / via playmaking / via scoring} among {combined (reg. seas + playoffs) seasons / reg. seasons / playoff runs} with {16+} G • tap a player for more` — done. Total opens `Total value added…`; Per 36 keeps `Per-game value added…` (the ranking is per game) and adds `• stats per 36`. Shooting boards name their attempts floor: `with 98+ 3PA` / `2PA` / `FTA` / `rim attempts` / `shots`.
+**Yours:** `Per-game value added {on defense / on the boards / via playmaking / via scoring} among players with {16+} G • tap a player for more` — done (the header above names the pool, so the line just says "players"). Total opens `Total value added…`; Per 36 keeps `Per-game value added…` (the ranking is per game) and adds `• stats per 36`. Shooting boards name their attempts floor: `with 98+ 3PA` / `2PA` / `FTA` / `rim attempts` / `shots`.
 
 ---
 
