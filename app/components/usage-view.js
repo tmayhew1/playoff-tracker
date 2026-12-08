@@ -504,13 +504,11 @@ export function UsageView() {
         </label>
       </div>
       {model && lga && (
-        // The method lives in the Info tab's column guide; the table keeps
-        // one plain line.
+        // Column definitions live in the Info tab's column guide.
         <div className="text-[9px] text-stone-400 mb-1.5">
           How each player&apos;s scoring value moves under other ways of pricing volume •
           Δ = what the chosen option changes his total VA by
           {scope === "po" && " • playoff rows use the regular-season line"}
-          {" "}• column guide in the Info tab
         </div>
       )}
       {showPlot && plotRows && plotRows.length > 0 && (

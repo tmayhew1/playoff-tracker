@@ -1758,7 +1758,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
             {`${shortName(self.name)} in black · ↑ Impact beyond what his Eff predicts · tap a dot to open a player`}
           </div>}
           {scatter && !effScatter && <div className="text-[8px] italic text-stone-400 mt-1.5 px-1 leading-[1.3]">
-            {`Every ${scopeNoun} player with ≥${d.floor} G this season in grey, ${shortName(self.name)} in black — tap a dot to open that player · ${selIdx >= 0 ? `each column is the count at that ${segData[selIdx].sub} value, mirrored` : "axes"} = ${perGame ? "per-game" : "total"} value added, line = the league baseline${teamRefLine ? `, dashed = the ${teamRefLine.team || "team"} defense he is held to at ${teamRefLine.drtg} DRTG${teamRefLine.weighted ? ` (their season line weighted for his ${teamRefLine.weighted} G)` : ""} (right of it he out-defends it)` : ""} · tap a stat to ${selIdx >= 0 ? "go back to the scatter" : "collapse the plot onto it and filter the card"}. Total = the ${segData.length} stats summed — the ${catKey} row above${segData.length > 2 ? ", including the D Rating chip (no axis of its own)" : ""}.`}
+            {`Every ${scopeNoun} player with ${d.floor}+ G in grey, ${shortName(self.name)} in black • line = league baseline${teamRefLine ? ` • dashed = ${teamRefLine.team || "team"} defense (${teamRefLine.drtg})` : ""} • tap a dot to open a player, ${selIdx >= 0 ? "the stat again to go back" : "a stat to filter"}`}
           </div>}
         </div>
       )}
