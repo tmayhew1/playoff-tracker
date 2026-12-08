@@ -12,9 +12,8 @@ const LABEL_W = 24;
 
 // A career's VA as one bar split into the franchises that earned it, earliest
 // first (the same split as Legacy's bars), with each team's code under its
-// segment. Labels are placed by placeLabels so they never overlap at phone
-// width: a sliver of a stint still gets its code, nudged beside its neighbour,
-// in the segment's own color so it can be read back to it.
+// segment, in the segment's own color. Only segments wide enough to hold their
+// code get one (placeLabels), so nothing overlaps at phone width.
 export function CareerTeamBar({ segments, className = "" }) {
   const ref = useRef(null);
   const [width, setWidth] = useState(0);

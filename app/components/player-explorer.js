@@ -16,7 +16,7 @@ import { buildScopePools } from "../lib/players";
 import { lgaScopeFor, useRowLga, useSeasonLga, usgAdjRows, useUsgAdjIndex, useVAMode } from "../lib/va-mode";
 import { AdvancedSettingsButton } from "./advanced-settings";
 import { CareerTeamBar } from "./ui/career-team-bar";
-import { barInk, splitByTeam } from "../lib/team-segments";
+import { splitByTeam } from "../lib/team-segments";
 import { scrollBehavior } from "../lib/motion";
 import { useIndexWithLiveLines } from "../lib/season-so-far";
 
@@ -781,24 +781,10 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
           {/* The career split by team, earliest first, the same split Legacy
               draws (lib/team-segments.js) and on the same total as the line
               above: VA, or VA+ when that is on. It replaces the list of team
-              codes that used to run on in the line above. */}
+              codes that used to run on in the line above. A team that netted
+              below zero has no length to draw, so it isn't shown. */}
           {teamSplit.segments.length > 0 && (
             <CareerTeamBar segments={teamSplit.segments} className="mt-1.5" />
-          )}
-          {/* A stint that netted below zero has no length to draw, so it is
-              named instead: every team the player suited up for stays on the
-              card. */}
-          {teamSplit.below.length > 0 && (
-            <div className="text-[10px] text-stone-500 leading-snug">
-              Below zero with{" "}
-              {teamSplit.below.map((t, i) => (
-                <React.Fragment key={t.team}>
-                  {i === 0 ? "" : i === teamSplit.below.length - 1 ? " and " : ", "}
-                  <span className="font-bold" style={{ color: barInk(t.team) }}>{t.team}</span>
-                </React.Fragment>
-              ))}
-              {teamSplit.segments.length > 0 ? ", so not on the bar" : ""}
-            </div>
           )}
         </div>
         {(minGames != null || teamFilter) && (

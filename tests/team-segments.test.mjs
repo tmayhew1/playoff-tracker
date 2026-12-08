@@ -33,24 +33,19 @@ test("a career at or below zero has no segments", () => {
   assert.deepEqual(below.map((t) => t.team), ["LAL"]);
 });
 
-test("labels never overlap and stay inside the bar, even for slivers", () => {
+test("only segments wide enough for their code get a label, centered under it", () => {
+  // Roughly Chris Paul's regular seasons at phone width.
   const segs = [
-    { team: "AAA", share: 0.9 }, { team: "BBB", share: 0.02 },
-    { team: "CCC", share: 0.03 }, { team: "DDD", share: 0.05 },
+    { team: "NOP", share: 0.36 }, { team: "LAC", share: 0.39 }, { team: "HOU", share: 0.09 },
+    { team: "OKC", share: 0.04 }, { team: "PHX", share: 0.11 }, { team: "GSW", share: 0.008 },
+    { team: "SAS", share: 0.002 },
   ];
-  const W = 370, L = 24, gap = 3;
-  const out = placeLabels(segs, W, L, gap);
-  assert.deepEqual(out.map((l) => l.team), ["AAA", "BBB", "CCC", "DDD"]);
-  for (let i = 0; i < out.length; i++) {
-    assert.ok(out[i].x >= L / 2 - 1e-9 && out[i].x <= W - L / 2 + 1e-9);
-    if (i) assert.ok(out[i].x - out[i - 1].x >= L + gap - 1e-9);
-  }
-  // The big segment's label stays centered under it.
-  assert.equal(out[0].x, 0.45 * W);
+  const W = 370;
+  const out = placeLabels(segs, W, 24);
+  assert.deepEqual(out.map((l) => l.team), ["NOP", "LAC", "HOU", "PHX"]);
+  assert.equal(out[0].x, 0.18 * W);
 });
 
-test("when the width can't hold every label, the smallest segments give theirs up", () => {
-  const segs = ["A", "B", "C", "D", "E"].map((team, i) => ({ team, share: [0.4, 0.05, 0.3, 0.05, 0.2][i] }));
-  const out = placeLabels(segs, 80, 24, 3); // room for 3
-  assert.deepEqual(out.map((l) => l.team), ["A", "C", "E"]);
+test("no width measured yet, no labels", () => {
+  assert.deepEqual(placeLabels([{ team: "LAC", share: 1 }], 0, 24), []);
 });

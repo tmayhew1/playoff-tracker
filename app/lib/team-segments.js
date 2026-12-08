@@ -50,36 +50,20 @@ export function splitByTeam(all, scored, valueOf) {
 }
 
 
-// Where to put a label under each segment so none overlap.
-//
-// Each label wants to sit centered under its segment. Narrow segments crowd
-// their neighbours, so labels are pushed apart (left to right, then back from
-// the right edge) just far enough to clear each other, and kept inside the bar.
-// If there are more labels than the width can hold at all, the smallest
-// segments give theirs up first; their color stays in the bar.
+// Which segments get their code under them: only those wide enough to hold it,
+// centered under the segment. A sliver keeps its color in the bar but goes
+// unlabelled, rather than have its code nudged under a neighbour.
 //
 // `width` and `labelW` are in px; returns [{ team, x }] with x the label's
-// center, for the segments that keep a label.
-export function placeLabels(segments, width, labelW, gap = 3) {
-  if (!(width > 0) || !segments.length) return [];
-  const slot = labelW + gap;
-  const fit = Math.max(1, Math.floor((width + gap) / slot));
-  let keep = segments.map((t, i) => ({ ...t, i }));
-  if (keep.length > fit) {
-    const big = new Set([...keep].sort((a, b) => b.share - a.share).slice(0, fit).map((t) => t.i));
-    keep = keep.filter((t) => big.has(t.i));
-  }
-  // Wanted centers, from the cumulative shares.
+// center.
+export function placeLabels(segments, width, labelW, pad = 2) {
+  if (!(width > 0)) return [];
+  const out = [];
   let acc = 0;
-  const center = segments.map((t) => {
-    const c = (acc + t.share / 2) * width;
+  for (const t of segments) {
+    const w = t.share * width;
+    if (w >= labelW + pad) out.push({ team: t.team, x: (acc + t.share / 2) * width });
     acc += t.share;
-    return c;
-  });
-  const half = labelW / 2;
-  const xs = keep.map((t) => Math.min(width - half, Math.max(half, center[t.i])));
-  for (let k = 1; k < xs.length; k++) xs[k] = Math.max(xs[k], xs[k - 1] + slot);
-  if (xs.length) xs[xs.length - 1] = Math.min(xs[xs.length - 1], width - half);
-  for (let k = xs.length - 2; k >= 0; k--) xs[k] = Math.min(xs[k], xs[k + 1] - slot);
-  return keep.map((t, k) => ({ team: t.team, x: xs[k] }));
+  }
+  return out;
 }
