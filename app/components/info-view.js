@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { LGA, VOLUME_CREDIT } from "../scoring";
+import { LGA, VOLUME_CREDIT, USG_FTA_W } from "../scoring";
 import { timeAgo } from "../lib/format";
 import { buildScoped } from "../lib/fetch-cache";
 
@@ -34,6 +34,24 @@ function Group({ title, items }) {
           <span className="font-serif text-[11px] tabular-nums text-stone-500">{it.f}</span>
         </div>
       ))}
+    </div>
+  );
+}
+
+// A tab's columns, one plain line each. The tabs themselves carry only a
+// short caption and point here, so the table keeps the room.
+function ColumnGuide({ title, items }) {
+  return (
+    <div className="mb-3 last:mb-0">
+      <div className="text-[9px] uppercase tracking-widest text-stone-400 mb-1">{title}</div>
+      <dl className="text-xs">
+        {items.map(([k, v]) => (
+          <div key={k} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-2 py-1 border-b border-stone-100 last:border-b-0">
+            <dt className="font-semibold text-stone-900 tracking-wider text-[10px] pt-px">{k}</dt>
+            <dd className="text-stone-600">{v}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
@@ -137,6 +155,30 @@ export function InfoView() {
         <p className="mb-2"><span className="font-semibold">VA+</span> adds a defensive rating: a player&apos;s box-score defense, updated by how many points opponents actually scored with him on the floor (1996-97 onward). The more he plays, the more the real results count. Turn it on with Add defense in Advanced settings.</p>
         <p className="mb-2"><span className="font-semibold">Shot Zones</span> splits 2-point shooting into four distances, so a finisher at the rim and a mid-range shooter each get credit for their own skill.</p>
         <p><span className="font-semibold">Legacy</span> weighs every game by how much it mattered for a title, so a Finals game counts for more than a game in March.</p>
+      </Section>
+
+      <Section kicker="Column guide" title="Reading the Usage and D Rating tabs">
+        <p className="mb-2 text-xs text-stone-500">The Usage tab asks how a player&apos;s scoring-volume VA would move if volume were priced another way. Each season gets its own line for how many points a minute players usually score at a given shot volume (shot volume = FGA + {USG_FTA_W} × FTA). Playoff rows use the regular-season line.</p>
+        <ColumnGuide title="Usage" items={[
+          ["PTS/M", "Points per minute."],
+          ["PRED", "Points per minute that season's line expects at this player's shot volume."],
+          ["VA", "Scoring volume as VA counts it today, against the typical minute."],
+          ["USG", "The same, measured against Pred instead."],
+          ["CAP", "The same, against whichever is lower, Pred or the typical minute. It can never lower a player."],
+          ["EFF", "Points above the going rate on the shots and free throws he used."],
+          ["VOL", "Credit for carrying more, or less, of the scoring load than a typical minute. Eff + Vol = VA."],
+          ["λ", `Eff plus Vol at the slider's rate. At 1 it is plain VA; ${VOLUME_CREDIT} is what USG-adjusted uses.`],
+          ["Δ", "The chosen option minus VA: how much it would change his total VA. The other nine categories don't move."],
+        ]} />
+        <p className="mb-2 mt-3 text-xs text-stone-500">The D Rating tab ranks every player-season by defensive value added per game. Each player&apos;s rating starts from a box-score estimate and is updated by the points opponents actually scored with him on the floor, measured against that season&apos;s league line.</p>
+        <ColumnGuide title="D Rating" items={[
+          ["DRTG", "His defensive rating: points allowed per 100 possessions. Lower is better."],
+          ["TEAM", "His team's defense over the season, weighted by how much of the season he was there for."],
+          ["IND", "Points per game he saved compared with his own team's defense."],
+          ["TM+", "His share of his team's edge over the league line, set by his steal and block rate."],
+          ["D/G", "Defensive value added per game. IND + TM+ = D/G."],
+          ["–", "Traded: no single team to measure him against."],
+        ]} />
       </Section>
 
       <Section kicker="Reading the boards" title="Who makes the list">
