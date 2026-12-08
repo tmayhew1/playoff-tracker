@@ -46,7 +46,7 @@ const LOOK_AHEAD = "look-ahead";
 const CURRENT_SEASON = seasonOf();
 
 
-export const ROUND_LABELS = { r1: "First Round", r2: "Conf Semis", r3: "Conf Finals", r4: "Finals" };
+export const ROUND_LABELS = { r1: "First Round", r2: "Conference Semifinals", r3: "Conference Finals", r4: "Finals" };
 
 
 export function ExploreSeriesRow({ s, lga, season }) {
@@ -461,7 +461,7 @@ export function RegularSeasonMonths({ season, lga, grouped = false, paged = fals
         >
           <span className="headline text-stone-900 flex items-center gap-2">
             <span className="text-stone-400 text-[10px]" aria-hidden>{open ? "▾" : "▸"}</span>
-            Reg Season
+            Regular Season
           </span>
           <span className="text-[10px] uppercase tracking-wider text-stone-400">{data.months.reduce((n, m) => n + m.games.length, 0)} games</span>
         </button>
