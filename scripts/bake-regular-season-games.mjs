@@ -552,6 +552,7 @@ export async function bakeSeason(season, { getJson = fetchJson, getText = fetchT
     // A game whose box was just re-read starts over.
     brMinutes: (prev?.brMinutes || []).filter((id) => !retried.has(id)),
     brMinutesMiss: Object.fromEntries(Object.entries(prev?.brMinutesMiss || {}).filter(([id]) => !retried.has(id))),
+    ...(prev?.brMinutesRule ? { brMinutesRule: prev.brMinutesRule } : {}),
     source: "espn",
   };
   const boxed = newGames.length - newGames.filter((g) => noBox.has(g.gameId)).length;
@@ -582,7 +583,13 @@ export async function bakeSeason(season, { getJson = fetchJson, getText = fetchT
 //   - matched on the same side by folded name, or by last name (and first
 //     initial) when the two spell it differently, as the BR fallback does;
 //   - only when the points agree and the minutes are within a minute of
-//     ESPN's — anything else is a different line, and ESPN's is kept;
+//     ESPN's — anything else is a different line, and ESPN's is kept —
+//     unless every ESPN line on the side found its BR line and BR's side
+//     adds up to the whole game (240, plus 25 an overtime): then every
+//     matched line takes BR's minutes. ESPN's own minutes are sometimes off
+//     by more than a minute (HOU at SAS, 2026-10-23: Fox 34 for 32:24,
+//     Champagnie 25 for 28:29), and a stat correction can move a basket
+//     between two players after ESPN's box is read (MEM at SAC, 2026-10-25);
 //   - a BR line ESPN has no line for (its "0 minutes") is added, but only
 //     when every other player on that side matched, so a spelling the
 //     matcher missed can't count one player twice.
@@ -593,6 +600,18 @@ export async function bakeSeason(season, { getJson = fetchJson, getText = fetchT
 // have yet is retried on later runs, up to BR_MINUTES_TRIES.
 export const BR_MINUTES_TRIES = 3;
 const MINUTE_SLACK = 1;
+// Bumped when overlayMinutes takes more of BR's lines than it used to: a
+// season baked under an older rule asks BR again, once, for the games it
+// left with a side that doesn't add up to the whole game.
+export const BR_MINUTES_RULE = 2;
+
+// A side's minutes add up to a whole game: 240, plus 25 an overtime, to
+// within a few seconds (lines are kept to hundredths of a minute).
+export function fullGame(lines) {
+  const total = lines.reduce((t, p) => t + (p.mp || 0), 0);
+  const ot = Math.round((total - 240) / 25);
+  return ot >= 0 && Math.abs(total - 240 - 25 * ot) <= 0.1;
+}
 
 // One side's ESPN lines with BR's minutes laid over them. -> { players, changed, added }.
 // `spell(name)` puts an added BR line's name in ESPN's spelling.
@@ -602,7 +621,7 @@ export function overlayMinutes(espnLines, brLines, spell = (n) => n) {
   const byNorm = new Map();
   players.forEach((p, i) => { const k = normName(p.name); if (!byNorm.has(k)) byNorm.set(k, i); });
   const last = (n) => normName((n || "").replace(/[\s,]+(jr|sr|ii|iii|iv)\.?$/i, "").trim().split(/\s+/).pop());
-  const unmatched = [];
+  const unmatched = [], pairs = [];
   let changed = 0;
   for (const br of brLines) {
     let i = byNorm.get(normName(br.name));
@@ -613,9 +632,15 @@ export function overlayMinutes(espnLines, brLines, spell = (n) => n) {
     }
     if (i == null) { unmatched.push(br); continue; }
     free.delete(i);
-    const p = players[i];
-    if ((p.pts || 0) !== (br.pts || 0) || Math.abs((p.mp || 0) - br.mp) > MINUTE_SLACK) continue;
-    if (p.mp !== br.mp) { p.mp = Math.round(br.mp * 100) / 100; changed += 1; }
+    pairs.push([players[i], br]);
+  }
+  // Every ESPN line found and BR's side is the whole game: BR's minutes are
+  // the side's, line for line, even where ESPN's are further off.
+  const trustBr = free.size === 0 && fullGame(brLines);
+  for (const [p, br] of pairs) {
+    if (!trustBr && ((p.pts || 0) !== (br.pts || 0) || Math.abs((p.mp || 0) - br.mp) > MINUTE_SLACK)) continue;
+    const mp = Math.round(br.mp * 100) / 100;
+    if (p.mp !== mp) { p.mp = mp; changed += 1; }
   }
   // Every ESPN line accounted for: what's left on BR's side played seconds
   // ESPN rounded to nothing.
@@ -631,15 +656,33 @@ export async function refineMinutes(season, { getText = fetchText, outDir = OUT_
   const indexFile = path.join(dir, "index.json");
   const index = readJson(indexFile);
   if (!index?.games?.length || budget <= 0) return { line: null, used: 0 };
-  const done = new Set([...(index.brMinutes || []), ...(index.fromBbref || [])]);
   const noBox = new Set(index.noBox || []);
+  // Under an older rule: the games done with a side short of (or over) the
+  // whole game are asked again, once.
+  let brMinutes = index.brMinutes || [];
+  if ((index.brMinutesRule || 1) < BR_MINUTES_RULE && brMinutes.length) {
+    const off = new Set();
+    for (const f of fs.readdirSync(dir)) {
+      if (!/^\d{4}-\d{2}\.json$/.test(f)) continue;
+      const mf = readJson(path.join(dir, f));
+      for (const [id, gm] of Object.entries(mf?.games || {})) {
+        if ([gm.home, gm.away].some((side) => !fullGame(side.players.map((r) => unpackLine(r, mf.names))))) off.add(id);
+      }
+    }
+    brMinutes = brMinutes.filter((id) => !off.has(id));
+  }
+  const done = new Set([...brMinutes, ...(index.fromBbref || [])]);
   const miss = { ...(index.brMinutesMiss || {}) };
   const isBrId = (id) => /^\d{9}[A-Z]{3}$/.test(id);
   const want = index.games
     .filter((g) => !done.has(g.gameId) && !noBox.has(g.gameId) && !isBrId(g.gameId) && (miss[g.gameId] || 0) < BR_MINUTES_TRIES)
     .sort((a, b) => b.gameDateTimeUTC.localeCompare(a.gameDateTimeUTC))
     .slice(0, budget);
-  if (!want.length) return { line: null, used: 0 };
+  if (!want.length) {
+    // Nothing to ask: note the rule, so the check above isn't run again.
+    if ((index.brMinutesRule || 1) < BR_MINUTES_RULE) writeJson(indexFile, { ...index, brMinutes, brMinutesRule: BR_MINUTES_RULE });
+    return { line: null, used: 0 };
+  }
 
   const months = new Map();
   const month = (key) => {
@@ -694,8 +737,9 @@ export async function refineMinutes(season, { getText = fetchText, outDir = OUT_
   for (const key of touched) writeJson(path.join(dir, `${key}.json`), months.get(key));
   writeJson(indexFile, {
     ...index,
-    brMinutes: [...new Set([...(index.brMinutes || []), ...newlyDone])].sort(),
+    brMinutes: [...new Set([...brMinutes, ...newlyDone])].sort(),
     brMinutesMiss: miss,
+    brMinutesRule: BR_MINUTES_RULE,
   });
   return {
     used: want.length,

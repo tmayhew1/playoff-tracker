@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { allSeasons, BAKE_VERSION, BR_MINUTES_TRIES, bakeSeason, brTri, overlayMinutes, refineMinutes, espnSpelling, etInstant, normName, parseBrSchedule, seasonDays, seasonOf } from "../scripts/bake-regular-season-games.mjs";
+import { allSeasons, BAKE_VERSION, BR_MINUTES_RULE, BR_MINUTES_TRIES, bakeSeason, brTri, overlayMinutes, refineMinutes, espnSpelling, fullGame, etInstant, normName, parseBrSchedule, seasonDays, seasonOf } from "../scripts/bake-regular-season-games.mjs";
 import { bakedThrough, unpackMonth } from "../app/lib/regular-season-games.js";
 
 const ev = (id, date, home, hs, away, as, { type = 2, completed = true, state } = {}) => ({
@@ -462,6 +462,59 @@ test("overlayMinutes: BR's seconds where the line agrees, ESPN's where it doesn'
     [{ name: "A Player", mp: 30.2, pts: 14 }, { name: "Different Person", mp: 10.1, pts: 2 }]);
   assert.deepEqual(p.players.map((x) => [x.name, x.mp]), [["A Player", 30], ["Odd Spelling", 10]]);
   assert.deepEqual([p.changed, p.added], [0, 0]);
+});
+
+test("overlayMinutes: a whole-game BR side with every ESPN line found takes BR's minutes", () => {
+  // HOU at SAS, 2026-10-23: ESPN's Spurs minutes add up to 240:32, several
+  // lines more than a minute off BR's.
+  const espnSas = [
+    ["Victor Wembanyama", 32.12, 25], ["De'Aaron Fox", 34, 19], ["Devin Vassell", 36, 10], ["Stephon Castle", 33.08, 15],
+    ["Dylan Harper", 36, 20], ["Harrison Barnes", 5.1, 0], ["Keldon Johnson", 19.35, 8], ["Julian Champagnie", 25, 6],
+    ["Carter Bryant", 4, 0], ["Luke Kornet", 15.88, 7],
+  ].map(([name, mp, pts]) => ({ name, mp, pts }));
+  const mmss = (s) => { const [m, x] = s.split(":").map(Number); return m + x / 60; };
+  const brSas = [
+    ["Dylan Harper", "33:54", 20], ["Devin Vassell", "33:33", 10], ["Stephon Castle", "33:05", 15], ["De'Aaron Fox", "32:24", 19],
+    ["Victor Wembanyama", "32:07", 25], ["Julian Champagnie", "28:29", 6], ["Keldon Johnson", "19:21", 8], ["Luke Kornet", "15:53", 7],
+    ["Carter Bryant", "6:08", 0], ["Harrison Barnes", "5:06", 0],
+  ].map(([name, mp, pts]) => ({ name, mp: mmss(mp), pts }));
+  assert.ok(fullGame(brSas) && !fullGame(espnSas));
+  const o = overlayMinutes(espnSas, brSas);
+  assert.ok(fullGame(o.players));
+  assert.deepEqual(o.players.filter((p) => ["De'Aaron Fox", "Julian Champagnie"].includes(p.name)).map((p) => p.mp), [32.4, 28.48]);
+
+  // MEM at SAC, 2026-10-25: a basket moved from Boozer to Coward after
+  // ESPN's box was read. Same minutes, points kept as ESPN's.
+  const m = overlayMinutes(
+    [{ name: "Cedric Coward", mp: 32, pts: 15 }, { name: "Cameron Boozer", mp: 31, pts: 16 }, { name: "GG Jackson", mp: 10, pts: 1 }, { name: "Rest", mp: 167, pts: 91 }],
+    [{ name: "Cedric Coward", mp: mmss("32:08"), pts: 17 }, { name: "Cameron Boozer", mp: mmss("31:27"), pts: 14 }, { name: "GG Jackson II", mp: mmss("10:11"), pts: 1 }, { name: "Rest", mp: mmss("166:14"), pts: 91 }]);
+  assert.deepEqual(m.players.map((p) => [p.mp, p.pts]), [[32.13, 15], [31.45, 16], [10.18, 1], [166.23, 91]]);
+
+  // An ESPN line BR has nobody for: the guard stays, even on a whole game.
+  const g = overlayMinutes(
+    [{ name: "A Player", mp: 200, pts: 90 }, { name: "Off Line", mp: 30, pts: 10 }, { name: "Unknown", mp: 10, pts: 2 }],
+    [{ name: "A Player", mp: 200, pts: 90 }, { name: "Off Line", mp: 32.5, pts: 10 }, { name: "Somebody Else", mp: 7.5, pts: 2 }]);
+  assert.deepEqual(g.players.map((p) => p.mp), [200, 30, 10]);
+});
+
+test("refineMinutes asks BR again, once, for games an older rule left short of a whole game", async () => {
+  const out = tmp();
+  process.env.BR_DELAY_MS = "0";
+  const days = { 20261021: [ev("701", "2026-10-21T23:30Z", "BOS", 110, "MIA", 104)] };
+  await bakeSeason("2026-27", { ...espn(days), outDir: out, today: "2026-10-22" });
+  const indexFile = path.join(out, "2026-27", "index.json");
+  // Done under rule 1, with ESPN's minutes (well short of 240) left in place.
+  const idx = JSON.parse(fs.readFileSync(indexFile, "utf8"));
+  fs.writeFileSync(indexFile, JSON.stringify({ ...idx, brMinutes: ["701"] }));
+  const pages = [];
+  const getText = async (url) => { pages.push(url.split("/").pop()); throw new Error("HTTP 404"); };
+  await refineMinutes("2026-27", { getText, outDir: out, budget: 5 });
+  assert.deepEqual(pages, ["202610210BOS.html"]);
+  const after = JSON.parse(fs.readFileSync(indexFile, "utf8"));
+  assert.equal(after.brMinutesRule, BR_MINUTES_RULE);
+  assert.deepEqual(after.brMinutes, []);
+  // Under the new rule it's an ordinary miss: retried, not re-checked.
+  assert.equal(after.brMinutesMiss["701"], 1);
 });
 
 test("refineMinutes lays BR's minutes over a baked season, once per game, and a top-up keeps them", async () => {
