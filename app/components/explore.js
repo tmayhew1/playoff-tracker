@@ -4,7 +4,6 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { LiveGameBanner } from "./boxscore";
 import { SeriesAverages } from "./history";
 import { PlayoffLeaderboard } from "./leaderboard";
-import { VABaselineToggle } from "./va-baseline-toggle";
 import { normalizeName, teamColor, teamInk, withAlpha } from "../lib/format";
 import { useSeasonLga } from "../lib/va-mode";
 import { buildScoped, fetchJsonCached } from "../lib/fetch-cache";
@@ -757,9 +756,8 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
         <button onClick={() => setScope("regular")} className={scopeCls(scope === "regular")}>Regular Season</button>
         <button onClick={() => setScope("playoffs")} className={scopeCls(scope === "playoffs")}>Playoffs</button>
       </div>}
-      {/* Last of the three page-level choices, under the two that pick WHICH
-          games are counted — this one only prices them. */}
-      <VABaselineToggle />
+      {/* How the games are PRICED (LG AVG / USG-ADJ, VA / VA+) lives in
+          Advanced settings, opened from the sliders icon on either board. */}
 
       {mode === "player" ? (
         <PlayerExplorer

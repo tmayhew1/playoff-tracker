@@ -14,8 +14,8 @@ Status key: **FIXED** (in this change) · **OPEN** (real, not fixed here) ·
 
 | # | Control | Lives in | Governs | State name |
 |---|---|---|---|---|
-| T1 | **LG AVG / USG-ADJUSTED** (and the `USG-ADJ` chip) | `va-baseline-toggle.js`, `lib/va-mode.js` | which scoring baseline every VA on the page is priced against | `usgAdj` (context) |
-| T2 | **VA / VA+** | `leaderboard.js:465`, `player-explorer.js:718` | whether the defensive-rating layer is folded in | `metric` |
+| T1 | **Usage-adjusted scoring** switch in Advanced settings (was LG AVG / USG-ADJUSTED; the sliders button reads `USG-ADJ` while it's on) | `advanced-settings.js`, `lib/va-mode.js` | which scoring baseline every VA on the page is priced against | `usgAdj` (context) |
+| T2 | **Add defense** switch in Advanced settings (was the VA / VA+ chip on each board; the sliders button reads `VA+` while it's on) | `advanced-settings.js`, `lib/va-mode.js` | whether the defensive-rating layer is folded in, on both Explore boards at once | `metric` (context) |
 | T3 | **Combined / Regular Season / Playoffs** | `explore.js` | which pool every board and drill-in ranks against | `scope` |
 | T4 | **By Season / By Player** | `explore.js:277` | which board is showing | `mode` |
 | T5 | **Basic / By Category** | `va-breakdown.js:531`, `:2005` | ten rows vs. four grouped rows | `viewMode` |
