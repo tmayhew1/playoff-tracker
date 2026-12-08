@@ -66,7 +66,7 @@ function InjuredOut({ list }) {
 function SectionHead({ title, note }) {
   return (
     <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
-      <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500">{title}</div>
+      <div className="subhead">{title}</div>
       {note && <div className="text-[9px] italic text-stone-400 mt-0.5">{note}</div>}
     </div>
   );
@@ -380,7 +380,7 @@ export function LookAhead({ target = null, onTargetHandled = null }) {
       <div className="mb-4 border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200 flex items-center justify-between gap-2">
           <div>
-            <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500">Projected Leaders</div>
+            <div className="subhead">Projected Leaders</div>
             {ins && <div className="text-[9px] italic text-stone-400 mt-0.5">Season totals: VA banked through {throughLabel(ins)} plus the games left</div>}
           </div>
           <select
@@ -434,7 +434,7 @@ export function LookAhead({ target = null, onTargetHandled = null }) {
 
       {/* Accuracy */}
       <div className="mb-4 p-3 bg-white border border-stone-300">
-        <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500">How accurate</div>
+        <div className="subhead">How accurate</div>
         <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
           {[
             ["VA correlation", bt.corr.toFixed(2), bt.corrNaive.toFixed(2)],
@@ -528,7 +528,7 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, set
       </div>
       <div className="border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
-          <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500">{cfg.title} · {LOOK_AHEAD_SEASON}</div>
+          <div className="subhead">{cfg.title} · {LOOK_AHEAD_SEASON}</div>
           <div className="text-[9px] italic text-stone-400 mt-0.5">{typeof cfg.note === "function" ? cfg.note(split) : cfg.note}{cfg.improvers ? "" : ` · share of ${SIMS.toLocaleString()} simulated seasons`}{usgAdj ? " · priced on LG AVG" : ""} · tap a player for the projected line</div>
           {cur === "allstar" && (
             <div className="mt-1.5 flex border border-stone-300" role="group" aria-label="All-Star places">

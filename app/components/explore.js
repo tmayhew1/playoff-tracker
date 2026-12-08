@@ -122,7 +122,7 @@ export function ExploreRoundSection({ roundKey, series, lga, season }) {
           onClick={() => setOpen((o) => !o)}
           className="w-full flex items-baseline justify-between pb-1.5 border-b-2 border-stone-900 text-left"
         >
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 flex items-center gap-2">
+          <span className="headline text-stone-900 flex items-center gap-2">
             <span className="text-stone-400 text-[10px]" aria-hidden>{open ? "▾" : "▸"}</span>
             {ROUND_LABELS[roundKey] || roundKey}
           </span>
@@ -249,7 +249,7 @@ export function ExploreMonthSection({ month, allMonths, lga, season, focus: oute
             type="button"
             aria-expanded={open}
             onClick={toggle}
-            className="shrink-0 text-left text-xs font-bold uppercase tracking-[0.2em] text-stone-900 flex items-center gap-2"
+            className="shrink-0 text-left headline text-stone-900 flex items-center gap-2"
           >
             <span className="text-stone-400 text-[10px]" aria-hidden>{open ? "▾" : "▸"}</span>
             {month.label} {month.key.slice(0, 4)}
@@ -459,7 +459,7 @@ export function RegularSeasonMonths({ season, lga, grouped = false, paged = fals
           onClick={() => setOpen((o) => !o)}
           className="w-full flex items-baseline justify-between pb-1.5 border-b-2 border-stone-900 text-left"
         >
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 flex items-center gap-2">
+          <span className="headline text-stone-900 flex items-center gap-2">
             <span className="text-stone-400 text-[10px]" aria-hidden>{open ? "▾" : "▸"}</span>
             Reg Season
           </span>

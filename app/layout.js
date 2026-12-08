@@ -1,4 +1,4 @@
-import { Inter, Playfair_Display } from "next/font/google";
+import { Public_Sans, Playfair_Display, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { BuildWatch } from "./components/build-watch";
 
@@ -10,9 +10,24 @@ import { BuildWatch } from "./components/build-watch";
 // looked one size on a laptop and another on a phone. next/font also emits a
 // metric-adjusted fallback face (size-adjust/ascent-override), so the text
 // occupies the same box before and after the real font arrives.
-const inter = Inter({
+// Three faces, each with one job, like a newspaper sports page:
+//   Public Sans      tables, numbers, buttons, labels (the app's default).
+//                    A Libre Franklin descendant that, unlike Libre Franklin
+//                    on Google Fonts, has tabular figures, so stat columns line up.
+//   Source Serif 4   headlines, explanations and italic notes
+//   Playfair Display the masthead only
+// Pick a face with Tailwind's font-sans / font-serif / font-display, or the
+// .headline / .subhead classes in globals.css. Don't name a font anywhere
+// else, so the app stays on these three.
+const publicSans = Public_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  variable: "--font-serif",
   display: "swap",
 });
 
@@ -41,7 +56,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en" className={`${publicSans.variable} ${sourceSerif.variable} ${playfair.variable}`}>
       <body>
         {/* Renders nothing; reloads the page when a stale phone tab is still
             running a previous deployment. */}

@@ -13,13 +13,12 @@ import { buildScoped } from "../lib/fetch-cache";
 // current season's baselines, never typed in, so a rebake can't leave them
 // behind the code in app/scoring.js.
 
-const SERIF = { fontFamily: "Georgia, 'Times New Roman', serif" };
 
 function Section({ kicker, title, children }) {
   return (
     <section className="p-3 bg-white border border-stone-300 text-sm text-stone-700 leading-relaxed">
       {kicker && <div className="text-[9px] uppercase tracking-widest text-stone-400 mb-0.5">{kicker}</div>}
-      <h2 className="text-base font-bold text-stone-900 mb-2 leading-snug" style={SERIF}>{title}</h2>
+      <h2 className="headline text-stone-900 mb-2">{title}</h2>
       {children}
     </section>
   );
@@ -32,7 +31,7 @@ function Group({ title, items }) {
       {items.map((it) => (
         <div key={it.label} className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 py-1 border-b border-stone-100">
           <span className="text-xs font-semibold text-stone-700">{it.label}</span>
-          <span className="text-[11px] tabular-nums text-stone-500" style={SERIF}>{it.f}</span>
+          <span className="font-serif text-[11px] tabular-nums text-stone-500">{it.f}</span>
         </div>
       ))}
     </div>
@@ -81,7 +80,7 @@ export function InfoView() {
   return (
     <div className="space-y-5">
       <header className="text-center border-y-2 border-stone-900 py-2">
-        <div className="text-2xl font-bold text-stone-900 leading-tight" style={SERIF}>How it works</div>
+        <div className="font-serif text-2xl font-bold text-stone-900 leading-tight">How it works</div>
         <div className="text-[10px] uppercase tracking-[0.2em] text-stone-500 mt-1">
           {refreshed
             ? <>Updated {timeAgo(status.lastRefresh)}, covering {status.earliestSeason} to {status.latestSeason}</>
@@ -91,7 +90,7 @@ export function InfoView() {
 
       <Section title="The sports page for the NBA">
         <p className="mb-2">Open it to see who played well last night, how this season stacks up, and where a player ranks all-time. Every number on it comes back to one question:</p>
-        <p className="mb-2 px-3 py-2 bg-stone-50 border-l-2 border-amber-700 text-stone-900" style={SERIF}>
+        <p className="mb-2 px-3 py-2 bg-stone-50 border-l-2 border-amber-700 text-stone-900">
           How many points did this player add, above what a typical NBA player would have produced in the same minutes and shots?
         </p>
         <p>That number is <span className="font-semibold">Value Added</span>, or VA. A player at +5 per game added five points a night. A player below zero cost his team points compared to a typical player. Tap any player to see which of the ten box-score categories his number came from.</p>
@@ -119,7 +118,7 @@ export function InfoView() {
 
       <Section kicker="Check our work" title="The formula">
         <p className="mb-3">Every category has the same shape. These are this season&apos;s league numbers:</p>
-        <div className="p-2 mb-3 bg-stone-50 border border-stone-200 text-center text-xs text-stone-700" style={SERIF}>
+        <div className="font-serif p-2 mb-3 bg-stone-50 border border-stone-200 text-center text-xs text-stone-700">
           ( player rate − <span className="text-amber-700 font-semibold">league rate</span> ) × opportunity × points it&apos;s worth
         </div>
         <Group title="Scoring" items={SCORING} />
@@ -151,7 +150,7 @@ export function InfoView() {
       </Section>
 
       <section className="p-3 bg-white border border-stone-300 text-[10px] text-stone-400 leading-relaxed">
-        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 mb-2">Where the numbers come from</h2>
+        <h2 className="headline text-stone-900 mb-2">Where the numbers come from</h2>
         <p className="mb-1">Season, playoff and historical stats come from basketball-reference.com, college from sports-reference.com. Live scores and tonight&apos;s box scores come from ESPN and NBA.com. Once basketball-reference posts a game, its exact minutes replace ESPN&apos;s rounded ones, because VA is measured by the minute.</p>
         <p className="mb-1">Every morning a scheduled job saves the latest numbers into the app, so every figure can be traced back to its source. Box-score VA reaches back to 1979-80; shot zones and on-court defense start in 1996-97.</p>
         {status && (

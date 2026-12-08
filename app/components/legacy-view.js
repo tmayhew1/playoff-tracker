@@ -934,7 +934,7 @@ export function LegacyView({ onGoToLeaderboard = null }) {
   return (
     <div>
       <div className="flex items-baseline gap-2 mb-3">
-        <h2 className="text-base font-bold text-stone-900">Legacy</h2>
+        <h2 className="headline text-stone-900">Legacy</h2>
         <button
           onClick={() => setInfo((v) => !v)}
           aria-expanded={info}

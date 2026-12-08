@@ -740,7 +740,7 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
               the narrow right-hand column wrapped its own label with it. Here
               it sits beside a short string with the whole row to grow into. */}
           <div className="flex items-baseline gap-2 flex-wrap">
-            <h2 className="text-base font-bold text-stone-900">{player.name}</h2>
+            <h2 className="headline text-stone-900">{player.name}</h2>
             {selecting && (
               <button
                 onClick={exitSelect}

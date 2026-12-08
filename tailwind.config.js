@@ -9,6 +9,13 @@ module.exports = {
       // on the page's own stone-100 background, where the stock values miss
       // by a hair (stone-500 4.39, red-600 4.42). Both now read about 5:1 there
       // and are barely distinguishable from the originals.
+      // The app's three faces (loaded in app/layout.js). font-sans is the
+      // default on <body>.
+      fontFamily: {
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+        display: ["var(--font-playfair)", "Georgia", "serif"],
+      },
       colors: {
         stone: { 500: "#6f6863" },
         red: { 600: "#d1141b" },

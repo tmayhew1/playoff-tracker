@@ -211,15 +211,15 @@ function Tracker({ initial }) {
               styled apart from the small-caps tag; the title drops a step so
               the two lines read more evenly. Both lines centered as a unit. */}
           <div className="flex items-baseline justify-center gap-1.5 mb-1">
-            <span className="text-xl font-bold italic text-stone-800 leading-none" style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}>Trey&rsquo;s</span>
+            <span className="font-display text-xl font-bold italic text-stone-800 leading-none">Trey&rsquo;s</span>
             <span className="text-xs uppercase tracking-[0.3em] text-stone-500">NBA Box Score</span>
           </div>
-          <h1 className="text-2xl font-black text-stone-900 leading-none tracking-tight" style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}>Value Added Tracker</h1>
+          <h1 className="font-display text-2xl font-black text-stone-900 leading-none tracking-tight">Value Added Tracker</h1>
         </header>
 
         {/* Share sits at the strip's right end, outside the scrolling part, so
             it stays put while the tabs scroll under it. */}
-        <nav aria-label="Sections" className="flex items-center border-b-2 border-stone-900 mb-5">
+        <nav aria-label="Sections" className="flex items-center border-b-[3px] border-double border-stone-900 mb-5">
         <div ref={tabStripRef} className="flex flex-1 min-w-0 overflow-x-auto no-scrollbar">
           {TABS.map(([id, label]) => (
             <button

@@ -164,7 +164,7 @@ function MipBoard({ data, season, onSeason, focus = null, onGo = null }) {
 
       <div className="mb-4 border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
-          <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500">Most Improved · {cur}</div>
+          <div className="subhead">Most Improved · {cur}</div>
           <div className="text-[9px] italic text-stone-400 mt-0.5">{SORT_NOTE[sort]} · tap a player for the expected line beside the actual</div>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 text-[9px] uppercase tracking-wider text-stone-400 py-1 px-1.5 sm:px-2 border-b border-stone-200">
@@ -189,7 +189,7 @@ function MipBoard({ data, season, onSeason, focus = null, onGo = null }) {
       </div>
 
       <div className="mb-4 p-3 bg-white border border-stone-300">
-        <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500">Against the real award</div>
+        <div className="subhead">Against the real award</div>
         <div className="mt-2 grid grid-cols-4 gap-1.5 text-center">
           {[["#1", bt.top1], ["Top 5", bt.top5], ["Top 10", bt.top10], ["Median", `#${bt.medianRank}`]].map(([k, v]) => (
             <div key={k} className="border border-stone-200 bg-stone-50 px-1 py-1.5">
@@ -376,7 +376,7 @@ function PickBoard({ award, data, season, onSeason, focus = null, onGo = null })
 
       <div className="mb-4 border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
-          <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500">{cfg.title} · {cur}</div>
+          <div className="subhead">{cfg.title} · {cur}</div>
           <div className="text-[9px] italic text-stone-400 mt-0.5">{cfg.note(m, cur >= m.ruleSince)} · tap a player for the season line</div>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 text-[9px] uppercase tracking-wider text-stone-400 py-1 px-1.5 sm:px-2 border-b border-stone-200">
@@ -451,7 +451,7 @@ function PickBoard({ award, data, season, onSeason, focus = null, onGo = null })
       </div>
 
       <div className="mb-4 p-3 bg-white border border-stone-300">
-        <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500">Against the real {award === "mvp" || award === "roy" ? "award" : "picks"}</div>
+        <div className="subhead">Against the real {award === "mvp" || award === "roy" ? "award" : "picks"}</div>
         <div className={`mt-2 grid gap-1.5 text-center ${cfg.tiles(bt).length === 4 ? "grid-cols-4" : "grid-cols-3"}`}>
           {cfg.tiles(bt).map(([k, v]) => (
             <div key={k} className="border border-stone-200 bg-stone-50 px-1 py-1.5">

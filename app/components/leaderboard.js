@@ -430,7 +430,7 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
   if (scopeLoading) {
     return (
       <div className="mb-4 p-3 bg-white border border-stone-300">
-        <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500 mb-2">{title}</div>
+        <div className="subhead mb-2">{title}</div>
         <div className="text-[10px] text-stone-500 italic py-2 text-center">Aggregating box scores… (first load may take ~10s)</div>
       </div>
     );
@@ -438,7 +438,7 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
   if (scopeError) {
     return (
       <div className="mb-4 p-3 bg-white border border-stone-300">
-        <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500 mb-2">{title}</div>
+        <div className="subhead mb-2">{title}</div>
         <div className="text-[10px] text-red-600 py-2 text-center px-2 break-words">Couldn’t load — {scopeError}</div>
       </div>
     );
@@ -504,7 +504,7 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
   const headerBlock = (
     <>
       <div className="px-3 pt-2.5 pb-1.5 text-[10px] uppercase tracking-[0.3em] text-stone-500 border-b border-stone-200 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        <span>{title}</span>
+        <span className="subhead normal-case tracking-normal">{title}</span>
         {/* Chip group stays glued together and right-aligned (ml-auto); when
             the title + all three chips can't share one line it wraps to its
             own line as a unit instead of the chips compressing (which used to
