@@ -7,8 +7,10 @@ name: Daily historical backfill (R)
 # Next.js /api routes and are not touched here.
 on:
   schedule:
-    # 11:00 UTC (~7am ET) — after the prior day's games finalize on BR.
-    - cron: "0 11 * * *"
+    # ~11:00 UTC (~7am ET) — after the prior day's games finalize on BR.
+    # Off the top of the hour: GitHub queues every repo's "0 * * * *" jobs at
+    # once and starts scheduled runs hours late at peak (Dec 2026: 8-13 h).
+    - cron: "23 11 * * *"
   workflow_dispatch:
     inputs:
       min_season:
@@ -117,6 +119,17 @@ jobs:
             echo "Only timestamps changed; discarding."
             git checkout -- app/data
           fi
+
+      # The bake takes ~20 min, and anything merged to main meanwhile made
+      # the push below a non-fast-forward: it was rejected and the night's
+      # data was lost (Dec 7 2026, four PRs merged mid-run, so the app sat a
+      # day behind). Rebase the baked files onto the branch as it is now, as
+      # the other bake workflows already do.
+      - name: Catch up with the branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase --autostash origin "${{ github.ref_name }}"
 
       - name: Commit baked JSON
         uses: stefanzweifel/git-auto-commit-action@v5
