@@ -1660,7 +1660,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
                       have to be decoded. Sized down and untracked so the
                       longest range ("16 ft-3PT") clears a sixth of the row. */}
                   {seg.dist && (
-                    <span className="text-[6px] uppercase text-stone-400 leading-tight text-center tabular-nums">{seg.dist}</span>
+                    <span className="text-[7px] uppercase text-stone-400 leading-tight text-center tabular-nums">{seg.dist}</span>
                   )}
                 </div>
               );

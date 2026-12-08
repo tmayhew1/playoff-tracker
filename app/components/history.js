@@ -411,7 +411,7 @@ export function HistoryRoundSection({ round, teamsMap, lga, season }) {
           onClick={() => setOpen((o) => !o)}
           className="w-full flex items-baseline justify-between pb-1.5 border-b-2 border-stone-900 text-left"
         >
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 flex items-center gap-2">
+          <span className="headline text-stone-900 flex items-center gap-2">
             <span className="text-stone-400 text-[10px]" aria-hidden>{open ? "▾" : "▸"}</span>
             {round.label}
           </span>
@@ -464,7 +464,7 @@ export function HistoryView({ season }) {
   return (
     <div>
       <div className="mb-4 p-3 bg-white border border-stone-300">
-        <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500 mb-1">Champion</div>
+        <div className="subhead mb-1">Champion</div>
         <div className="text-lg font-bold text-stone-900">{meta.champion}</div>
       </div>
 
@@ -487,7 +487,7 @@ export function HistoryView({ season }) {
         </div>
       )}
 
-      <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500 mb-2">Rosters</div>
+      <div className="subhead mb-2">Rosters</div>
       <div className="grid grid-cols-2 gap-2 mb-5">
         {["Spencer", "Trey"].map((owner) => {
           const teams = Object.entries(meta.teams).filter(([, t]) => t.owner === owner);
@@ -508,7 +508,7 @@ export function HistoryView({ season }) {
       </div>
 
       <div>
-        <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500 mb-2">Game Results</div>
+        <div className="headline text-stone-900 mb-3">Game Results</div>
         {gamesLoading && (
           <div className="text-[10px] text-stone-500 italic py-2 text-center">Loading games…</div>
         )}

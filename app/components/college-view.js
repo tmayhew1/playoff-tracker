@@ -48,7 +48,7 @@ export function CollegeView() {
   if (!data || data.missing || !(data.players && data.players.length)) {
     return (
       <div className="p-3 bg-white border border-stone-300 text-sm text-stone-600 leading-relaxed">
-        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 mb-2">Top College Players</h2>
+        <h2 className="headline text-stone-900 mb-2">Top College Players</h2>
         College data hasn’t been baked yet. Run the <span className="font-semibold">“Bake college players”</span> workflow from the Actions tab to populate the 2025-26 men’s D-I leaders by Value Added.
       </div>
     );
@@ -60,7 +60,7 @@ export function CollegeView() {
   return (
     <div>
       <div className="mb-3">
-        <h2 className="text-base font-bold text-stone-900">Top College Players</h2>
+        <h2 className="headline text-stone-900">Top College Players</h2>
         <div className="text-[10px] uppercase tracking-widest text-stone-500 mt-0.5">
           {data.season} men’s D-I{data.playerPool ? ` · ${data.playerPool.toLocaleString()} players` : ""}
         </div>

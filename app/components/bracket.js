@@ -240,7 +240,7 @@ export function RoundSection({ roundKey, title, series, matchups, winners, gameW
           onClick={() => setCollapsed((c) => !c)}
           className="w-full flex items-baseline justify-between pb-1.5 border-b-2 border-stone-900 text-left"
         >
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 flex items-center gap-2">
+          <span className="headline text-stone-900 flex items-center gap-2">
             <span className="text-stone-400 text-[10px]" aria-hidden>{collapsed ? "▸" : "▾"}</span>
             {title}
             {allClinched && <span className="text-[9px] uppercase tracking-wider text-stone-500 font-normal">Complete</span>}

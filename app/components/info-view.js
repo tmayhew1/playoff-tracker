@@ -50,7 +50,7 @@ export function InfoView() {
       {items.map((it) => (
         <div key={it.label} className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 py-1 border-b border-stone-100">
           <span className="text-xs font-semibold text-stone-700">{it.label}</span>
-          <span className="text-[11px] tabular-nums text-stone-500" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>{it.f}</span>
+          <span className="font-serif text-[11px] tabular-nums text-stone-500">{it.f}</span>
         </div>
       ))}
     </div>
@@ -59,7 +59,7 @@ export function InfoView() {
   // The story of the app, told in the order it was built.
   const Step = ({ n, title, children }) => (
     <section className="p-3 bg-white border border-stone-300 text-sm text-stone-700 leading-relaxed">
-      <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 mb-2">
+      <h2 className="headline text-stone-900 mb-2">
         <span className="text-stone-400 tabular-nums mr-1.5">{n}</span>{title}
       </h2>
       {children}
@@ -69,7 +69,7 @@ export function InfoView() {
   return (
     <div className="space-y-5">
       <section className="p-3 bg-white border border-stone-300">
-        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 mb-2">Data status</h2>
+        <h2 className="headline text-stone-900 mb-2">Data status</h2>
         {status ? (
           <div className="space-y-1 text-sm text-stone-700">
             <div>
@@ -94,7 +94,7 @@ export function InfoView() {
 
       <Step n="2" title="Value Added (VA)">
         <p className="mb-3">Team points settle the draft; <span className="font-semibold">Value Added</span> settles the player arguments. VA is the points a player creates above — or below — the typical NBA player, given the same workload. Every skill follows one shape:</p>
-        <div className="p-2 mb-3 bg-stone-50 border border-stone-200 rounded text-center text-xs text-stone-700" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
+        <div className="font-serif p-2 mb-3 bg-stone-50 border border-stone-200 rounded text-center text-xs text-stone-700">
           ( player rate − <span className="text-amber-700 font-semibold">league rate</span> ) × opportunity × point value
         </div>
         <Group title="Scoring" items={SCORING} />
@@ -197,7 +197,7 @@ export function InfoView() {
       </Step>
 
       <section className="p-3 bg-white border border-stone-300 text-[10px] text-stone-400 leading-relaxed">
-        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 mb-2">Fine print</h2>
+        <h2 className="headline text-stone-900 mb-2">Fine print</h2>
         <p>Coverage follows the sources: box-score VA reaches 1979-80; shot zones start 1996-97; on-court defensive data starts 1996-97, the first season with play-by-play behind it. Historical data comes from basketball-reference.com, live games from the NBA feed, college stats from sports-reference.com. Players are matched across sources by ID where possible, by normalized name otherwise.</p>
       </section>
     </div>
