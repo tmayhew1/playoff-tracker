@@ -50,20 +50,56 @@ export function splitByTeam(all, scored, valueOf) {
 }
 
 
-// Which segments get their code under them: only those wide enough to hold it,
-// centered under the segment. A sliver keeps its color in the bar but goes
-// unlabelled, rather than have its code nudged under a neighbour.
+// Every segment gets its code, even a sliver. Each label starts centered under
+// its segment; where two would overlap they are pushed apart as little as they
+// need (keeping career order, so leader lines never cross) and kept inside the
+// bar. A label that had to move is joined to its segment by a leader line.
 //
-// `width` and `labelW` are in px; returns [{ team, x }] with x the label's
-// center.
-export function placeLabels(segments, width, labelW, pad = 2) {
-  if (!(width > 0)) return [];
-  const out = [];
+// Returns [{ team, x, anchor }]: x the label's center, anchor the segment's
+// center, both in px. If there are more codes than fit side by side, they are
+// spaced evenly across the width and may touch.
+export function placeAllLabels(segments, width, labelW, gap = 3) {
+  if (!(width > 0) || !segments.length) return [];
+  const n = segments.length;
+  const step = Math.min(labelW + gap, width / n);
+  const ideal = [];
   let acc = 0;
   for (const t of segments) {
-    const w = t.share * width;
-    if (w >= labelW + pad) out.push({ team: t.team, x: (acc + t.share / 2) * width });
+    ideal.push((acc + t.share / 2) * width);
     acc += t.share;
+  }
+  // Clusters of labels that touch, each placed at the mean of its members'
+  // ideal positions (offset by their place in the cluster), merged with the
+  // cluster before it while they overlap.
+  const edge = Math.min(labelW, step) / 2;
+  const lo = edge, hi = width - edge;
+  const clusters = [];
+  const placeOf = (c) => {
+    const len = c.end - c.start;
+    let sum = 0;
+    for (let i = c.start; i < c.end; i++) sum += ideal[i] - (i - c.start) * step;
+    let first = sum / len;
+    first = Math.max(lo, Math.min(hi - (len - 1) * step, first));
+    return first;
+  };
+  for (let i = 0; i < n; i++) {
+    let c = { start: i, end: i + 1 };
+    c.first = placeOf(c);
+    while (clusters.length) {
+      const prev = clusters[clusters.length - 1];
+      const prevLast = prev.first + (prev.end - prev.start - 1) * step;
+      if (c.first - prevLast >= step - 1e-9) break;
+      clusters.pop();
+      c = { start: prev.start, end: c.end };
+      c.first = placeOf(c);
+    }
+    clusters.push(c);
+  }
+  const out = [];
+  for (const c of clusters) {
+    for (let i = c.start; i < c.end; i++) {
+      out.push({ team: segments[i].team, x: c.first + (i - c.start) * step, anchor: ideal[i] });
+    }
   }
   return out;
 }

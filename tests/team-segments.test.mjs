@@ -5,7 +5,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { placeLabels, splitByTeam } from "../app/lib/team-segments.js";
+import { placeAllLabels, splitByTeam } from "../app/lib/team-segments.js";
 
 // Blake Griffin's regular seasons, VA per season (as on the By Player table).
 const BLAKE = [
@@ -33,19 +33,28 @@ test("a career at or below zero has no segments", () => {
   assert.deepEqual(below.map((t) => t.team), ["LAL"]);
 });
 
-test("only segments wide enough for their code get a label, centered under it", () => {
-  // Roughly Chris Paul's regular seasons at phone width.
+test("every team gets a code: slivers are spread apart, in order, inside the bar", () => {
   const segs = [
     { team: "NOP", share: 0.36 }, { team: "LAC", share: 0.39 }, { team: "HOU", share: 0.09 },
     { team: "OKC", share: 0.04 }, { team: "PHX", share: 0.11 }, { team: "GSW", share: 0.008 },
     { team: "SAS", share: 0.002 },
   ];
-  const W = 370;
-  const out = placeLabels(segs, W, 24);
-  assert.deepEqual(out.map((l) => l.team), ["NOP", "LAC", "HOU", "PHX"]);
+  const W = 370, LW = 24;
+  const out = placeAllLabels(segs, W, LW);
+  assert.deepEqual(out.map((l) => l.team), segs.map((t) => t.team));
+  // A wide segment's code stays right under it.
   assert.equal(out[0].x, 0.18 * W);
+  assert.equal(out[0].anchor, 0.18 * W);
+  for (let i = 1; i < out.length; i++) assert.ok(out[i].x - out[i - 1].x >= LW - 1e-9, "no overlap");
+  assert.ok(out[0].x >= LW / 2 && out[out.length - 1].x <= W - LW / 2 + 1e-9, "inside the bar");
+  // The last sliver's code moved left to make room; its anchor didn't.
+  assert.ok(out[6].x < out[6].anchor);
 });
 
-test("no width measured yet, no labels", () => {
-  assert.deepEqual(placeLabels([{ team: "LAC", share: 1 }], 0, 24), []);
+test("more codes than fit are spaced evenly across the width", () => {
+  const segs = Array.from({ length: 20 }, (_, i) => ({ team: `T${i}`, share: 1 / 20 }));
+  const out = placeAllLabels(segs, 300, 24);
+  assert.equal(out.length, 20);
+  assert.ok(Math.abs(out[1].x - out[0].x - 15) < 1e-9);
+  assert.deepEqual(placeAllLabels(segs, 0, 24), []);
 });
