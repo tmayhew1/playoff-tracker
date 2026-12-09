@@ -15,7 +15,8 @@ import { scrollBehavior } from "../lib/motion";
 
 // The Live tab: today's games, the ones on now at the top. Once the day's
 // games are over (or before the first tips) it's NBA Today instead: the next
-// slate's schedule over the last slate's finals. Built from the
+// slate's schedule (and the two after it, a tab each) over the last slate's
+// finals. Built from the
 // playoff tracker's live pieces (CurrentView's sync strip, the bracket's game
 // banners, the "Today's Upcoming Games" card) with the draft taken out, so it
 // works any night of the season. Games come from /api/live; each live banner
@@ -64,14 +65,64 @@ function TeamTag({ side }) {
 
 function SectionHeader({ title, count, live, sub }) {
   return (
-    <div className="flex items-baseline justify-between mb-2.5 pb-1.5 border-b-2 border-stone-900">
-      <h2 className="headline text-stone-900 flex items-center gap-2">
+    <div className="flex items-baseline justify-between gap-3 mb-2.5 pb-1.5 border-b-2 border-stone-900">
+      <h2 className="headline text-stone-900 flex items-center gap-2 min-w-0">
         {live && <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"></span>}
         {title}
         {sub && <span className="font-normal tracking-wider text-stone-500">{sub}</span>}
       </h2>
-      <span className="text-[10px] uppercase tracking-wider text-stone-500 tabular-nums">{count} game{count === 1 ? "" : "s"}</span>
+      <span className="shrink-0 whitespace-nowrap text-[10px] uppercase tracking-wider text-stone-500 tabular-nums">{count} game{count === 1 ? "" : "s"}</span>
     </div>
+  );
+}
+
+// A day tab's label: "Thu, Dec 10".
+function shortDay(date) {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+}
+
+// Up Next's days to come, one at a time: the day's heading and games, with a
+// tab per day under the heading. Tap a tab, or swipe the games left or right,
+// to move between days. `list` draws a day's games.
+function UpcomingDays({ slates, list }) {
+  const [picked, setPicked] = useState(0);
+  const at = Math.min(picked, slates.length - 1);
+  const slate = slates[at];
+  const go = (i) => setPicked(Math.max(0, Math.min(slates.length - 1, i)));
+  // A swipe is a mostly-sideways drag of 50px or more; anything else is a
+  // tap or a scroll and is left alone.
+  const start = useRef(null);
+  const onTouchStart = (e) => { start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
+  const onTouchEnd = (e) => {
+    const s = start.current;
+    start.current = null;
+    if (!s) return;
+    const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(at + (dx < 0 ? 1 : -1));
+  };
+  return (
+    <>
+      <SectionHeader title={slateTitle(slate.date)} count={slate.games.length} />
+      {slates.length > 1 ? (
+        <div role="tablist" aria-label="Upcoming days" className="grid gap-1.5 mb-2"
+          style={{ gridTemplateColumns: `repeat(${slates.length}, minmax(0, 1fr))` }}>
+          {slates.map((s, i) => (
+            <button key={s.date} type="button" role="tab" aria-selected={i === at} onClick={() => go(i)}
+              className={`py-1.5 text-[10px] uppercase tracking-wider tabular-nums whitespace-nowrap border ${i === at
+                ? "bg-stone-900 border-stone-900 text-white font-bold"
+                : "bg-white border-stone-300 text-stone-600 hover:bg-stone-50"}`}>
+              {shortDay(s.date)}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="-mt-1 mb-2 text-[10px] uppercase tracking-wider text-stone-500">{dayLabel(slate.date)}</div>
+      )}
+      <div key={slate.date} role={slates.length > 1 ? "tabpanel" : undefined} className="touch-pan-y"
+        onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        {list(slate.games)}
+      </div>
+    </>
   );
 }
 
@@ -626,10 +677,7 @@ export function LiveView({ onData, focus, onFocusHandled }) {
         <>
           <div className="mb-6">
             {data.next ? (
-              <>
-                <SectionHeader title={slateTitle(data.next.date)} sub={dayLabel(data.next.date)} count={data.next.games.length} />
-                {upcomingList(data.next.games)}
-              </>
+              <UpcomingDays slates={data.ahead?.length ? data.ahead : [data.next]} list={upcomingList} />
             ) : (
               <>
                 <SectionHeader title="Up Next" count={0} />

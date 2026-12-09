@@ -134,6 +134,13 @@ export function addDays(date, n) {
   return d.toISOString().slice(0, 10);
 }
 
+// The Up Next pager's slates: the feed's own slate first when it's still to
+// come (`own`, else null), then the later days with games (`later`, nearest
+// first), `n` in all.
+export function aheadSlates(own, later, n) {
+  return [own, ...later].filter((s) => s?.games?.length).slice(0, n);
+}
+
 // Once nothing is on, the Live tab turns into Up Next: the next slate to
 // come and the last one played. Which of the two the feed's own slate is
 // depends on where the day stands: every game final, it's the last one played

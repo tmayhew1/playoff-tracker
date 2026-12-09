@@ -5,7 +5,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, isoClock, mergeSlates, parseEspnScoreboard, parseNbaScoreboard, seasonOf, upNextNeeds } from "../app/api/_lib/live-games.js";
+import { addDays, aheadSlates, isoClock, mergeSlates, parseEspnScoreboard, parseNbaScoreboard, seasonOf, upNextNeeds } from "../app/api/_lib/live-games.js";
 
 const nbaGame = (gameId, status, away, home, extra = {}) => ({
   gameId, gameCode: `20261021/${away}${home}`, gameStatus: status, gameStatusText: extra.text || "",
@@ -119,6 +119,15 @@ test("Up Next: a slate all done looks ahead, one not begun looks back, any game 
   assert.deepEqual(upNextNeeds([g(3), g(3)]), { next: true, prev: false });
   assert.deepEqual(upNextNeeds([g(1), g(1)]), { next: false, prev: true });
   assert.deepEqual(upNextNeeds([]), { next: true, prev: true });
+});
+
+test("Up Next pages through the feed's own slate still to come, then the later days with games", () => {
+  const slate = (date, n = 1) => ({ date, games: Array.from({ length: n }, () => ({ gameStatus: 1 })) });
+  const later = [slate("2026-12-10", 13), slate("2026-12-11", 5), slate("2026-12-12", 9), slate("2026-12-13", 2)];
+  assert.deepEqual(aheadSlates(null, later, 3).map((s) => s.date), ["2026-12-10", "2026-12-11", "2026-12-12"]);
+  assert.deepEqual(aheadSlates(slate("2026-12-09"), later, 3).map((s) => s.date), ["2026-12-09", "2026-12-10", "2026-12-11"]);
+  assert.deepEqual(aheadSlates(null, [slate("2026-12-24")], 3).map((s) => s.date), ["2026-12-24"]);
+  assert.deepEqual(aheadSlates({ date: "2026-12-09", games: [] }, [], 3), []);
 });
 
 test("days step across months and years", () => {
