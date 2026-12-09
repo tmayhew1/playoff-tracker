@@ -815,8 +815,9 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
     };
     push("DRTG", val(ia?.drtg ?? null, r1), val(ib?.drtg ?? null, r1), true);
     push("TM VS LG", team(ia), team(ib));
-    push("D VA/G", val(ia ? ia.dva / (a.gp || 1) : null, sg2), val(ib ? ib.dva / (b.gp || 1) : null, sg2));
-    push("TOT D VA", val(ia?.dva ?? null, sg1), val(ib?.dva ?? null, sg1));
+    // Closes the card the same way every category's does: value added per
+    // game. No season total here either — the /G switch above owns that.
+    push("VA/G", val(ia ? ia.dva / (a.gp || 1) : null, sg2), val(ib ? ib.dva / (b.gp || 1) : null, sg2));
     return rows;
   };
 
@@ -1010,6 +1011,17 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
                 // leader of each row circled (per the mock). B column keeps the
                 // comparison side's identity tint.
                 const rows = key === DEF_KEY ? defStatRows() : compareStatRows(a, b, key, lgaA, lgaB);
+                // Every card ends on what the category was worth: value added
+                // per game, each side vs its own league, higher circled (a
+                // Turnovers VA is already signed so fewer turnovers reads
+                // higher). D Rating builds its own (defStatRows), which also
+                // withholds it for a side with no rating.
+                if (key !== DEF_KEY) {
+                  const avg = catVATotal(a, lgaA, key) / (a.gp || 1);
+                  const bvg = catVATotal(b, lgaB, key) / (b.gp || 1);
+                  const sg2 = (v) => (v > 0 ? "+" : "") + v.toFixed(2);
+                  rows.push({ label: "VA/G", a: sg2(avg), b: sg2(bvg), win: avg === bvg ? null : avg > bvg ? "a" : "b" });
+                }
                 // Minutes get their own line whenever either side has them, so
                 // the two columns always carry the same number of meta lines
                 // and the MPG sits at the bottom of both (the header row is
