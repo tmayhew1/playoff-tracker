@@ -12,11 +12,12 @@ import { useSeasonContext } from "../lib/use-season-context";
 import { etDate, seasonOf } from "../lib/regular-season-games";
 import { availability } from "../lib/injuries";
 import { scrollBehavior } from "../lib/motion";
+import { seasonAhead } from "../api/_lib/live-games";
 
 // The Live tab: today's games, the ones on now at the top. Once the day's
 // games are over (or before the first tips) it's NBA Today instead: the next
-// slate's schedule (and the two after it, a tab each) over the last slate's
-// finals. Built from the
+// slate's schedule (and every day after it this season, a tab each) over the
+// last slate's finals. Built from the
 // playoff tracker's live pieces (CurrentView's sync strip, the bracket's game
 // banners, the "Today's Upcoming Games" card) with the draft taken out, so it
 // works any night of the season. Games come from /api/live; each live banner
@@ -82,13 +83,25 @@ function shortDay(date) {
 }
 
 // Up Next's days to come, one at a time: the day's heading and games, with a
-// tab per day under the heading. Tap a tab, or swipe the games left or right,
-// to move between days. `list` draws a day's games.
+// strip of day tabs under the heading that scrolls sideways through the rest
+// of the season. Tap a tab, or swipe the games left or right, to move between
+// days. `list` draws a day's games.
 function UpcomingDays({ slates, list }) {
-  const [picked, setPicked] = useState(0);
-  const at = Math.min(picked, slates.length - 1);
+  const [pickedDate, setPickedDate] = useState(null);
+  const found = slates.findIndex((s) => s.date === pickedDate);
+  const at = found >= 0 ? found : 0;
   const slate = slates[at];
-  const go = (i) => setPicked(Math.max(0, Math.min(slates.length - 1, i)));
+  const go = (i) => setPickedDate(slates[Math.max(0, Math.min(slates.length - 1, i))].date);
+  // Keep the picked tab in view in the strip, without moving the page.
+  const strip = useRef(null);
+  useEffect(() => {
+    const el = strip.current, tab = el?.children[at];
+    if (!el || !tab) return;
+    const left = tab.offsetLeft - el.offsetLeft;
+    if (left < el.scrollLeft || left + tab.offsetWidth > el.scrollLeft + el.clientWidth) {
+      el.scrollTo({ left: left - (el.clientWidth - tab.offsetWidth) / 2, behavior: scrollBehavior() });
+    }
+  }, [at]);
   // A swipe is a mostly-sideways drag of 50px or more; anything else is a
   // tap or a scroll and is left alone.
   const start = useRef(null);
@@ -104,11 +117,10 @@ function UpcomingDays({ slates, list }) {
     <>
       <SectionHeader title={slateTitle(slate.date)} count={slate.games.length} />
       {slates.length > 1 ? (
-        <div role="tablist" aria-label="Upcoming days" className="grid gap-1.5 mb-2"
-          style={{ gridTemplateColumns: `repeat(${slates.length}, minmax(0, 1fr))` }}>
+        <div ref={strip} role="tablist" aria-label="Upcoming days" className="relative flex gap-1.5 mb-2 overflow-x-auto no-scrollbar">
           {slates.map((s, i) => (
             <button key={s.date} type="button" role="tab" aria-selected={i === at} onClick={() => go(i)}
-              className={`py-1.5 text-[10px] uppercase tracking-wider tabular-nums whitespace-nowrap border ${i === at
+              className={`shrink-0 w-[5.75rem] py-1.5 text-[10px] uppercase tracking-wider tabular-nums whitespace-nowrap border ${i === at
                 ? "bg-stone-900 border-stone-900 text-white font-bold"
                 : "bg-white border-stone-300 text-stone-600 hover:bg-stone-50"}`}>
               {shortDay(s.date)}
@@ -640,6 +652,19 @@ export function LiveView({ onData, focus, onFocusHandled }) {
     const id = setInterval(load, INJURY_POLL);
     return () => { cancelled = true; clearInterval(id); };
   }, [picked]);
+  // The rest of the season's days, read once NBA Today first shows, to page
+  // on past the live feed's next few.
+  const [schedule, setSchedule] = useState(null);
+  useEffect(() => {
+    if (!upNext || schedule) return;
+    fetch("/api/schedule").then((r) => r.json()).then((d) => setSchedule(d?.slates || []))
+      .catch(() => setSchedule([]));
+  }, [upNext, schedule]);
+  const days = useMemo(() => {
+    if (!upNext) return [];
+    const ahead = data.ahead?.length ? data.ahead : data.next ? [data.next] : [];
+    return seasonAhead(ahead, schedule || [], [...ahead, ...(data.prev ? [data.prev] : [])]);
+  }, [upNext, data, schedule]);
   const upcomingList = (list) => (
     <UpcomingList games={list} lga={data ? lgaFor(data.baselineSeason, "rs") : null}
       context={context} injuries={injuries} onTeamPick={() => setPicked(true)} />
@@ -676,8 +701,8 @@ export function LiveView({ onData, focus, onFocusHandled }) {
       {upNext && (
         <>
           <div className="mb-6">
-            {data.next ? (
-              <UpcomingDays slates={data.ahead?.length ? data.ahead : [data.next]} list={upcomingList} />
+            {days.length ? (
+              <UpcomingDays slates={days} list={upcomingList} />
             ) : (
               <>
                 <SectionHeader title="Up Next" count={0} />

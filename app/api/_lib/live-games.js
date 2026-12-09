@@ -102,6 +102,69 @@ export function parseEspnScoreboard(data) {
   return { date: day, games };
 }
 
+// The NBA's season schedule (cdn.nba.com, scheduleLeagueV2.json) as slates
+// for the Up Next pager: every day after `after` (YYYY-MM-DD, Eastern) with a
+// game whose teams are known, in order, each game in the shape above. Days
+// come from the schedule's own Eastern dates ("12/10/2026 00:00:00");
+// preseason games and playoff games still waiting on their teams are left
+// out. Records here go stale as the season goes on, so they're left for the
+// page to fill from the live feed's.
+export function parseNbaSchedule(data, after) {
+  const out = [];
+  for (const gd of data?.leagueSchedule?.gameDates || []) {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(gd.gameDate || "");
+    if (!m) continue;
+    const date = `${m[3]}-${m[1]}-${m[2]}`;
+    if (date <= after) continue;
+    const games = (gd.games || [])
+      .map((g) => {
+        const kind = NBA_KIND[String(g.gameId || "").slice(0, 3)] || "regular";
+        const [home, away] = [g.homeTeam?.teamTricode, g.awayTeam?.teamTricode];
+        if (kind === "preseason" || !home || !away) return null;
+        const bc = g.broadcasters || {};
+        const national = [...(bc.nationalBroadcasters || []), ...(bc.nationalOttBroadcasters || [])]
+          .map((b) => b.broadcasterDisplay).filter(Boolean);
+        return {
+          gameId: g.gameId,
+          gameCode: g.gameCode || null,
+          kind,
+          gameStatus: 1,
+          gameStatusText: /tbd/i.test(g.gameStatusText || "") ? "TBD" : "",
+          period: 0,
+          gameClock: "",
+          gameDateTimeUTC: g.gameDateTimeUTC || null,
+          home: { tri: home, score: 0, record: null },
+          away: { tri: away, score: 0, record: null },
+          broadcasters: national.length ? [...new Set(national)] : ["League Pass"],
+          boxSrc: null,
+        };
+      })
+      .filter(Boolean);
+    if (games.length) out.push({ date, games: sortSlate(games) });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// The Up Next pager's whole run of days: the live feed's next few (`ahead`,
+// which carry records and TV as of now) and then the season schedule's days
+// past the last of them (`schedule`, from parseNbaSchedule). A schedule game
+// takes each team's record from the most recent one in `known` (slates,
+// nearest first), the record it carries into its next game.
+export function seasonAhead(ahead, schedule, known = ahead) {
+  const last = ahead.at(-1)?.date || "";
+  const record = new Map();
+  for (const sl of known) {
+    for (const g of sl?.games || []) {
+      for (const side of [g.away, g.home]) if (side?.record && !record.has(side.tri)) record.set(side.tri, side.record);
+    }
+  }
+  const fill = (side) => (side.record || !record.has(side.tri) ? side : { ...side, record: record.get(side.tri) });
+  const later = schedule
+    .filter((sl) => sl.date > last)
+    .map((sl) => ({ ...sl, games: sl.games.map((g) => ({ ...g, away: fill(g.away), home: fill(g.home) })) }));
+  return [...ahead, ...later];
+}
+
 const pairKey = (g) => `${g.away.tri}@${g.home.tri}`;
 
 // The NBA's slate with ESPN's TV listings laid over it; ESPN's slate alone
