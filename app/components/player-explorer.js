@@ -16,7 +16,7 @@ import { buildScopePools } from "../lib/players";
 import { lgaScopeFor, useRowLga, useSeasonLga, usgAdjRows, useUsgAdjIndex, useVAMode } from "../lib/va-mode";
 import { AdvancedSettingsButton } from "./advanced-settings";
 import { CareerTeamBar } from "./ui/career-team-bar";
-import { splitByTeam } from "../lib/team-segments";
+import { splitByStint } from "../lib/team-segments";
 import { scrollBehavior } from "../lib/motion";
 import { useIndexWithLiveLines } from "../lib/season-so-far";
 
@@ -561,18 +561,12 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
   const vaOf = (x) => (metric === "vaPlus" ? (x.va || 0) + (dvaOf(x) || 0) : (x.va || 0));
   // The career bar under the name, split by team. Whole career, not the
   // filtered view — a team filter narrows the table, never the career.
-  // The career by team: each team's width is the games played for it, and its
-  // color is as strong as the value it added per game (barStrength), so every
-  // team shows, a below-zero stint included, and the good years still stand out.
-  const teamSplit = (() => {
-    const split = splitByTeam(seasons, seasons, (x) => x.gp || 0);
-    const va = new Map();
-    for (const x of seasons) va.set(x.team || "—", (va.get(x.team || "—") || 0) + vaOf(x));
-    return {
-      ...split,
-      segments: split.segments.map((t) => ({ ...t, vaPerG: (va.get(t.team) || 0) / Math.max(1, t.value) })),
-    };
-  })();
+  // The career by stint (a team, for as long as the player stayed): each
+  // stint's width is its games played, and its color is as strong as the value
+  // it added per game (barStrength), so every team shows, a below-zero stint
+  // included, a return to an old team shows where it happened, and the good
+  // years still stand out.
+  const teamSplit = { segments: splitByStint(seasons, (x) => x.gp || 0, vaOf) };
   const chipTeam = teamFilter && !teamSplit.segments.some((t) => t.team === teamFilter) ? teamFilter : null;
 
   // Same composite scoring as the By Season leaderboard: each axis as a

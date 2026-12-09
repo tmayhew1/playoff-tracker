@@ -50,6 +50,33 @@ export function splitByTeam(all, scored, valueOf) {
 }
 
 
+// A career split into stints: runs of consecutive seasons with the same team,
+// in the order they were played, so a player who left and came back (Steve
+// Nash: PHX, DAL, PHX, LAL) shows each spell where it happened. Each stint's
+// width is its share of `sizeOf` (games played) and it carries the sum of
+// `valueOf` (VA) and that per game. `key` is unique per stint; `team` can
+// repeat.
+export function splitByStint(seasons, sizeOf, valueOf) {
+  const sorted = [...(seasons || [])].sort((a, b) => (a.season < b.season ? -1 : a.season > b.season ? 1 : 0));
+  const stints = [];
+  for (const s of sorted) {
+    const team = s.team || "—";
+    let cur = stints[stints.length - 1];
+    if (!cur || cur.team !== team) {
+      cur = { key: `${team}:${s.season}`, team, first: s.season, value: 0, va: 0, seasons: 0 };
+      stints.push(cur);
+    }
+    cur.value += sizeOf(s) || 0;
+    cur.va += valueOf(s) || 0;
+    cur.seasons += 1;
+  }
+  const pos = stints.filter((t) => t.value > 0);
+  const sum = pos.reduce((a, t) => a + t.value, 0);
+  if (!(sum > 0)) return [];
+  return pos.map((t) => ({ ...t, share: t.value / sum, vaPerG: t.va / t.value }));
+}
+
+
 // Every segment gets its code, even a sliver. Each label starts centered under
 // its segment; where two would overlap they are pushed apart as little as they
 // need (keeping career order, so leader lines never cross) and kept inside the
@@ -67,7 +94,7 @@ export function placeAllLabels(segments, width, labelW, gap = 3) {
     acc += t.share;
   }
   const xs = spreadLabels(ideal, width, labelW, gap);
-  return segments.map((t, i) => ({ team: t.team, x: xs[i], anchor: ideal[i] }));
+  return segments.map((t, i) => ({ key: t.key ?? t.team, team: t.team, x: xs[i], anchor: ideal[i] }));
 }
 
 

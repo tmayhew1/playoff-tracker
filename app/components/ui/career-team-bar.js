@@ -12,8 +12,8 @@ const LABEL_W = 24;
 const LEAD_H = 9;
 
 
-// A career as one bar split into the franchises it was played for, earliest
-// first, with every team's code in the team's own color. A straight line in
+// A career as one bar split into the stints it was played (a team, for as
+// long as the player stayed), earliest first, with every team's code in the team's own color. A straight line in
 // the team's color runs from the center of its segment to its code. When every
 // code fits straight under its segment they all sit below; otherwise they
 // alternate below and above the bar, spread apart on each side
@@ -48,7 +48,7 @@ export function CareerTeamBar({ segments, active = null, onPick = null, classNam
     <svg width={width || 0} height={LEAD_H} className="block" aria-hidden style={up ? { transform: "scaleY(-1)" } : undefined}>
       {row.map((l) => (
         <line
-          key={l.team}
+          key={l.key}
           x1={l.anchor} y1={0} x2={l.x} y2={LEAD_H}
           stroke={barColor(l.team)}
           strokeWidth={1}
@@ -65,10 +65,10 @@ export function CareerTeamBar({ segments, active = null, onPick = null, classNam
           opacity: dim(l.team), transition: "opacity 120ms",
         };
         const cls = `absolute ${row === above ? "bottom-0" : "top-0"} text-[9px] font-bold tracking-wider leading-none text-center`;
-        if (!onPick) return <span key={l.team} className={cls} style={style} aria-hidden>{l.team}</span>;
+        if (!onPick) return <span key={l.key} className={cls} style={style} aria-hidden>{l.team}</span>;
         return (
           <button
-            key={l.team}
+            key={l.key}
             type="button"
             onClick={() => onPick(l.team)}
             className={`${cls} cursor-pointer h-3.5`}
@@ -93,7 +93,7 @@ export function CareerTeamBar({ segments, active = null, onPick = null, classNam
       <div className="h-1.5 bg-stone-100 rounded-sm overflow-hidden flex gap-px">
         {segments.map((t) => (
           <div
-            key={t.team}
+            key={t.key ?? t.team}
             className="h-full"
             style={{
               width: `${t.share * 100}%`, backgroundColor: barColor(t.team),
@@ -109,7 +109,7 @@ export function CareerTeamBar({ segments, active = null, onPick = null, classNam
         <div className="absolute inset-x-0 flex gap-px" style={{ top: barTop, height: 6 + LEAD_H }}>
           {segments.map((t) => (
             <button
-              key={t.team}
+              key={t.key ?? t.team}
               type="button"
               tabIndex={-1}
               aria-hidden
