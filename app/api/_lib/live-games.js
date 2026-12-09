@@ -113,8 +113,9 @@ export function parseNbaSchedule(data, after) {
   const out = [];
   for (const gd of data?.leagueSchedule?.gameDates || []) {
     const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(gd.gameDate || "");
-    if (!m) continue;
-    const date = `${m[3]}-${m[1]}-${m[2]}`;
+    const iso = /^\d{4}-\d{2}-\d{2}/.exec(gd.gameDate || "");
+    if (!m && !iso) continue;
+    const date = m ? `${m[3]}-${m[1]}-${m[2]}` : iso[0];
     if (date <= after) continue;
     const games = (gd.games || [])
       .map((g) => {
@@ -145,9 +146,22 @@ export function parseNbaSchedule(data, after) {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// ESPN's scoreboard lists the season's game days in `leagues[0].calendar`
+// ("2026-12-10T08:00Z", the day's start in UTC, or { startDate } on some
+// feeds). The ones after `after` (YYYY-MM-DD, Eastern), in order, as dates.
+export function espnCalendarDays(data, after) {
+  const cal = data?.leagues?.[0]?.calendar || [];
+  const days = cal
+    .map((c) => (typeof c === "string" ? c : c?.startDate || c?.date || ""))
+    .map((c) => c.slice(0, 10))
+    .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d > after);
+  return [...new Set(days)].sort();
+}
+
 // The Up Next pager's whole run of days: the live feed's next few (`ahead`,
 // which carry records and TV as of now) and then the season schedule's days
-// past the last of them (`schedule`, from parseNbaSchedule). A schedule game
+// past the last of them (`schedule`, from parseNbaSchedule, or days alone,
+// `games: null`, still to load). A schedule game
 // takes each team's record from the most recent one in `known` (slates,
 // nearest first), the record it carries into its next game.
 export function seasonAhead(ahead, schedule, known = ahead) {
@@ -161,7 +175,7 @@ export function seasonAhead(ahead, schedule, known = ahead) {
   const fill = (side) => (side.record || !record.has(side.tri) ? side : { ...side, record: record.get(side.tri) });
   const later = schedule
     .filter((sl) => sl.date > last)
-    .map((sl) => ({ ...sl, games: sl.games.map((g) => ({ ...g, away: fill(g.away), home: fill(g.home) })) }));
+    .map((sl) => (sl.games ? { ...sl, games: sl.games.map((g) => ({ ...g, away: fill(g.away), home: fill(g.home) })) } : sl));
   return [...ahead, ...later];
 }
 

@@ -5,7 +5,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, aheadSlates, isoClock, parseNbaSchedule, seasonAhead, mergeSlates, parseEspnScoreboard, parseNbaScoreboard, seasonOf, upNextNeeds } from "../app/api/_lib/live-games.js";
+import { addDays, aheadSlates, espnCalendarDays, isoClock, parseNbaSchedule, seasonAhead, mergeSlates, parseEspnScoreboard, parseNbaScoreboard, seasonOf, upNextNeeds } from "../app/api/_lib/live-games.js";
 
 const nbaGame = (gameId, status, away, home, extra = {}) => ({
   gameId, gameCode: `20261021/${away}${home}`, gameStatus: status, gameStatusText: extra.text || "",
@@ -160,6 +160,12 @@ test("the season pager keeps the live feed's days and adds the schedule's after 
   assert.deepEqual(days[1].games[0].away, { tri: "CHA", record: "5-16" });
   assert.deepEqual(days[1].games[0].home, { tri: "BOS", record: null });
   assert.deepEqual(seasonAhead([], schedule).map((d) => d.date), ["2026-12-10", "2026-12-12"]);
+});
+
+test("ESPN's calendar gives the season's game days after today", () => {
+  const data = { leagues: [{ calendar: ["2026-10-21T07:00Z", "2026-12-09T08:00Z", "2026-12-10T08:00Z", "2026-12-10T08:00Z", "2027-04-12T07:00Z", { startDate: "2027-04-14T07:00Z" }, "junk"] }] };
+  assert.deepEqual(espnCalendarDays(data, "2026-12-09"), ["2026-12-10", "2027-04-12", "2027-04-14"]);
+  assert.deepEqual(espnCalendarDays({}, "2026-12-09"), []);
 });
 
 test("days step across months and years", () => {

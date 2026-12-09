@@ -72,7 +72,7 @@ function SectionHeader({ title, count, live, sub }) {
         {title}
         {sub && <span className="font-normal tracking-wider text-stone-500">{sub}</span>}
       </h2>
-      <span className="shrink-0 whitespace-nowrap text-[10px] uppercase tracking-wider text-stone-500 tabular-nums">{count} game{count === 1 ? "" : "s"}</span>
+      {count != null && <span className="shrink-0 whitespace-nowrap text-[10px] uppercase tracking-wider text-stone-500 tabular-nums">{count} game{count === 1 ? "" : "s"}</span>}
     </div>
   );
 }
@@ -85,12 +85,24 @@ function shortDay(date) {
 // Up Next's days to come, one at a time: the day's heading and games, with a
 // strip of day tabs under the heading that scrolls sideways through the rest
 // of the season. Tap a tab, or swipe the games left or right, to move between
-// days. `list` draws a day's games.
+// days. `list` draws a day's games. A day that comes without its games
+// (`games: null`) loads them from /api/schedule when it's first opened.
 function UpcomingDays({ slates, list }) {
   const [pickedDate, setPickedDate] = useState(null);
   const found = slates.findIndex((s) => s.date === pickedDate);
   const at = found >= 0 ? found : 0;
   const slate = slates[at];
+  const [loaded, setLoaded] = useState({}); // date -> games, or "error"
+  const games = slate.games || loaded[slate.date];
+  useEffect(() => {
+    if (slate.games || loaded[slate.date] !== undefined) return;
+    const date = slate.date;
+    setLoaded((l) => ({ ...l, [date]: null }));
+    fetch(`/api/schedule?date=${date}`)
+      .then((r) => r.json())
+      .then((d) => setLoaded((l) => ({ ...l, [date]: Array.isArray(d?.games) ? d.games : "error" })))
+      .catch(() => setLoaded((l) => ({ ...l, [date]: "error" })));
+  }, [slate, loaded]);
   const go = (i) => setPickedDate(slates[Math.max(0, Math.min(slates.length - 1, i))].date);
   // Keep the picked tab in view in the strip, without moving the page.
   const strip = useRef(null);
@@ -115,7 +127,7 @@ function UpcomingDays({ slates, list }) {
   };
   return (
     <>
-      <SectionHeader title={slateTitle(slate.date)} count={slate.games.length} />
+      <SectionHeader title={slateTitle(slate.date)} count={Array.isArray(games) ? games.length : null} />
       {slates.length > 1 ? (
         <div ref={strip} role="tablist" aria-label="Upcoming days" className="relative flex gap-1.5 mb-2 overflow-x-auto no-scrollbar">
           {slates.map((s, i) => (
@@ -132,7 +144,11 @@ function UpcomingDays({ slates, list }) {
       )}
       <div key={slate.date} role={slates.length > 1 ? "tabpanel" : undefined} className="touch-pan-y"
         onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        {list(slate.games)}
+        {Array.isArray(games) && games.length ? list(games) : (
+          <div className="mb-6 py-4 text-center text-[11px] text-stone-500 border border-dashed border-stone-300 bg-white">
+            {Array.isArray(games) ? "No games this day." : games === "error" ? "Couldn’t load this day’s games." : "Loading games…"}
+          </div>
+        )}
       </div>
     </>
   );
