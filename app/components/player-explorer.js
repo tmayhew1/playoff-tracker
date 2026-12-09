@@ -16,7 +16,7 @@ import { buildScopePools } from "../lib/players";
 import { lgaScopeFor, useRowLga, useSeasonLga, usgAdjRows, useUsgAdjIndex, useVAMode } from "../lib/va-mode";
 import { AdvancedSettingsButton } from "./advanced-settings";
 import { CareerTeamBar } from "./ui/career-team-bar";
-import { splitByTeam } from "../lib/team-segments";
+import { splitByStint } from "../lib/team-segments";
 import { scrollBehavior } from "../lib/motion";
 import { useIndexWithLiveLines } from "../lib/season-so-far";
 
@@ -561,7 +561,12 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
   const vaOf = (x) => (metric === "vaPlus" ? (x.va || 0) + (dvaOf(x) || 0) : (x.va || 0));
   // The career bar under the name, split by team. Whole career, not the
   // filtered view — a team filter narrows the table, never the career.
-  const teamSplit = splitByTeam(seasons, seasons, vaOf);
+  // The career by stint (a team, for as long as the player stayed): each
+  // stint's width is its games played, and its color is as strong as the value
+  // it added per game (barStrength), so every team shows, a below-zero stint
+  // included, a return to an old team shows where it happened, and the good
+  // years still stand out.
+  const teamSplit = { segments: splitByStint(seasons, (x) => x.gp || 0, vaOf) };
   const chipTeam = teamFilter && !teamSplit.segments.some((t) => t.team === teamFilter) ? teamFilter : null;
 
   // Same composite scoring as the By Season leaderboard: each axis as a
@@ -768,11 +773,10 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
             <AdvancedSettingsButton />
           </div>
           </div>
-          {/* The career split by team, earliest first, the same split Legacy
-              draws (lib/team-segments.js), on VA or VA+ when that is on. It
+          {/* The career split by team, earliest first: widths by games played,
+              color strength by VA (or VA+ when that is on) per game. It
               replaces the subtitle that used to list seasons, teams and the
-              career total: the table below already shows each season. A team
-              that netted below zero has no length to draw, so it isn't shown. */}
+              career total: the table below already shows each season. */}
           {/* Tapping a segment filters the table to that team, and tapping it
               again clears it, the same toggle as a row's team badge. While a
               team is on, the other segments dim: the bar is the filter's
@@ -784,6 +788,11 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
               onPick={(t) => { setTeamArmed(false); setTeamFilter(teamFilter === t ? null : t); }}
               className="mt-2"
             />
+          )}
+          {teamSplit.segments.length > 0 && (
+            <p className="mt-0.5 text-[10px] italic text-stone-400">
+              Width is games played; darker means more value added per game
+            </p>
           )}
         </div>
         {(minGames != null || chipTeam) && (
@@ -797,8 +806,8 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
               ≥{minGames} games <span className="text-stone-400">×</span>
             </button>
           )}
-          {/* Only for a team the bar can't show (one that netted below zero),
-              where dimming would leave nothing lit. */}
+          {/* Only for a team the bar can't show (no games on record), where
+              dimming would leave nothing lit. */}
           {chipTeam && (() => {
             const c = teamColor(teamFilter);
             return (
