@@ -145,7 +145,7 @@ function UpcomingDays({ slates, list }) {
           {slates.map((s, i) => (
             <button key={s.date} type="button" role="tab" aria-selected={i === at} onClick={() => go(i)}
               className={`shrink-0 w-[5.75rem] py-1.5 text-[10px] uppercase tracking-wider tabular-nums whitespace-nowrap border ${i === at
-                ? "bg-stone-900 border-stone-900 text-white font-bold"
+                ? "bg-white border-stone-900 text-stone-900 font-bold"
                 : "bg-white border-stone-300 text-stone-600 hover:bg-stone-50"}`}>
               {shortDay(s.date)}
             </button>
