@@ -113,6 +113,17 @@ function UpcomingDays({ slates, list }) {
     if (!el || !tab) return;
     el.scrollTo({ left: tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2, behavior: scrollBehavior() });
   }, [at]);
+  // While the picked tab sits centered with days scrolled off to its left, a
+  // light arrow at the strip's left end goes back to the first day. Scrolling
+  // the strip by hand off that center puts the arrow away.
+  const [centered, setCentered] = useState(false);
+  const checkCentered = useCallback(() => {
+    const el = strip.current, tab = el?.children[at];
+    if (!el || !tab) return setCentered(false);
+    const off = tab.offsetLeft + tab.offsetWidth / 2 - (el.scrollLeft + el.clientWidth / 2);
+    setCentered(at > 0 && el.scrollLeft > 1 && Math.abs(off) < 4);
+  }, [at]);
+  useEffect(() => { checkCentered(); }, [checkCentered]);
   // A swipe is a mostly-sideways drag of 50px or more; anything else is a
   // tap or a scroll and is left alone.
   const start = useRef(null);
@@ -128,7 +139,9 @@ function UpcomingDays({ slates, list }) {
     <>
       <SectionHeader title={slateTitle(slate.date)} count={Array.isArray(games) ? games.length : null} />
       {slates.length > 1 ? (
-        <div ref={strip} role="tablist" aria-label="Upcoming days" className="relative flex gap-1.5 mb-2 overflow-x-auto no-scrollbar">
+        <div className="relative mb-2">
+        <div ref={strip} role="tablist" aria-label="Upcoming days" onScroll={checkCentered}
+          className="relative flex gap-1.5 overflow-x-auto no-scrollbar">
           {slates.map((s, i) => (
             <button key={s.date} type="button" role="tab" aria-selected={i === at} onClick={() => go(i)}
               className={`shrink-0 w-[5.75rem] py-1.5 text-[10px] uppercase tracking-wider tabular-nums whitespace-nowrap border ${i === at
@@ -137,6 +150,13 @@ function UpcomingDays({ slates, list }) {
               {shortDay(s.date)}
             </button>
           ))}
+        </div>
+          <button type="button" onClick={() => go(0)} aria-label={`Back to ${shortDay(slates[0].date)}`} tabIndex={centered ? 0 : -1}
+            className={`absolute inset-y-0 left-0 w-12 flex items-center pl-1 text-stone-500 bg-gradient-to-r from-stone-100 via-stone-100/95 to-transparent transition-opacity duration-200 ${centered ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10 3 5 8l5 5" />
+            </svg>
+          </button>
         </div>
       ) : (
         <div className="-mt-1 mb-2 text-[10px] uppercase tracking-wider text-stone-500">{dayLabel(slate.date)}</div>
