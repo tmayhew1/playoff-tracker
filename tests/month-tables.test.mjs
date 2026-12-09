@@ -110,6 +110,14 @@ test("a player's recent games: the last ten, his season by month, and a short ru
   const dates = r.recent.map((g) => g.date);
   assert.deepEqual(dates, [...dates].sort());
 
+  // Fifteen or twenty in place of ten: the same games, further back.
+  for (const count of [15, 20]) {
+    const more = recentGames(SEASON, months, lga, regular.name, { today: "2099-01-01", count });
+    assert.equal(more.recent.length, count);
+    assert.equal(more.line.length, count);
+    assert.deepEqual(more.recent.slice(-10), r.recent, `${count}: ends on the same ten`);
+  }
+
   // Read through January: his last ten as of Jan 31, the bars Oct–Jan.
   const jan = recentGames(SEASON, months, lga, regular.name, { today: "2099-01-01", through: "2025-01" });
   assert.deepEqual(jan.bars.map((b) => b.label), ["Oct", "Nov", "Dec", "Jan"]);
@@ -130,4 +138,15 @@ test("a player's recent games: the last ten, his season by month, and a short ru
   assert.deepEqual(s.line.slice(gap + 1), s.recent);
   assert.ok(s.recent[0].date >= from, "the run is inside the two months before the last night");
   assert.ok(s.line[gap - 1].date < from);
+});
+
+test("month marks: each game that opens a month, none in a single month", async () => {
+  const { monthMarks } = await import("../app/lib/month-tables.js");
+  const g = (date) => ({ date });
+  assert.deepEqual(monthMarks([g("2026-11-28"), g("2026-11-30"), g("2026-12-02"), g("2026-12-05"), g("2027-01-01")]),
+    [{ at: 0, label: "Nov", start: true }, { at: 2, label: "Dec" }, { at: 4, label: "Jan" }]);
+  assert.deepEqual(monthMarks([null, g("2026-11-28"), null, g("2026-12-02")]),
+    [{ at: 1, label: "Nov", start: true }, { at: 3, label: "Dec" }], "the gap is skipped");
+  assert.deepEqual(monthMarks([g("2026-12-01"), g("2026-12-02")]), []);
+  assert.deepEqual(monthMarks(null), []);
 });

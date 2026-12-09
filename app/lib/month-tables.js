@@ -134,6 +134,8 @@ export async function seasonMonthly(season, allMonths, lga, onProgress = () => {
 // --- A player's recent games ------------------------------------------------------
 
 export const RECENT_GAMES = 10;
+// The game counts a recent card's heading cycles through when tapped.
+export const RECENT_COUNTS = [10, 15, 20];
 const RECENT_MONTHS = 2;
 
 // `iso` (YYYY-MM-DD) less `k` calendar months.
@@ -157,10 +159,11 @@ function monthsBefore(iso, k) {
 //   short — his last nine, with one empty slot where the two months begin.
 //
 // `through` (a month key) reads the season only as far as that month's end —
-// a past month's averages row opens on his last ten as of then.
+// a past month's averages row opens on his last ten as of then. `count` reads
+// his last `count` games in place of ten (the heading's 10 / 15 / 20 cycle).
 //
 // Null when he has no games in the season.
-export function recentGames(season, allMonths, lga, name, { today = new Date().toISOString().slice(0, 10), through = null } = {}) {
+export function recentGames(season, allMonths, lga, name, { today = new Date().toISOString().slice(0, 10), through = null, count = RECENT_GAMES } = {}) {
   const games = [];
   let lastNight = "";
   const upTo = (allMonths || []).filter((m) => !through || m.key <= through);
@@ -181,11 +184,11 @@ export function recentGames(season, allMonths, lga, name, { today = new Date().t
   const inWindow = games.filter((g) => g.date >= from).length;
   // A player who hasn't played in two months (out for the season) reads on
   // his last ten, wherever they fell.
-  const short = inWindow > 0 && inWindow < RECENT_GAMES && games.length > inWindow;
-  const n = short ? inWindow : Math.min(RECENT_GAMES, games.length);
+  const short = inWindow > 0 && inWindow < count && games.length > inWindow;
+  const n = short ? inWindow : Math.min(count, games.length);
   const recent = games.slice(-n);
   const before = games.slice(0, games.length - n);
-  const older = short && RECENT_GAMES - 1 - n > 0 ? before.slice(-(RECENT_GAMES - 1 - n)) : [];
+  const older = short && count - 1 - n > 0 ? before.slice(-(count - 1 - n)) : [];
   const line = older.length ? [...older, null, ...recent] : recent;
   const lastMonth = games[games.length - 1].date.slice(0, 7);
   const bars = upTo
@@ -198,6 +201,25 @@ export function recentGames(season, allMonths, lga, name, { today = new Date().t
       games: games.filter((g) => g.date.startsWith(m.key)),
     }));
   return { recent, bars, line, short };
+}
+
+const MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// Where a game-by-game line (recentGames' `line`, null for its gap) crosses
+// into a new month: { at, label } for each game that opens a month, `at` its
+// index in the line, led by the line's first month marked `start` (named, no
+// divider). Empty when the line sits in one month. The chart draws a faint
+// divider just before each other mark.
+export function monthMarks(line) {
+  const marks = [];
+  let prev = null;
+  (line || []).forEach((g, i) => {
+    const ym = g?.date?.slice(0, 7);
+    if (!ym || ym === prev) return;
+    marks.push({ at: i, label: MONTH_ABBR[+ym.slice(5, 7) - 1], ...(prev ? {} : { start: true }) });
+    prev = ym;
+  });
+  return marks.length > 1 ? marks : [];
 }
 
 // --- Warming ahead of time ---------------------------------------------------------
