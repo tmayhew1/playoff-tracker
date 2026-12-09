@@ -104,15 +104,14 @@ function UpcomingDays({ slates, list }) {
       .catch(() => setLoaded((l) => ({ ...l, [date]: "error" })));
   }, [slate, loaded]);
   const go = (i) => setPickedDate(slates[Math.max(0, Math.min(slates.length - 1, i))].date);
-  // Keep the picked tab in view in the strip, without moving the page.
+  // Center the picked tab in the strip (as near as its ends allow), without
+  // moving the page, so the next day over is always there to tap. The strip
+  // is `relative`, so a tab's offsetLeft is measured from its start.
   const strip = useRef(null);
   useEffect(() => {
     const el = strip.current, tab = el?.children[at];
     if (!el || !tab) return;
-    const left = tab.offsetLeft - el.offsetLeft;
-    if (left < el.scrollLeft || left + tab.offsetWidth > el.scrollLeft + el.clientWidth) {
-      el.scrollTo({ left: left - (el.clientWidth - tab.offsetWidth) / 2, behavior: scrollBehavior() });
-    }
+    el.scrollTo({ left: tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2, behavior: scrollBehavior() });
   }, [at]);
   // A swipe is a mostly-sideways drag of 50px or more; anything else is a
   // tap or a scroll and is left alone.
