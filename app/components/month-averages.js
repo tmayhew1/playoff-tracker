@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { VABreakdown } from "./va-breakdown";
 import { MonthlyVAChart } from "./charts";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { monthBoxes, monthMarks, monthRows, peekBoxes, peekMonthly, RECENT_COUNTS, recentGames, seasonMonthly } from "../lib/month-tables";
+import { monthBoxes, monthMarks, monthRows, peekBoxes, peekMonthly, nextRecentCount, RECENT_COUNTS, recentGames, seasonMonthly } from "../lib/month-tables";
 import { aggregateSnapshots } from "../lib/players";
 import { normalizeName, teamColor, teamInk, withAlpha } from "../lib/format";
 import { catVATotal } from "../lib/va";
@@ -63,13 +63,17 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
   const [monthly, setMonthly] = useState(() => peekMonthly(season, allMonths, lga));
   const [seasonProgress, setSeasonProgress] = useState(null);
   // How many recent games an open row reads: tapping its heading cycles
-  // 10 → 15 → 20 → 10, and the count carries over to the next row opened.
+  // 10 → 15 → 20 → 10, skipping a count that would show the same games (11
+  // games: 10 → 11 → 10), and the count carries over to the next row opened.
   const [recentCount, setRecentCount] = useState(RECENT_COUNTS[0]);
-  const cycleRecent = () => setRecentCount((c) => RECENT_COUNTS[(RECENT_COUNTS.indexOf(c) + 1) % RECENT_COUNTS.length]);
   // The open row's last games through this month, once the season is in.
   const recentName = expanded;
   const recent = useMemo(() => (expanded && monthly ? recentGames(season, allMonths, lga, expanded, { through: month.key, count: recentCount }) : null),
     [expanded, monthly, season, allMonths, lga, month.key, recentCount]);
+  const nextCount = useMemo(() => (expanded && monthly
+    ? nextRecentCount(recentCount, (c) => recentGames(season, allMonths, lga, expanded, { through: month.key, count: c })?.recent.length ?? 0)
+    : recentCount), [expanded, monthly, season, allMonths, lga, month.key, recentCount]);
+  const cycleRecent = () => setRecentCount(nextCount);
 
   useEffect(() => {
     if (!open || boxes) return;
@@ -423,7 +427,7 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
                               onKeyDown={(e) => {
                                 if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycleRecent(); }
                               }}
-                              aria-label={`${recentLabel(recent.recent.length)}. Tap for the last ${RECENT_COUNTS[(RECENT_COUNTS.indexOf(recentCount) + 1) % RECENT_COUNTS.length]}`}
+                              aria-label={nextCount === recentCount ? recentLabel(recent.recent.length) : `${recentLabel(recent.recent.length)}. Tap for more or fewer games`}
                               className="cursor-pointer select-none text-[11px] font-semibold text-stone-700"
                             >{recentLabel(recent.recent.length)}</span>
                           )

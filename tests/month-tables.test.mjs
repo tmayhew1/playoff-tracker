@@ -150,3 +150,19 @@ test("month marks: each game that opens a month, none in a single month", async 
   assert.deepEqual(monthMarks([g("2026-12-01"), g("2026-12-02")]), []);
   assert.deepEqual(monthMarks(null), []);
 });
+
+test("the recent heading's next count skips counts that show the same games", async () => {
+  const { nextRecentCount } = await import("../app/lib/month-tables.js");
+  const has = (n) => (c) => Math.min(c, n);
+  // 11 games: 10 -> 11 -> 10, not through a second 11.
+  assert.equal(nextRecentCount(10, has(11)), 15);
+  assert.equal(nextRecentCount(15, has(11)), 10);
+  assert.equal(nextRecentCount(20, has(11)), 10);
+  // 17 games: 10 -> 15 -> 17 -> 10.
+  assert.equal(nextRecentCount(10, has(17)), 15);
+  assert.equal(nextRecentCount(15, has(17)), 20);
+  assert.equal(nextRecentCount(20, has(17)), 10);
+  // A full season cycles all three; ten or fewer games stay put.
+  assert.equal(nextRecentCount(20, has(60)), 10);
+  assert.equal(nextRecentCount(10, has(8)), 10);
+});

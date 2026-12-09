@@ -203,6 +203,21 @@ export function recentGames(season, allMonths, lga, name, { today = new Date().t
   return { recent, bars, line, short };
 }
 
+// The count a recent card's heading moves to when tapped: the next in
+// RECENT_COUNTS (wrapping) that would show a different number of games than
+// `count` does. `shown(c)` is how many games count `c` shows, so a player with
+// 11 games goes 10 -> 11 -> 10, skipping the 20 that would show 11 again.
+// `count` itself when no other count shows anything different.
+export function nextRecentCount(count, shown) {
+  const at = RECENT_COUNTS.indexOf(count);
+  const now = shown(count);
+  for (let k = 1; k < RECENT_COUNTS.length; k++) {
+    const c = RECENT_COUNTS[(at + k) % RECENT_COUNTS.length];
+    if (shown(c) !== now) return c;
+  }
+  return count;
+}
+
 const MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // Where a game-by-game line (recentGames' `line`, null for its gap) crosses
