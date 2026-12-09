@@ -540,7 +540,9 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
               <BoxscoreTable rows={teamPlayers} expandedKey={expandedPlayer} setExpandedKey={setExpandedPlayer} dimTeam={dimTeam} outlined={outlined} lga={lga} teams={teams} gameNumber={gameNumber} gameNumberFor={gameNumberFor} useTeamColor={useTeamColor} singleGame={singleGame} cat={teamCat} seasonSoFar={seasonSoFar}
                 sections={teamOut?.length ? [
                   { label: null, rows: teamPlayers },
-                  { label: "Out", rows: teamOut, tone: "text-red-700", note: `${isLive ? "Ruled out" : "Did not play"} · season per game` },
+                  // A final can't tell a scratch from a coach's decision, so
+                  // its group reads Out/DNP.
+                  { label: isLive ? "Out" : "Out/DNP", rows: teamOut, tone: "text-red-700", note: isLive ? "Ruled out · season per game" : "Season per game" },
                 ] : undefined} />
             </div>
           )}
