@@ -3,6 +3,7 @@
 import { Component, useCallback, useEffect, useRef, useState } from "react";
 import { HISTORY } from "./historical";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { ExploreView } from "./components/explore";
 import { AdvancedSettingsButton, AdvancedSettingsPanel } from "./components/advanced-settings";
 import { VAModeProvider, useVAMode } from "./lib/va-mode";
@@ -61,10 +62,20 @@ const LiveView = lazyView(() => import("./components/live-view").then((m) => m.L
 
 // `initial` is the link this page was opened from, parsed on the server
 // (app/page.js) so the first render is already the linked view.
-export function PlayoffTracker({ initial = null }) {
+//
+// Tapping the title goes home: the page starts over as if opened with no
+// link, every view back to its default (a new key remounts it all), at the
+// top. Saved preferences (Advanced settings) stay as they are.
+export function PlayoffTracker({ initial: linked = null }) {
+  const [home, setHome] = useState(0);
+  const initial = home ? null : linked;
+  const goHome = useCallback(() => {
+    setHome((n) => n + 1);
+    window.scrollTo({ top: 0 });
+  }, []);
   return (
-    <VAModeProvider initialUsgAdj={!!initial?.usg}>
-      <Tracker initial={initial} />
+    <VAModeProvider key={home} initialUsgAdj={!!initial?.usg}>
+      <Tracker initial={initial} onHome={goHome} />
       {/* Rendered once, here: the sliders icons that open it sit in board
           headers that mount and unmount (the pinned copies) as the page scrolls. */}
       <AdvancedSettingsPanel />
@@ -93,7 +104,7 @@ const TAB_IDS = new Set(TABS.map(([id]) => id));
 const tabFromLink = (t) => (SEASONS.includes(t) ? "tvs" : TAB_IDS.has(t) ? t : "explore");
 
 
-function Tracker({ initial }) {
+function Tracker({ initial, onHome }) {
   const [tab, setTab] = useState(() => tabFromLink(initial?.tab));
   // The tab strip scrolls sideways on a phone, so the open tab can sit off
   // its edge — a shared link to College or Draft, or a jump from another
@@ -210,14 +221,16 @@ function Tracker({ initial }) {
     <div className="min-h-screen bg-stone-100">
       <div className="max-w-2xl mx-auto px-4 py-6">
         <header className="mb-4 text-center">
-          {/* "Trey's" rides the eyebrow in the serif display face — bigger and
+          {/* "Trey's" rides the eyebrow in the serif display face (upright) — bigger and
               styled apart from the small-caps tag; the title drops a step so
               the two lines read more evenly. Both lines centered as a unit. */}
+          <Link href="/" onClick={(e) => { e.preventDefault(); onHome(); }} className="inline-block">
           <div className="flex items-baseline justify-center gap-1.5 mb-1">
-            <span className="font-display text-xl font-bold italic text-stone-800 leading-none">Trey&rsquo;s</span>
+            <span className="font-display text-xl font-bold text-stone-800 leading-none">Trey&rsquo;s</span>
             <span className="text-xs uppercase tracking-widest text-stone-500">NBA Box Score</span>
           </div>
           <h1 className="font-display text-2xl font-black text-stone-900 leading-none tracking-tight">Value Added Tracker</h1>
+          </Link>
         </header>
 
         {/* Share sits at the strip's right end, outside the scrolling part, so
