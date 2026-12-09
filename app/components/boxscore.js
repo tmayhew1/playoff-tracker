@@ -201,19 +201,21 @@ export function BoxscoreTable({ rows: rowsIn, sections, expandedKey, setExpanded
     );
   }
 
-  // Named groups under the one header (the pregame card's In and Out, a
-  // final's Out under its box), each { label, rows, note }: `note` sits
-  // beside the label, small; a group without a label has no heading.
+  // Named groups (the pregame card's In and Out, a final's Out under its
+  // box), each { label, rows, note }, each its own table: the label, then
+  // the column header, then its rows, so a group read on its own still says
+  // what each column is. `note` sits beside the label, small; a group
+  // without a label has no heading.
   if (sections) {
     return (
       <div>
-        {header}
         {sections.filter((s) => s.rows.length > 0).map((s, i) => (
           <div key={s.label || i}>
-            {s.label && <div className={`text-[9px] uppercase tracking-widest font-semibold pb-0.5 flex items-baseline justify-between gap-2 ${i ? "pt-2.5" : "pt-1.5"} ${s.tone || "text-stone-500"}`}>
+            {s.label && <div className={`text-[9px] uppercase tracking-widest font-semibold pb-1 flex items-baseline justify-between gap-2 ${i ? "pt-3" : "pt-0.5"} ${s.tone || "text-stone-500"}`}>
               <span>{s.label}</span>
               {s.note && <span className="font-normal normal-case tracking-normal text-stone-400 truncate">{s.note}</span>}
             </div>}
+            {header}
             {s.rows.map(buildRow(s.rows))}
           </div>
         ))}
