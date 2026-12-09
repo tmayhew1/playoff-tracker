@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { barColor, barInk, placeAllLabels } from "../../lib/team-segments";
+import { barColor, barInk, barStrength, placeAllLabels } from "../../lib/team-segments";
 
 
 // Three letters at 9px bold with wide tracking, plus a hair of slack. Fixed
@@ -9,25 +9,24 @@ import { barColor, barInk, placeAllLabels } from "../../lib/team-segments";
 // the layout from jumping while fonts load.
 const LABEL_W = 24;
 // The strip between the bar and the codes that the leader lines cross.
-const LEAD_H = 12;
+const LEAD_H = 9;
 
 
-// A career's VA as one bar split into the franchises that earned it, earliest
-// first (the same split as Legacy's bars), with every team's code in a row
-// under it, in the team's own color. A code sits straight under its segment
-// where there's room; where a sliver's code would collide with a neighbour's,
-// the codes are spread apart (placeAllLabels) and a thin leader line in the
-// team's color runs from the segment down to its code, so every team appears.
+// A career as one bar split into the franchises it was played for, earliest
+// first, with every team's code in a row under it, in the team's own color. A
+// straight line in the team's color runs from the center of its segment to its
+// code. Where there's room the code sits straight under its segment and the
+// line is a short tick; where thin segments crowd, the codes are spread apart
+// (placeAllLabels) and the lines fan out to them, in order, so none cross.
 //
-// `leaders` picks how the lines are drawn: "fan" runs a straight line from
-// segment to code; "elbow" drops, jogs sideways and drops again, like a
-// family tree.
+// A segment with `vaPerG` is colored as strongly as that value added per game
+// (barStrength); without it, at full strength.
 //
 // With `onPick`, each segment and each code is a button: it calls onPick with
 // its team. With `active` set, every other team's segment, line and code are
 // dimmed, so the bar itself shows which team the page is filtered to.
 const DIM = 0.25;
-export function CareerTeamBar({ segments, active = null, onPick = null, leaders = "fan", className = "" }) {
+export function CareerTeamBar({ segments, active = null, onPick = null, className = "" }) {
   const ref = useRef(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
@@ -43,26 +42,6 @@ export function CareerTeamBar({ segments, active = null, onPick = null, leaders 
 
   const labels = placeAllLabels(segments, width, LABEL_W);
   const dim = (t) => (active && t !== active ? DIM : 1);
-  // Elbow runs are stacked so none crosses another's drop: among codes pushed
-  // left, the further right a code sits the lower its run; pushed right, the
-  // other way round.
-  const runY = new Map();
-  if (leaders === "elbow") {
-    const lefts = labels.filter((l) => l.x < l.anchor - 0.5);
-    const rights = labels.filter((l) => l.x > l.anchor + 0.5).reverse();
-    const levels = Math.max(lefts.length, rights.length, 1);
-    const y = (i) => 2 + (i * (LEAD_H - 4)) / Math.max(1, levels - 1);
-    lefts.forEach((l, i) => runY.set(l.team, levels === 1 ? LEAD_H / 2 : y(i)));
-    rights.forEach((l, i) => runY.set(l.team, levels === 1 ? LEAD_H / 2 : y(i)));
-  }
-  const path = (l) => {
-    const a = l.anchor, x = l.x;
-    if (leaders === "elbow") {
-      const mid = runY.get(l.team) ?? LEAD_H / 2;
-      return `M${a},0 V${mid} H${x} V${LEAD_H}`;
-    }
-    return `M${a},0 L${x},${LEAD_H}`;
-  };
   return (
     <div ref={ref} className={`relative ${className}`}>
       <div className="h-1.5 bg-stone-100 rounded-sm overflow-hidden flex gap-px">
@@ -72,21 +51,19 @@ export function CareerTeamBar({ segments, active = null, onPick = null, leaders 
             className="h-full"
             style={{
               width: `${t.share * 100}%`, backgroundColor: barColor(t.team),
-              opacity: dim(t.team), transition: "opacity 120ms",
+              opacity: dim(t.team) * (t.vaPerG == null ? 1 : barStrength(t.vaPerG)), transition: "opacity 120ms",
             }}
-            title={`${t.team} · ${t.seasons} season${t.seasons === 1 ? "" : "s"} · ${(t.share * 100).toFixed(0)}% of the bar`}
+            title={`${t.team} · ${t.seasons} season${t.seasons === 1 ? "" : "s"}${t.vaPerG == null ? "" : ` · ${t.vaPerG.toFixed(2)} value added per game`}`}
           />
         ))}
       </div>
       <svg width={width || 0} height={LEAD_H} className="block" aria-hidden>
         {labels.map((l) => (
-          <path
+          <line
             key={l.team}
-            d={path(l)}
-            fill="none"
+            x1={l.anchor} y1={0} x2={l.x} y2={LEAD_H}
             stroke={barColor(l.team)}
             strokeWidth={1}
-            shapeRendering={leaders === "elbow" ? "crispEdges" : "geometricPrecision"}
             style={{ opacity: dim(l.team), transition: "opacity 120ms" }}
           />
         ))}

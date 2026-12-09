@@ -60,27 +60,35 @@ export function splitByTeam(all, scored, valueOf) {
 // spaced evenly across the width and may touch.
 export function placeAllLabels(segments, width, labelW, gap = 3) {
   if (!(width > 0) || !segments.length) return [];
-  const n = segments.length;
-  const step = Math.min(labelW + gap, width / n);
   const ideal = [];
   let acc = 0;
   for (const t of segments) {
     ideal.push((acc + t.share / 2) * width);
     acc += t.share;
   }
+  const xs = spreadLabels(ideal, width, labelW, gap);
+  return segments.map((t, i) => ({ team: t.team, x: xs[i], anchor: ideal[i] }));
+}
+
+
+// The packing behind placeAllLabels: given each label's ideal center (in
+// order), the centers after pushing overlapping labels apart as little as they
+// need, kept inside [0, width].
+export function spreadLabels(ideal, width, labelW, gap = 3) {
+  const n = ideal.length;
+  if (!(width > 0) || !n) return [];
+  const step = Math.min(labelW + gap, width / n);
+  const edge = Math.min(labelW, step) / 2;
+  const lo = edge, hi = width - edge;
   // Clusters of labels that touch, each placed at the mean of its members'
   // ideal positions (offset by their place in the cluster), merged with the
   // cluster before it while they overlap.
-  const edge = Math.min(labelW, step) / 2;
-  const lo = edge, hi = width - edge;
   const clusters = [];
   const placeOf = (c) => {
     const len = c.end - c.start;
     let sum = 0;
     for (let i = c.start; i < c.end; i++) sum += ideal[i] - (i - c.start) * step;
-    let first = sum / len;
-    first = Math.max(lo, Math.min(hi - (len - 1) * step, first));
-    return first;
+    return Math.max(lo, Math.min(hi - (len - 1) * step, sum / len));
   };
   for (let i = 0; i < n; i++) {
     let c = { start: i, end: i + 1 };
@@ -95,11 +103,19 @@ export function placeAllLabels(segments, width, labelW, gap = 3) {
     }
     clusters.push(c);
   }
-  const out = [];
-  for (const c of clusters) {
-    for (let i = c.start; i < c.end; i++) {
-      out.push({ team: segments[i].team, x: c.first + (i - c.start) * step, anchor: ideal[i] });
-    }
-  }
+  const out = new Array(n);
+  for (const c of clusters) for (let i = c.start; i < c.end; i++) out[i] = c.first + (i - c.start) * step;
   return out;
+}
+
+
+// How strongly a team's segment is colored for the value it added per game:
+// faint at or below zero, full at STRONG_VA_PER_G and above, in between on a
+// straight line. A fixed scale, not one per player, so the same VA per game
+// looks the same on every career.
+export const STRONG_VA_PER_G = 5;
+export const FAINT = 0.3;
+export function barStrength(vaPerG) {
+  if (!(vaPerG > 0)) return FAINT;
+  return FAINT + (1 - FAINT) * Math.min(1, vaPerG / STRONG_VA_PER_G);
 }

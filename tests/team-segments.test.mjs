@@ -5,7 +5,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { placeAllLabels, splitByTeam } from "../app/lib/team-segments.js";
+import { FAINT, STRONG_VA_PER_G, barStrength, placeAllLabels, splitByTeam } from "../app/lib/team-segments.js";
 
 // Blake Griffin's regular seasons, VA per season (as on the By Player table).
 const BLAKE = [
@@ -57,4 +57,13 @@ test("more codes than fit are spaced evenly across the width", () => {
   assert.equal(out.length, 20);
   assert.ok(Math.abs(out[1].x - out[0].x - 15) < 1e-9);
   assert.deepEqual(placeAllLabels(segs, 0, 24), []);
+});
+
+test("color strength: faint at or below zero, full at the cap, straight line between", () => {
+  assert.equal(barStrength(-2), FAINT);
+  assert.equal(barStrength(0), FAINT);
+  assert.equal(barStrength(STRONG_VA_PER_G), 1);
+  assert.equal(barStrength(STRONG_VA_PER_G * 3), 1);
+  assert.ok(Math.abs(barStrength(STRONG_VA_PER_G / 2) - (FAINT + 1) / 2) < 1e-12);
+  assert.equal(barStrength(NaN), FAINT);
 });
