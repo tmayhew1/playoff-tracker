@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { barColor, barInk, barStrength, placeAllLabels } from "../../lib/team-segments";
+import { barColor, barInk, barStrength, placeTwoSided } from "../../lib/team-segments";
 
 
 // Three letters at 9px bold with wide tracking, plus a hair of slack. Fixed
@@ -13,11 +13,11 @@ const LEAD_H = 9;
 
 
 // A career as one bar split into the franchises it was played for, earliest
-// first, with every team's code in a row under it, in the team's own color. A
-// straight line in the team's color runs from the center of its segment to its
-// code. Where there's room the code sits straight under its segment and the
-// line is a short tick; where thin segments crowd, the codes are spread apart
-// (placeAllLabels) and the lines fan out to them, in order, so none cross.
+// first, with every team's code in the team's own color. A straight line in
+// the team's color runs from the center of its segment to its code. When every
+// code fits straight under its segment they all sit below; otherwise they
+// alternate below and above the bar, spread apart on each side
+// (placeTwoSided), and the lines fan out to them in order, so none cross.
 //
 // A segment with `vaPerG` is colored as strongly as that value added per game
 // (barStrength); without it, at full strength.
@@ -40,10 +40,56 @@ export function CareerTeamBar({ segments, active = null, onPick = null, classNam
     return () => ro.disconnect();
   }, []);
 
-  const labels = placeAllLabels(segments, width, LABEL_W);
+  const { below, above } = placeTwoSided(segments, width, LABEL_W);
   const dim = (t) => (active && t !== active ? DIM : 1);
+  // Lines run from the bar's edge (y 0) to the codes' edge (y LEAD_H); the
+  // strip above the bar is the same drawing flipped.
+  const leaders = (row, up) => (
+    <svg width={width || 0} height={LEAD_H} className="block" aria-hidden style={up ? { transform: "scaleY(-1)" } : undefined}>
+      {row.map((l) => (
+        <line
+          key={l.team}
+          x1={l.anchor} y1={0} x2={l.x} y2={LEAD_H}
+          stroke={barColor(l.team)}
+          strokeWidth={1}
+          style={{ opacity: dim(l.team), transition: "opacity 120ms" }}
+        />
+      ))}
+    </svg>
+  );
+  const codes = (row) => (
+    <div className="relative h-3.5">
+      {row.map((l) => {
+        const style = {
+          left: l.x - LABEL_W / 2, width: LABEL_W, color: barInk(l.team),
+          opacity: dim(l.team), transition: "opacity 120ms",
+        };
+        const cls = `absolute ${row === above ? "bottom-0" : "top-0"} text-[9px] font-bold tracking-wider leading-none text-center`;
+        if (!onPick) return <span key={l.team} className={cls} style={style} aria-hidden>{l.team}</span>;
+        return (
+          <button
+            key={l.team}
+            type="button"
+            onClick={() => onPick(l.team)}
+            className={`${cls} cursor-pointer h-3.5`}
+            style={style}
+            aria-pressed={active === l.team}
+            aria-label={active === l.team ? `Show every team, not just ${l.team}` : `Show only ${l.team} seasons`}
+          >{l.team}</button>
+        );
+      })}
+    </div>
+  );
+  // The tap strip over the bar and its lines starts below the codes on top.
+  const barTop = above.length ? 14 + LEAD_H : 0;
   return (
-    <div ref={ref} className={`relative ${className}`}>
+    <div ref={ref} className={`relative ${className}`} aria-label={segments.map((t) => t.team).join(", ")}>
+      {above.length > 0 && (
+        <>
+          {codes(above)}
+          {leaders(above, true)}
+        </>
+      )}
       <div className="h-1.5 bg-stone-100 rounded-sm overflow-hidden flex gap-px">
         {segments.map((t) => (
           <div
@@ -57,40 +103,10 @@ export function CareerTeamBar({ segments, active = null, onPick = null, classNam
           />
         ))}
       </div>
-      <svg width={width || 0} height={LEAD_H} className="block" aria-hidden>
-        {labels.map((l) => (
-          <line
-            key={l.team}
-            x1={l.anchor} y1={0} x2={l.x} y2={LEAD_H}
-            stroke={barColor(l.team)}
-            strokeWidth={1}
-            style={{ opacity: dim(l.team), transition: "opacity 120ms" }}
-          />
-        ))}
-      </svg>
-      <div className="relative h-3.5" aria-label={segments.map((t) => t.team).join(", ")}>
-        {labels.map((l) => {
-          const style = {
-            left: l.x - LABEL_W / 2, width: LABEL_W, color: barInk(l.team),
-            opacity: dim(l.team), transition: "opacity 120ms",
-          };
-          const cls = "absolute top-0 text-[9px] font-bold tracking-wider leading-none text-center";
-          if (!onPick) return <span key={l.team} className={cls} style={style} aria-hidden>{l.team}</span>;
-          return (
-            <button
-              key={l.team}
-              type="button"
-              onClick={() => onPick(l.team)}
-              className={`${cls} cursor-pointer h-3.5`}
-              style={style}
-              aria-pressed={active === l.team}
-              aria-label={active === l.team ? `Show every team, not just ${l.team}` : `Show only ${l.team} seasons`}
-            >{l.team}</button>
-          );
-        })}
-      </div>
+      {leaders(below, false)}
+      {codes(below)}
       {onPick && (
-        <div className="absolute inset-x-0 top-0 flex gap-px" style={{ height: 6 + LEAD_H }}>
+        <div className="absolute inset-x-0 flex gap-px" style={{ top: barTop, height: 6 + LEAD_H }}>
           {segments.map((t) => (
             <button
               key={t.team}

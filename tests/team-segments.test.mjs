@@ -5,7 +5,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FAINT, STRONG_VA_PER_G, barStrength, placeAllLabels, splitByTeam } from "../app/lib/team-segments.js";
+import { FAINT, STRONG_VA_PER_G, barStrength, placeAllLabels, placeTwoSided, splitByTeam } from "../app/lib/team-segments.js";
 
 // Blake Griffin's regular seasons, VA per season (as on the By Player table).
 const BLAKE = [
@@ -66,4 +66,22 @@ test("color strength: faint at or below zero, full at the cap, straight line bet
   assert.equal(barStrength(STRONG_VA_PER_G * 3), 1);
   assert.ok(Math.abs(barStrength(STRONG_VA_PER_G / 2) - (FAINT + 1) / 2) < 1e-12);
   assert.equal(barStrength(NaN), FAINT);
+});
+
+test("codes stay below when they all fit, and alternate above and below when crowded", () => {
+  const roomy = [{ team: "HOU", share: 0.3 }, { team: "LAL", share: 0.4 }, { team: "SAS", share: 0.3 }];
+  const r = placeTwoSided(roomy, 370, 24);
+  assert.deepEqual(r.below.map((l) => l.team), ["HOU", "LAL", "SAS"]);
+  assert.deepEqual(r.above, []);
+  const crowded = [
+    { team: "NOP", share: 0.36 }, { team: "LAC", share: 0.39 }, { team: "HOU", share: 0.09 },
+    { team: "OKC", share: 0.04 }, { team: "PHX", share: 0.11 }, { team: "GSW", share: 0.008 },
+    { team: "SAS", share: 0.002 },
+  ];
+  const c = placeTwoSided(crowded, 370, 24);
+  assert.deepEqual(c.below.map((l) => l.team), ["NOP", "HOU", "PHX", "SAS"]);
+  assert.deepEqual(c.above.map((l) => l.team), ["LAC", "OKC", "GSW"]);
+  for (const row of [c.below, c.above]) {
+    for (let i = 1; i < row.length; i++) assert.ok(row[i].x - row[i - 1].x >= 24 - 1e-9);
+  }
 });

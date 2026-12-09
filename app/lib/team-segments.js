@@ -109,6 +109,23 @@ export function spreadLabels(ideal, width, labelW, gap = 3) {
 }
 
 
+// Codes on both sides of the bar: if every code fits straight under its
+// segment, they all stay below. If any would have to move, they alternate
+// below and above (earliest team below), which halves the crowding on each
+// side, and each side is then spread like placeAllLabels. Returns
+// { below, above }, each [{ team, x, anchor }].
+export function placeTwoSided(segments, width, labelW, gap = 3) {
+  const one = placeAllLabels(segments, width, labelW, gap);
+  if (one.every((l) => Math.abs(l.x - l.anchor) < 0.5)) return { below: one, above: [] };
+  const side = (k) => {
+    const pick = one.filter((_, i) => i % 2 === k);
+    const xs = spreadLabels(pick.map((l) => l.anchor), width, labelW, gap);
+    return pick.map((l, i) => ({ ...l, x: xs[i] }));
+  };
+  return { below: side(0), above: side(1) };
+}
+
+
 // How strongly a team's segment is colored for the value it added per game:
 // faint at or below zero, full at STRONG_VA_PER_G and above, in between on a
 // straight line. A fixed scale, not one per player, so the same VA per game
