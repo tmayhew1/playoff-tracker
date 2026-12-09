@@ -3,7 +3,7 @@
 import { lighten, withAlpha } from "../lib/format";
 
 
-export function GameVAChart({ values, color = "#57534e", selected, onSelect, partitions, seriesRange, label = "VA by Game", avgOther = null, avgSelected = null, overlayValues = null, overlayColor = "#57534e", overlayFill = null }) {
+export function GameVAChart({ values, color = "#57534e", selected, onSelect, partitions, seriesRange, label = "VA by Game", avgOther = null, avgSelected = null, overlayValues = null, overlayColor = "#57534e", overlayFill = null, monthMarks = null }) {
   const stroke = color;
   // Always show at least 4 game slots; pad with nulls so G1..G4 render even
   // for 1- or 2-game series. The comparison overlay (if any) can be longer
@@ -133,6 +133,24 @@ export function GameVAChart({ values, color = "#57534e", selected, onSelect, par
               strokeWidth="1"
               strokeDasharray="3 3"
             />
+          );
+        })}
+        {/* Month boundaries (a recent-games line, lib/month-tables.js
+            monthMarks): a faint dotted divider before each game that opens
+            a month, and the month's name small in the strip below, the
+            line's first month at its left edge. The names step aside while
+            the strip holds the avg-delta label. */}
+        {(monthMarks || []).map((m) => {
+          if (m.at < 0 || m.at >= n) return null;
+          const px = m.start ? x(m.at) : (x(m.at - 1) + x(m.at)) / 2;
+          const showName = !(avgSelected != null && avgOther != null && avgSelected !== avgOther);
+          return (
+            <g key={`month-${m.at}`} pointerEvents="none">
+              {!m.start && <line x1={px} x2={px} y1={pad.t - 4} y2={H + 2} stroke="#d6d3d1" strokeWidth="0.75" strokeDasharray="1.5 2" />}
+              {showName && (
+                <text x={m.start ? px - 2 : px + 2} y={H + 9} fontSize="7" textAnchor="start" fill="#a8a29e">{m.label}</text>
+              )}
+            </g>
           );
         })}
         {/* Comparison overlay run: dashed line in the compared player's color
