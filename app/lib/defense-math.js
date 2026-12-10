@@ -319,8 +319,13 @@ export function defVAInfo(row, viewMp, lgaX, defs, season, pref = "rs", slopes =
   // Blocks weigh what VA says they're worth: laDRBrate of a steal.
   const bw = lgaX.laDRBrate > 0 ? lgaX.laDRBrate : 1;
   const teamStockRate = t ? (t.stlpm || 0) + bw * (t.blkpm || 0) : 0;
-  let net, w = null, teamDrtg = null, teamSeasonDrtg = null;
+  let net, w = null, teamDrtg = null, teamSeasonDrtg = null, teamRawDrtg = null;
   if (t && t.drtg > 0 && teamStockRate > 0 && row.mp > 0) {
+    // The team's own season rating, untouched by anything about this player
+    // (no coverage or in-progress shrink, no blend by his minutes), so every
+    // player on a team shows the same line. Display only: the math below
+    // reads teamDrtg.
+    teamRawDrtg = t.drtg;
     teamSeasonDrtg = pbpTeamDrtg > 0 ? pbpW * pbpTeamDrtg + (1 - pbpW) * t.drtg : t.drtg;
     // The line his rating is read against: the season line weighted by how
     // much of it he saw (covW = 1 leaves it untouched; covW → 0 walks it to
@@ -345,7 +350,7 @@ export function defVAInfo(row, viewMp, lgaX, defs, season, pref = "rs", slopes =
   }
   return {
     dva: (net / 100) * lgaX.laPOSSperM * viewMp,
-    drtg, w, teamDrtg, teamSeasonDrtg, teamW, laDRtg: la, pbpW, sampleW,
+    drtg, w, teamDrtg, teamSeasonDrtg, teamRawDrtg, teamW, laDRtg: la, pbpW, sampleW,
   };
 }
 
