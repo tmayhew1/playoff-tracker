@@ -450,7 +450,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
   const defInfoFor = (r, lgaX) => {
     if (!withDef) return null;
     if (!r?.multi) return r?.mp > 0 ? defVAInfo(r, r.mp, lgaX, defs, r.season, defScope) : null;
-    let mp = 0, drtg = 0, teamDrtg = 0, teamMp = 0, laD = 0, dva = 0, any = false;
+    let mp = 0, drtg = 0, teamDrtg = 0, teamRaw = 0, teamMp = 0, laD = 0, dva = 0, any = false;
     for (const s of r.seasons) {
       const info = s.mp > 0 ? defVAInfo(s, s.mp, lgaOf(s), defs, s.season, defScope) : null;
       if (!info) continue;
@@ -461,7 +461,11 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
       dva += info.dva;
       // Multi-team rows have no team line of their own; they sit out the team
       // average rather than pulling it toward zero.
-      if (info.teamDrtg != null) { teamDrtg += info.teamDrtg * s.mp; teamMp += s.mp; }
+      if (info.teamDrtg != null) {
+        teamDrtg += info.teamDrtg * s.mp;
+        teamRaw += info.teamRawDrtg * s.mp;
+        teamMp += s.mp;
+      }
     }
     if (!any || !(mp > 0)) return null;
     return {
@@ -469,6 +473,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
       drtg: drtg / mp,
       laDRtg: laD / mp,
       teamDrtg: teamMp > 0 ? teamDrtg / teamMp : null,
+      teamRawDrtg: teamMp > 0 ? teamRaw / teamMp : null,
       w: null,
     };
   };
@@ -798,17 +803,19 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
     // that sits under (green) or over (red) the season's league line. This is
     // the pot the second half of a D Rating is drawn from — a player earns a
     // share of his team's edge — so it's the context the rating above is read
-    // against. It is the team's season line weighted by the share of the season
-    // the player was actually there for (defense.js's teamCoverageW), which is
-    // the same line IND subtracts, so the two stay consistent. Absent for
-    // multi-team (2TM) rows and seasons with no team map, where the rating
-    // falls back to the plain vs-league form.
+    // against. It is the team's own unadjusted season rating, the same for
+    // every player on that team, so two team-mates never show two different
+    // lines. (The math still weights that line by how much of the season the
+    // player was there for, defense-math.js's teamCoverageW; that shrink lives
+    // in VA/G below, not in this row.) Absent for multi-team (2TM) rows and
+    // seasons with no team map, where the rating falls back to the plain
+    // vs-league form.
     const team = (i) => {
-      if (!i || i.teamDrtg == null) return none;
-      const edge = i.laDRtg - i.teamDrtg;
+      if (!i || i.teamRawDrtg == null) return none;
+      const edge = i.laDRtg - i.teamRawDrtg;
       return [edge, (
         <>
-          {r1(i.teamDrtg)}{" "}
+          {r1(i.teamRawDrtg)}{" "}
           <span className={edge >= 0 ? "text-emerald-600" : "text-red-600"}>{sg1(edge)}</span>
         </>
       )];
