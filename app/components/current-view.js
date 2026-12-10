@@ -7,7 +7,7 @@ import { RoundSection } from "./bracket";
 import { PlayoffLeaderboard } from "./leaderboard";
 import { useSeasonLga } from "../lib/va-mode";
 import { BreakdownList, ProjectionList, ScoreCard, UpcomingTodayBanner, WhatIfClinchedList } from "./scoreboard";
-import { ownerColor } from "../lib/format";
+import { fmtNum, ownerColor } from "../lib/format";
 
 
 // Live-season bracket picker + scoreboard. Currently unwired: the 2025-26
@@ -251,7 +251,7 @@ export function CurrentView() {
             <div className="mt-4 pt-3 border-t-2 border-dashed border-stone-300">
               <div className="flex items-center justify-between mb-2">
                 <div className="text-[10px] font-bold uppercase tracking-widest text-stone-500">What If?</div>
-                <div className="text-[10px] tabular-nums font-bold text-stone-500">+{whatIfTotals[showBreakdown].toFixed(2)} pts</div>
+                <div className="text-[10px] tabular-nums font-bold text-stone-500">+{fmtNum(whatIfTotals[showBreakdown], 2)} pts</div>
               </div>
               <WhatIfClinchedList items={whatIfClinched[showBreakdown]} />
               <ProjectionList projections={whatIfProj[showBreakdown]} owner={showBreakdown} label="Speculated Game Wins" muted />

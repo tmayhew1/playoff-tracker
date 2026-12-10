@@ -6,7 +6,7 @@ import { valueAddParts, potentialPoints } from "../scoring";
 import { LiveGameBanner } from "./boxscore";
 import { BreakdownList, ScoreCard } from "./scoreboard";
 import { VABreakdown } from "./va-breakdown";
-import { normalizeName, ownerBadge, ownerBg, ownerColor, ownerDot, teamColor, teamInk, withAlpha } from "../lib/format";
+import { fmtNum, normalizeName, ownerBadge, ownerBg, ownerColor, ownerDot, teamColor, teamInk, withAlpha } from "../lib/format";
 import { useSeasonLga } from "../lib/va-mode";
 import { buildScoped } from "../lib/fetch-cache";
 import { scrollBehavior } from "../lib/motion";
@@ -304,14 +304,14 @@ export function SeriesAverages({ games, teamsMap, lga, dimTeam, boxSrc, useTeamC
                         className={`hidden sm:block w-6 text-right tabular-nums cursor-pointer ${gArmed || minGames === p.gp ? "hover:text-stone-900 hover:underline" : ""} ${minGames === p.gp ? "font-semibold text-stone-900" : gArmed ? "text-stone-700 underline decoration-dotted" : "text-stone-500"}`}
                         aria-label={gArmed ? `Filter to players with at least ${p.gp} games` : `${p.gp} games (tap the G header to enable filtering)`}
                       >{p.gp}</button>
-                      <span className="w-8 text-right tabular-nums font-bold text-stone-900">{p.ppg.toFixed(1)}</span>
-                      <span className={`hidden sm:block w-9 text-right tabular-nums font-semibold ${p.effpg < 0 ? "text-red-600" : "text-stone-700"}`}>{p.effpg.toFixed(1)}</span>
-                      <span className="w-8 text-right tabular-nums text-stone-600">{p.rpg.toFixed(1)}</span>
-                      <span className="w-8 text-right tabular-nums text-stone-600">{p.apg.toFixed(1)}</span>
-                      <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{p.spg.toFixed(1)}</span>
-                      <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{p.bpg.toFixed(1)}</span>
-                      <span className="sm:hidden w-9 text-right tabular-nums text-stone-600">{p.stk.toFixed(1)}</span>
-                      <span className={`hidden sm:block w-12 text-right tabular-nums font-semibold ${p.va < 0 ? "text-red-600" : "text-stone-900"}`}>{p.va.toFixed(1)}</span>
+                      <span className="w-8 text-right tabular-nums font-bold text-stone-900">{fmtNum(p.ppg, 1)}</span>
+                      <span className={`hidden sm:block w-9 text-right tabular-nums font-semibold ${p.effpg < 0 ? "text-red-600" : "text-stone-700"}`}>{fmtNum(p.effpg, 1)}</span>
+                      <span className="w-8 text-right tabular-nums text-stone-600">{fmtNum(p.rpg, 1)}</span>
+                      <span className="w-8 text-right tabular-nums text-stone-600">{fmtNum(p.apg, 1)}</span>
+                      <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{fmtNum(p.spg, 1)}</span>
+                      <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{fmtNum(p.bpg, 1)}</span>
+                      <span className="sm:hidden w-9 text-right tabular-nums text-stone-600">{fmtNum(p.stk, 1)}</span>
+                      <span className={`hidden sm:block w-12 text-right tabular-nums font-semibold ${p.va < 0 ? "text-red-600" : "text-stone-900"}`}>{fmtNum(p.va, 1)}</span>
                       </div>
                     </div>
                     {isOpen && (

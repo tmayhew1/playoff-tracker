@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { teamColor, withAlpha } from "../lib/format";
+import { fmtNum, teamColor, withAlpha } from "../lib/format";
 import { Name, TeamChip } from "./player-chips";
 import { scrollBehavior } from "../lib/motion";
 import { usePlayerArm } from "../lib/player-nav";
@@ -25,9 +25,9 @@ const STAT_KEYS = ["MIN", "PTS", "REB", "AST", "STL", "BLK", "TOV", "FG%", "3P%"
 const SORT_NOTE = { mip: "Ranked by MIP odds", pg: "Sorted by VA per game over expected", tot: "Sorted by VA over expected" };
 
 const pct = (p) => (p == null ? "–" : p >= 0.995 ? ">99%" : p < 0.005 ? "<1%" : `${Math.round(p * 100)}%`);
-const num = (x, d = 0) => `${x < 0 ? "−" : ""}${Math.abs(x).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d })}`;
+const num = (x, d = 0) => `${x < 0 ? "−" : ""}${fmtNum(Math.abs(x), d)}`;
 const signed = (x, d = 0) => `${x > 0 ? "+" : ""}${num(x, d)}`;
-const f1 = (x) => (x == null ? "–" : x.toFixed(1));
+const f1 = (x) => (x == null ? "–" : fmtNum(x, 1));
 const yy = (s) => `’${s.slice(5)}`;
 // A player's share of the real vote: blank for none, "<1%" for a stray ballot.
 const voteCell = (v) => (!v ? "" : v < 0.005 ? "<1%" : `${Math.round(v * 100)}%`);

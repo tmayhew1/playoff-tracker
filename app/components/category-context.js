@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect, useId, useLayoutEffect, useRef } f
 import { ZONES, valueAddByCategory, lgaForSeason, zoneShotValue, hasZoneData, zoneGames, zoneMinutes } from "../scoring";
 import { PerGameToggle, comparePlayerKey } from "./compare";
 import { DEF_TEAM_NOTE_W, defVAInfo, teamLineNote } from "../lib/defense";
-import { GOLD, GOLD_BG, compName, fmtG, seasonTag, shortName, teamColor, teamInk, withAlpha } from "../lib/format";
+import { GOLD, GOLD_BG, compName, fmtG, fmtNum, seasonTag, shortName, teamColor, teamInk, withAlpha } from "../lib/format";
 import { useGatedGo } from "../lib/gated-go";
 import { PlayerHeader, usePlayerNav } from "../lib/player-nav";
 import { useGamesNav } from "../lib/games-nav";
@@ -295,7 +295,7 @@ function ScatterSplit({ scatter, segData, height, xi, yi, selIdx, selectedSeg, o
   const vaColor = (v) => (v > 0.05 ? "text-green-600" : v < -0.05 ? "text-red-600" : "text-stone-400");
   const label = collapsed
     ? `${selSeg.sub} value added — ${name} at ${sgn(me[selIdx])} against ${scatter.n} qualified players`
-    : `${segY.sub} against ${segX.sub} value added — ${name} at ${sgn(me[xi])} ${segX.sub}, ${sgn(me[yi])} ${segY.sub}, among ${scatter.n} qualified players`;
+    : `${segY.sub} against ${segX.sub} value added — ${name} at ${sgn(me[xi])} ${segX.sub}, ${sgn(me[yi])} ${segY.sub}, among ${fmtNum(scatter.n)} qualified players`;
 
   return (
     <>
@@ -539,14 +539,14 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
   // between that rate and the season (or postseason) total it sums to.
   const rateKind = !perGame ? "total" : rateMode === "per36" ? "per36" : "perG";
   const maLabel = (made, att, r, seg = null) => {
-    const pct = att > 0 ? ((made / att) * 100).toFixed(1) : "0.0";
+    const pct = att > 0 ? fmtNum((made / att) * 100, 1) : "0.0";
     // Counts can be fractional (FTA ÷ 2.2 trips, zone-scaled shots): round
     // them for display only, so the % matches the unrounded value ranked on.
-    if (!perGame) return `${Math.round(made)}/${Math.round(att)} (${pct}%)`;
+    if (!perGame) return `${fmtNum(made)}/${fmtNum(att)} (${pct}%)`;
     const div = rateMode === "per36"
       ? (((seg?.minutes ? seg.minutes(r) : r.mp) || 1) / 36)
       : ((seg?.games ? seg.games(r) : r.gp) || 1);
-    return `${(made / div).toFixed(1)}/${(att / div).toFixed(1)} (${pct}%)`;
+    return `${fmtNum(made / div, 1)}/${fmtNum(att / div, 1)} (${pct}%)`;
   };
 
   // Split breakdown. Every "Basic" group card swaps the single percentile strip
@@ -593,7 +593,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
         era: group === "2p" ? (s) => !!lgaForSeason(s)?.zoneFG : undefined,
         eraNote: group === "2p" ? " with shot-location data (1996-97 on)" : "",
         note: "FG% at that distance",
-        head: (r) => (extra.a(r) > 0 ? `${((extra.m(r) / extra.a(r)) * 100).toFixed(0)}%` : null),
+        head: (r) => (extra.a(r) > 0 ? `${fmtNum((extra.m(r) / extra.a(r)) * 100, 0)}%` : null),
         rate: (r) => maLabel(extra.m(r), extra.a(r), r, base),
         ...base,
         ...extra,
@@ -623,7 +623,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
         key: "two", sub: "2PT", group: "2p",
         note: "2P% vs the league 2P%",
         m: m2, a: a2,
-        head: (r) => (a2(r) > 0 ? `${((m2(r) / a2(r)) * 100).toFixed(0)}%` : null),
+        head: (r) => (a2(r) > 0 ? `${fmtNum((m2(r) / a2(r)) * 100, 0)}%` : null),
         rate: (r) => maLabel(m2(r), a2(r), r),
         val: (r, lx = lga) => { const a = a2(r); return a > 0 ? 2 * ((m2(r) / a) - lx.la2P) * a : 0; },
       };
@@ -645,13 +645,13 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
       head: (r) => {
         if (CAT_SHOOTING[cat]) {
           const [m, a] = CAT_SHOOTING[cat](r);
-          return a > 0 ? `${((m / a) * 100).toFixed(0)}%` : null;
+          return a > 0 ? `${fmtNum((m / a) * 100, 0)}%` : null;
         }
         const v = r[CAT_COUNTING[cat][0]] || 0;
         // Toggle off is the raw total in either rate mode; on, the rate the
         // breakdown is set to (per 36 or per game).
         if (!perGame) return String(v);
-        return rateMode === "per36" ? ((v / (r.mp || 1)) * 36).toFixed(1) : (v / (r.gp || 1)).toFixed(1);
+        return rateMode === "per36" ? fmtNum((v / (r.mp || 1)) * 36, 1) : fmtNum(v / (r.gp || 1), 1);
       },
       rate: (r) => (CAT_SHOOTING[cat] ? maLabel(...CAT_SHOOTING[cat](r), r) : catRateLabel(r, cat, rateKind)),
       val: (r, lx = lga) => catVATotal(r, lx, cat),
@@ -668,11 +668,11 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
         note: "defensive rating",
         head: (r, lx = lga, s = seasonKey) => {
           const dr = defVAInfo(r, r.mp, lx, defs, s, defScope)?.drtg;
-          return dr == null ? null : dr.toFixed(1);
+          return dr == null ? null : fmtNum(dr, 1);
         },
         rate: (r, lx = lga, s = seasonKey) => {
           const dr = defVAInfo(r, r.mp, lx, defs, s, defScope)?.drtg;
-          return dr == null ? "–" : `${dr.toFixed(1)} DRTG`;
+          return dr == null ? "–" : `${fmtNum(dr, 1)} DRTG`;
         },
         val: (r, lx = lga, s = seasonKey) => defVAInfo(r, r.mp, lx, defs, s, defScope)?.dva ?? 0,
       });
@@ -696,7 +696,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
     // toggle leaves it alone, same as every other FG% on the card.)
     const ts = (r) => {
       const den = 2 * ((r.fga || 0) + 0.44 * (r.fta || 0));
-      return den > 0 ? `${(((r.pts || 0) / den) * 100).toFixed(1)}% TS` : "–";
+      return den > 0 ? `${fmtNum(((r.pts || 0) / den) * 100, 1)}% TS` : "–";
     };
     return [
       {
@@ -1123,14 +1123,14 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
     const info = defVAInfo(selfRow, selfRow.mp, lga, defs, seasonKey, defScope);
     if (!info || info.w == null || info.teamDrtg == null || !(lga?.laPOSSperM > 0)) return null;
     const v = ((info.w * (info.laDRtg - info.teamDrtg)) / 100) * lga.laPOSSperM * selfRow.mp;
-    const drtg = info.teamDrtg.toFixed(1);
+    const drtg = fmtNum(info.teamDrtg, 1);
     return {
       v: perGame ? v / (selfRow.gp || 1) : v,
       drtg,
       team: selfRow.team || null,
       weighted: info.teamW < DEF_TEAM_NOTE_W ? (selfRow.gp || selfRow.g || 0) : 0,
       label: `${selfRow.team || "TEAM"} ${drtg}`,
-      title: `The team defense ${self.name} is measured against (${drtg} DRTG vs ${info.laDRtg.toFixed(1)} league) — he lands right of this line when he defends better than it${teamLineNote(info, selfRow.team)}`,
+      title: `The team defense ${self.name} is measured against (${drtg} DRTG vs ${fmtNum(info.laDRtg, 1)} league) — he lands right of this line when he defends better than it${teamLineNote(info, selfRow.team)}`,
     };
   }, [selSeg, selfRow, lga, defs, seasonKey, defScope, perGame, self.name]);
 
@@ -1245,7 +1245,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
     : `${catKey} · by stat`;
   // Total VA is a whole-season figure, so one decimal (matches the leaderboard);
   // per-game figures are an order of magnitude smaller, so show two.
-  const sgn = (v, dp = perGame ? 2 : 1) => (v > 0 ? "+" : "") + v.toFixed(dp);
+  const sgn = (v, dp = perGame ? 2 : 1) => (v > 0 ? "+" : "") + fmtNum(v, dp);
   // Same figure on the all-time board, where a summed career total runs to
   // five digits against a season total's three. The tenth of a point is noise
   // at that scale, and dropping it keeps the value column the width the season
@@ -1253,8 +1253,8 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
   // total reads the same here as in the leaderboard above.
   // The card's ranked figure: value added, or — on a shot-distribution
   // reading — the share of shots itself.
-  const fmtM = (v) => (shareMode ? `${(v * 100).toFixed(1)}%` : sgn(v));
-  const boardSgn = (v) => (!shareMode && careerBoard && Math.abs(v) >= 1000 ? (v > 0 ? "+" : "") + Math.round(v) : fmtM(v));
+  const fmtM = (v) => (shareMode ? `${fmtNum(v * 100, 1)}%` : sgn(v));
+  const boardSgn = (v) => (!shareMode && careerBoard && Math.abs(v) >= 1000 ? (v > 0 ? "+" : "") + fmtNum(v) : fmtM(v));
   // What the ranked figure is called in headers: "VA", or "Share".
   const mUnit = shareMode ? "" : " VA";
   // G and MPG beside the ranked figure. A 2-point distance is ranked over the
@@ -1263,7 +1263,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
   // 2PT are box-score readings and carry the live G.
   const rowGames = (r) => (selSeg?.games ? (r.zoneGp ?? selSeg.games(r)) : r.gp);
   const rowMinutes = (r) => (selSeg?.minutes ? (r.zoneMp ?? selSeg.minutes(r)) : r.mp);
-  const mpg = (r) => ((rowMinutes(r) || 0) / (rowGames(r) || 1)).toFixed(1);
+  const mpg = (r) => fmtNum((rowMinutes(r) || 0) / (rowGames(r) || 1), 1);
 
   // Trend bars: one bar per season, diverging from a shared zero baseline.
   // Both reference values join the scale (not just the one showing), so
@@ -1319,7 +1319,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
   const Row = ({ rank, r, m, isSelf }) => {
     const cells = (
       <>
-        <span className="text-right text-[9px] opacity-70">{rank}</span>
+        <span className="text-right text-[9px] opacity-70">{fmtNum(rank)}</span>
         {/* First initial + surname ("S. Gilgeous-Alexander"). The name column
             is the only elastic one in a six-column row, and full given names
             were truncating mid-word on a phone; the initial still separates
@@ -1359,7 +1359,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
       <button
         type="button"
         onClick={() => setFocusRow(isOwner ? null : r)}
-        aria-label={`Show ${r.name}, ranked #${rank}, ${metricLabel}${shareMode ? "" : " value added"} ${fmtM(m)}`}
+        aria-label={`Show ${r.name}, ranked #${fmtNum(rank)}, ${metricLabel}${shareMode ? "" : " value added"} ${fmtM(m)}`}
         className={`${rowGrid} w-full text-left text-stone-600 rounded-sm cursor-pointer hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-stone-500`}
       >
         {cells}
@@ -1458,7 +1458,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
               className="uppercase tracking-wider text-[9px] text-stone-400 min-w-0 text-left rounded-sm hover:text-stone-700 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-stone-500"
             >{metricLabel} Rankings ({scopeTitle})</button>
           )}
-          <span className="shrink-0 whitespace-nowrap text-stone-800 font-bold">#{d.rank}<span className="text-stone-400 font-normal"> of {d.N}</span></span>
+          <span className="shrink-0 whitespace-nowrap text-stone-800 font-bold">#{fmtNum(d.rank)}<span className="text-stone-400 font-normal"> of {fmtNum(d.N)}</span></span>
         </div>
         <div className="grid grid-cols-[1.4rem_1fr_1.4rem_2rem_2.9rem_3.6rem] gap-x-1 px-1 pb-0.5 text-[8px] uppercase tracking-wider text-stone-400 border-b border-stone-100">
           <span className="text-right">#</span><PlayerHeader armed={nameArmed} onArm={() => setNameArmed((v) => !v)} /><span className="text-right">G</span><span className="text-right">MPG</span><span className="text-right">{shareMode ? "Dist." : "VA"}</span><button
@@ -1722,7 +1722,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
                         type="button"
                         onClick={() => setSelectedSeg(selectedSeg === `share:${seg.key}` ? null : `share:${seg.key}`)}
                         aria-pressed={selectedSeg === `share:${seg.key}`}
-                        title={`${seg.sub}: ${Math.round(atts[i])} ${seg.key === "ft" ? "trips (FTA ÷ 2.2)" : "attempts"} (${labels[i]}%) — tap to rank the card on this share of shots`}
+                        title={`${seg.sub}: ${fmtNum(atts[i])} ${seg.key === "ft" ? "trips (FTA ÷ 2.2)" : "attempts"} (${labels[i]}%) — tap to rank the card on this share of shots`}
                         className={`flex flex-col items-center min-w-0 rounded pb-1 transition-colors ${selectedSeg === `share:${seg.key}` ? "bg-stone-200 ring-1 ring-stone-800" : "hover:bg-stone-100"}`}
                       >
                         <div className="relative h-12 w-full flex items-center justify-center">
@@ -1754,7 +1754,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
           })()}
           </>
           )}
-          {effScatter && <div className="text-[8px] italic text-stone-400 mt-1.5 px-1 leading-[1.3] truncate" title={`Impact above Exp = Impact minus the Impact a straight-line fit on Eff predicts across this field (Impact ≈ ${effScatter.fit.icpt.toFixed(2)} + ${effScatter.fit.slope.toFixed(2)} × Eff), ${perGame ? "per game" : "season totals"}`}>
+          {effScatter && <div className="text-[8px] italic text-stone-400 mt-1.5 px-1 leading-[1.3] truncate" title={`Impact above Exp = Impact minus the Impact a straight-line fit on Eff predicts across this field (Impact ≈ ${fmtNum(effScatter.fit.icpt, 2)} + ${fmtNum(effScatter.fit.slope, 2)} × Eff), ${perGame ? "per game" : "season totals"}`}>
             {`${shortName(self.name)} in black · ↑ Impact beyond what his Eff predicts · tap a dot to open a player`}
           </div>}
           {scatter && !effScatter && <div className="text-[8px] italic text-stone-400 mt-1.5 px-1 leading-[1.3]">
@@ -1780,7 +1780,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
             >
               {careerBoard ? "Careers" : "Seasons"}
             </button>
-            <span className="whitespace-nowrap text-stone-800 font-bold">{d.allRank > 0 ? `#${d.allRank}` : "–"}<span className="text-stone-400 font-normal"> of {d.allN}</span></span>
+            <span className="whitespace-nowrap text-stone-800 font-bold">{d.allRank > 0 ? `#${fmtNum(d.allRank)}` : "–"}<span className="text-stone-400 font-normal"> of {fmtNum(d.allN)}</span></span>
           </div>
         </div>
         {d.board.map((x) => (
@@ -1792,7 +1792,7 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
               aria-current={x.isSelf ? "true" : undefined}
               className={`grid gap-x-1 items-center px-1 py-[2px] tabular-nums ${x.isSelf ? "bg-stone-800 text-white rounded-sm" : "text-stone-600"}`}
             >
-              <span className="text-right text-[9px] opacity-70">{x.rank}</span>
+              <span className="text-right text-[9px] opacity-70">{fmtNum(x.rank)}</span>
               <span className="truncate text-[10px]" title={x.r.name}>{compName(x.r.name)} <span className="opacity-60">{careerBoard ? careerSpan(x.r) : x.r.season}</span></span>
               <span className="text-right text-[10px] font-semibold">{boardSgn(x.m)}</span>
             </div>

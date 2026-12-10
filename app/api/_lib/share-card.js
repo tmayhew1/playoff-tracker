@@ -6,6 +6,7 @@ import { SCOPE_LABEL } from "../../lib/share-params";
 import { withTeamContext } from "./team-context";
 import { mergeInjuries, withInjuries } from "../../lib/injuries";
 import { seasonToDate } from "./season-to-date";
+import { fmtNum } from "../../lib/format";
 
 // The numbers behind a shared link's preview (app/page.js generateMetadata and
 // /api/og). Scored exactly as the page scores them: each scope against its own
@@ -154,7 +155,7 @@ export async function latestSeason() {
   return seasons[seasons.length - 1] || null;
 }
 
-const sign = (n, d = 1) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(d)}`;
+const sign = (n, d = 1) => `${n >= 0 ? "+" : "−"}${fmtNum(Math.abs(n), d)}`;
 export { sign };
 
 // Title/description text for a parsed share state — what shows in the link
@@ -214,7 +215,7 @@ export async function shareSummary(st) {
     return {
       kind: "player", a,
       title: `${a.name} ${a.season} ${a.scopeLabel}: ${sign(a.va)} VA`,
-      description: `${sign(a.vaPerG, 2)} VA/G over ${a.gp} games · #${a.rank} of ${a.of}${base} · ${topCats}`,
+      description: `${sign(a.vaPerG, 2)} VA/G over ${a.gp} games · #${fmtNum(a.rank)} of ${fmtNum(a.of)}${base} · ${topCats}`,
     };
   }
   if (st.view !== "player" && st.season) {

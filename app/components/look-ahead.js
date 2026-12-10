@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { valueAdd } from "../scoring";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { splitName, teamColor, teamInk, withAlpha } from "../lib/format";
+import { fmtNum, splitName, teamColor, teamInk, withAlpha } from "../lib/format";
 import { Name, TeamChip } from "./player-chips";
 import { SeasonTiles } from "./season-tiles";
 import { useSeasonLga, useVAMode } from "../lib/va-mode";
@@ -32,7 +32,7 @@ const PAGE = 25;
 const ALL_STAR_PLACES = 24;
 
 const pct = (x) => (x >= 0.995 ? ">99%" : x > 0 && x < 0.005 ? "<1%" : `${Math.round(x * 100)}%`);
-const fmt1 = (x) => (Number.isFinite(x) ? x.toFixed(1) : "–");
+const fmt1 = (x) => (Number.isFinite(x) ? fmtNum(x, 1) : "–");
 const fmtDate = (s) => new Date(`${s}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 const POS_ORDER = { G: 0, F: 1, C: 2 };
@@ -437,7 +437,7 @@ export function LookAhead({ target = null, onTargetHandled = null }) {
         <div className="subhead">How accurate</div>
         <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
           {[
-            ["VA correlation", bt.corr.toFixed(2), bt.corrNaive.toFixed(2)],
+            ["VA correlation", fmtNum(bt.corr, 2), fmtNum(bt.corrNaive, 2)],
             ["Avg miss (VA)", Math.round(bt.mae), Math.round(bt.maeNaive)],
             ["Top-25 hits", bt.top25Hit, bt.top25HitNaive],
           ].map(([label, model, naive]) => (
@@ -482,8 +482,8 @@ const BOARD = {
     note: (split) => (split ? `Chance of a selection · ${ALL_STAR_PLACES / 2} West, ${ALL_STAR_PLACES / 2} East` : `Chance of a selection · ${ALL_STAR_PLACES} places, either conference`) },
 };
 const BOARD_SHOWN = 30;
-const fmtInt = (x) => `${x < 0 ? "−" : ""}${Math.round(Math.abs(x)).toLocaleString()}`;
-const fmtSigned = (x) => (Number.isFinite(x) ? `${x < 0 ? "−" : ""}${Math.abs(x).toFixed(1)}` : "–");
+const fmtInt = (x) => `${x < 0 ? "−" : ""}${fmtNum(Math.abs(x), 0)}`;
+const fmtSigned = (x) => (Number.isFinite(x) ? `${x < 0 ? "−" : ""}${fmtNum(Math.abs(x), 1)}` : "–");
 
 function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, setSub, open, setOpen }) {
   // Tap Player, then a name, to open that player's season so far in By Player.
@@ -529,7 +529,7 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, set
       <div className="border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
           <div className="subhead">{cfg.title} · {LOOK_AHEAD_SEASON}</div>
-          <div className="text-[9px] italic text-stone-400 mt-0.5">{typeof cfg.note === "function" ? cfg.note(split) : cfg.note}{cfg.improvers ? "" : ` · share of ${SIMS.toLocaleString()} simulated seasons`}{usgAdj ? " · priced on LG AVG" : ""} · tap a player for the projected line</div>
+          <div className="text-[9px] italic text-stone-400 mt-0.5">{typeof cfg.note === "function" ? cfg.note(split) : cfg.note}{cfg.improvers ? "" : ` · share of ${fmtNum(SIMS)} simulated seasons`}{usgAdj ? " · priced on LG AVG" : ""} · tap a player for the projected line</div>
           {cur === "allstar" && (
             <div className="mt-1.5 flex border border-stone-300" role="group" aria-label="All-Star places">
               {[[true, `${ALL_STAR_PLACES / 2} West / ${ALL_STAR_PLACES / 2} East`], [false, `${ALL_STAR_PLACES} Total`]].map(([v, label]) => (
@@ -651,7 +651,7 @@ function LeaderRow({ p, rank, maxAbs, lga, sim, isOpen, onToggle, activeTeam = n
           <span className="w-6 text-right tabular-nums text-stone-500">{p.row.g}</span>
           <span className={`w-12 text-right tabular-nums ${withVaPlus ? "text-stone-600" : "font-bold"} ${p.vaShown < 0 ? "text-red-600" : withVaPlus ? "" : "text-stone-900"}`}>{fmt1(p.vaShown)}</span>
           {withVaPlus && <span className={`w-12 text-right tabular-nums font-bold ${vp < 0 ? "text-red-600" : "text-stone-900"}`}>{fmt1(vp)}</span>}
-          <span className="w-10 text-right tabular-nums text-stone-700">{((withVaPlus ? vp : p.vaShown) / p.row.g).toFixed(2)}</span>
+          <span className="w-10 text-right tabular-nums text-stone-700">{fmtNum((withVaPlus ? vp : p.vaShown) / p.row.g, 2)}</span>
         </div>
       </div>
       {isOpen && <ProjectedLine p={p} sim={sim} lga={lga} />}
@@ -730,7 +730,7 @@ const TAG = {
   stone: "border-stone-300 text-stone-600 bg-stone-50",
   green: "border-emerald-300 text-emerald-700 bg-emerald-50",
 };
-const signed = (x, d = 1) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(d)}`;
+const signed = (x, d = 1) => `${x >= 0 ? "+" : "−"}${fmtNum(Math.abs(x), d)}`;
 // The last day the season so far covers; a night still being played reads
 // as its games final so far.
 const throughLabel = (ins) => `${shortDate(ins.through)}${ins.partial ? " (final games so far)" : ""}`;
@@ -856,7 +856,7 @@ function Defense({ def, g, vpTot, rookie = false }) {
     <Card tag="VA+" tagClass={TAG.stone} title={rookie
       ? "VA+ per game: a rookie has no NBA defense to project from, so it's taken as average and VA+ is their VA"
       : `VA+ per game: VA plus projected defense (${signed(def)} VA over the season, ${fmt1(vpTot)} VA+)`}>
-      <span className="font-semibold text-stone-700">{(vpTot / g).toFixed(1)}</span> (Def: {rookie ? "avg" : <span className={def < 0 ? "text-red-600" : ""}>{signed(def / g, 2)}</span>})
+      <span className="font-semibold text-stone-700">{fmtNum(vpTot / g, 1)}</span> (Def: {rookie ? "avg" : <span className={def < 0 ? "text-red-600" : ""}>{signed(def / g, 2)}</span>})
     </Card>
   );
 }
@@ -869,11 +869,11 @@ function Spread({ sim, g, tc }) {
   const end = (label, x) => (
     <span className="flex flex-col items-center leading-none shrink-0">
       <span className="text-[7px] uppercase tracking-wider text-stone-400">{label}</span>
-      <span className="mt-0.5 font-semibold text-stone-700">{(x / g).toFixed(2)}</span>
+      <span className="mt-0.5 font-semibold text-stone-700">{fmtNum(x / g, 2)}</span>
     </span>
   );
   return (
-    <span title={`60% of simulated seasons land between ${(sim.va20 / g).toFixed(2)} and ${(sim.va80 / g).toFixed(2)} VA/G (20th to 80th percentile, ${Math.round(sim.va20)}–${Math.round(sim.va80)} VA over the ${g} projected games)`}
+    <span title={`60% of simulated seasons land between ${fmtNum(sim.va20 / g, 2)} and ${fmtNum(sim.va80 / g, 2)} VA/G (20th to 80th percentile, ${fmtNum(sim.va20)}–${fmtNum(sim.va80)} VA over the ${g} projected games)`}
       className="basis-full flex items-center gap-2 min-h-8 border border-stone-200 bg-white px-2 py-1 text-[10px] tabular-nums">
       {end("20th", sim.va20)}
       <span className="flex-1 flex items-end gap-px h-5" aria-hidden>
@@ -910,11 +910,11 @@ function Method({ data }) {
       {data.params?.rookie && (() => {
         const b = data.params.rookie.backtest || {}, L = b.lottery || {};
         return (
-          <p><span className="font-semibold text-stone-800">The rookies.</span> A drafted rookie is projected from the pick — the strongest public signal of the role a rookie walks into — with every piece of the line (minutes, games, each per-minute rate and percentage) fit on how past rookies at that slot played. The college season was tested on top of it, translated stat by stat and adjusted for years in college, and it made the projections worse: the pick already carries what scouts saw in that season. College stats are used only for undrafted rookies, where there is no pick — and there they predict little.{b.players ? ` Projecting each rookie class from a fit on the others, it correlated ${b.corr.toFixed(2)} with what ${b.players} rookies actually did, missing by ${Math.round(b.mae)} VA on average against ${Math.round(b.maeNaive)} for “every rookie is average”${L.players >= 10 ? `; for lottery picks, ${Math.round(L.mae)} against ${Math.round(L.maeNaive)}` : ""}. Rookie seasons are the least predictable on the page, and their simulated ranges are drawn from rookie misses to match.` : ""}</p>
+          <p><span className="font-semibold text-stone-800">The rookies.</span> A drafted rookie is projected from the pick — the strongest public signal of the role a rookie walks into — with every piece of the line (minutes, games, each per-minute rate and percentage) fit on how past rookies at that slot played. The college season was tested on top of it, translated stat by stat and adjusted for years in college, and it made the projections worse: the pick already carries what scouts saw in that season. College stats are used only for undrafted rookies, where there is no pick — and there they predict little.{b.players ? ` Projecting each rookie class from a fit on the others, it correlated ${fmtNum(b.corr, 2)} with what ${b.players} rookies actually did, missing by ${Math.round(b.mae)} VA on average against ${Math.round(b.maeNaive)} for “every rookie is average”${L.players >= 10 ? `; for lottery picks, ${Math.round(L.mae)} against ${Math.round(L.maeNaive)}` : ""}. Rookie seasons are the least predictable on the page, and their simulated ranges are drawn from rookie misses to match.` : ""}</p>
         );
       })()}
       {data.wins && (
-        <p><span className="font-semibold text-stone-800">The standings.</span> A team’s wins come from its players’ projected VA+ — VA after the team context, plus a projection of each player’s defense — taken best to worst with each player counting {Math.round(data.wins.rho * 100)}% of the one ahead, and from the record it’s coming off, which carries coaching, system and health that rosters can’t. It was fit on every season since 1990-91, each roster projected from what was known the summer before: it misses by {data.wins.rmseWins.toFixed(1)} wins on average, against {data.wins.rmseLastRecord.toFixed(1)} for last season’s record alone and {data.wins.rmseConstant.toFixed(1)} for calling every team 41–41. VA+ beat plain VA and USG-ADJ VA, the gentle decay beat a top-eight sum and a free weight per rank, and offense and defense, fit separately, came out weighted alike. The dashed lines mark the sixth and tenth seeds.</p>
+        <p><span className="font-semibold text-stone-800">The standings.</span> A team’s wins come from its players’ projected VA+ — VA after the team context, plus a projection of each player’s defense — taken best to worst with each player counting {Math.round(data.wins.rho * 100)}% of the one ahead, and from the record it’s coming off, which carries coaching, system and health that rosters can’t. It was fit on every season since 1990-91, each roster projected from what was known the summer before: it misses by {fmtNum(data.wins.rmseWins, 1)} wins on average, against {fmtNum(data.wins.rmseLastRecord, 1)} for last season’s record alone and {fmtNum(data.wins.rmseConstant, 1)} for calling every team 41–41. VA+ beat plain VA and USG-ADJ VA, the gentle decay beat a top-eight sum and a free weight per rank, and offense and defense, fit separately, came out weighted alike. The dashed lines mark the sixth and tenth seeds.</p>
       )}
       {data.inSeason && <InSeasonMethod ins={data.inSeason} />}
       <p><span className="font-semibold text-stone-800">The price.</span> The projected line is scored with the same Value Added formula as every other season here, against the {data.base} league.</p>

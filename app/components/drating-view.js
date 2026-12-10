@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import { lgaForSeason } from "../scoring";
 import { defVAInfo, leagueDRtgFor, teamLineNote, useDefRatings } from "../lib/defense";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { normalizeName, teamInk } from "../lib/format";
+import { fmtNum, normalizeName, teamInk } from "../lib/format";
 import { Render } from "./ui/render";
 import { usePlayerArm } from "../lib/player-nav";
 
@@ -98,7 +98,7 @@ export function DRatingView() {
     return out;
   }, [rows, defs, sel, lga, query, scope, sort, minMpFilter]);
 
-  const sgn2 = (v) => (v > 0 ? "+" : "") + v.toFixed(2);
+  const sgn2 = (v) => (v > 0 ? "+" : "") + fmtNum(v, 2);
   const cols = "grid grid-cols-[1.5rem_minmax(0,1fr)_2.4rem_2.2rem_2.2rem_2.6rem_2.6rem_2.6rem] gap-x-1 items-center";
 
   return (
@@ -137,7 +137,7 @@ export function DRatingView() {
       {lga && (
         // Column definitions live in the Info tab's column guide.
         <div className="text-[9px] text-stone-400 mb-1.5">
-          Defensive value added per game vs league line (<span className="tabular-nums text-stone-600">{(leagueDRtgFor(defs, sel, lga, scope) ?? lga.laPTSperPoss * 100).toFixed(1)}</span>) •
+          Defensive value added per game vs league line (<span className="tabular-nums text-stone-600">{fmtNum(leagueDRtgFor(defs, sel, lga, scope) ?? lga.laPTSperPoss * 100, 1)}</span>) •
           IND + TM+ = D/G • –&nbsp;=&nbsp;Traded
         </div>
       )}
@@ -195,15 +195,15 @@ export function DRatingView() {
                   setMpArmed(false);
                 }}
                 className={`text-right tabular-nums ${mpArmed || isActive ? "cursor-pointer hover:text-stone-900 hover:underline" : "cursor-default"} ${isActive ? "font-semibold text-stone-900" : mpArmed ? "text-stone-700 underline decoration-dotted" : "text-stone-500"}`}
-                aria-label={mpArmed ? `Filter to players with at least ${mpVal} minutes` : `${mpVal} minutes (tap the MP header to enable filtering)`}
-              >{mpVal}</button>
+                aria-label={mpArmed ? `Filter to players with at least ${fmtNum(mpVal)} minutes` : `${fmtNum(mpVal)} minutes (tap the MP header to enable filtering)`}
+              >{fmtNum(mpVal)}</button>
             );
           })()}
-          <span className="text-right tabular-nums text-stone-700">{info.drtg.toFixed(1)}</span>
+          <span className="text-right tabular-nums text-stone-700">{fmtNum(info.drtg, 1)}</span>
           <span
             className="text-right tabular-nums text-stone-500"
             title={info.teamDrtg != null ? `The team defense this rating is measured against${teamLineNote(info, r.team) || ` — ${r.team || "the team"}'s own season line`}` : undefined}
-          >{info.teamDrtg != null ? info.teamDrtg.toFixed(1) : "–"}</span>
+          >{info.teamDrtg != null ? fmtNum(info.teamDrtg, 1) : "–"}</span>
           <span className={`text-right tabular-nums ${indG != null && indG < 0 ? "text-red-600" : "text-stone-700"}`}>{indG != null ? sgn2(indG) : "–"}</span>
           <span className={`text-right tabular-nums ${tmpG != null && tmpG < 0 ? "text-red-600" : "text-stone-700"}`}>{tmpG != null ? sgn2(tmpG) : "–"}</span>
           <span className={`text-right tabular-nums font-semibold ${perG < 0 ? "text-red-600" : "text-stone-900"}`}>{sgn2(perG)}</span>

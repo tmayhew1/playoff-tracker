@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { USAGE_MODELS, VOLUME_CREDIT, cappedVolumeVA, fittedLineLga, lgaForSeason, possUsed, splitVolumeVA, usageModelFor, usageSplit, volumeVA } from "../scoring";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { MIDNIGHT_PURPLE, normalizeName, teamInk } from "../lib/format";
+import { MIDNIGHT_PURPLE, fmtNum, normalizeName, teamInk } from "../lib/format";
 import { Render } from "./ui/render";
 import { usePlayerArm } from "../lib/player-nav";
 
@@ -189,7 +189,7 @@ function UsageScatter({ rows, model, mu, lambda, selected, onSelect, seasonLabel
         {/* The y axis is named where the data never reaches — this
             relationship slopes up, so the top-left corner is always empty. */}
         <div className="absolute left-0 top-0 text-[7px] leading-none text-stone-400 tabular-nums pointer-events-none">
-          PTS/MIN ↑ {view.yMax.toFixed(2)}
+          PTS/MIN ↑ {fmtNum(view.yMax, 2)}
         </div>
 
         {menu && (
@@ -209,7 +209,7 @@ function UsageScatter({ rows, model, mu, lambda, selected, onSelect, seasonLabel
                     className="w-full flex items-baseline justify-between gap-2 px-1.5 py-1 text-left hover:bg-stone-100"
                   >
                     <span className="truncate text-[9px] font-medium text-stone-800">{r.r.name}</span>
-                    <span className="shrink-0 text-[8px] tabular-nums text-stone-500">{r.ptsPerM.toFixed(3)}</span>
+                    <span className="shrink-0 text-[8px] tabular-nums text-stone-500">{fmtNum(r.ptsPerM, 3)}</span>
                   </button>
                 ))}
               </div>
@@ -223,7 +223,7 @@ function UsageScatter({ rows, model, mu, lambda, selected, onSelect, seasonLabel
       <div className="flex justify-between text-[7px] text-stone-400 tabular-nums -mt-0.5">
         <span>0</span>
         <span className="uppercase tracking-wider">poss. used / min →</span>
-        <span>{view.xMax.toFixed(2)}</span>
+        <span>{fmtNum(view.xMax, 2)}</span>
       </div>
 
       {/* Legend under the plot rather than over it: three lines that mostly
@@ -232,10 +232,10 @@ function UsageScatter({ rows, model, mu, lambda, selected, onSelect, seasonLabel
           pattern as well as its colour. */}
       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[8px] leading-none">
         <span className="text-stone-900"><span className="font-bold">──</span> fitted line</span>
-        <span className="text-stone-500"><span className="font-bold">- -</span> median {mu.toFixed(3)}</span>
+        <span className="text-stone-500"><span className="font-bold">- -</span> median {fmtNum(mu, 3)}</span>
         <span style={{ color: CAP_LINE }}><span className="font-bold">━</span> cap = the lower of the two
-          {view.xStar != null && view.inRange ? `, bending at ${view.xStar.toFixed(2)}` : ""}</span>
-        <span style={{ color: MIDNIGHT_PURPLE }}><span className="font-bold">──</span> λ = {lambda.toFixed(2)}, pivoting on the median minute</span>
+          {view.xStar != null && view.inRange ? `, bending at ${fmtNum(view.xStar, 2)}` : ""}</span>
+        <span style={{ color: MIDNIGHT_PURPLE }}><span className="font-bold">──</span> λ = {fmtNum(lambda, 2)}, pivoting on the median minute</span>
         {view.inRange && <span className="text-stone-400 italic">shaded = where the cap changes anything</span>}
       </div>
 
@@ -247,13 +247,13 @@ function UsageScatter({ rows, model, mu, lambda, selected, onSelect, seasonLabel
               {shown.r.name} <span className="text-stone-400 font-normal text-[8px]">{shown.r.team}</span>
             </span>
             <span className="text-stone-500 tabular-nums">
-              {shown.ptsPerM.toFixed(3)} PTS/min on {shown.usgPerM.toFixed(3)} poss/min · line says {shown.pred.toFixed(3)}
+              {fmtNum(shown.ptsPerM, 3)} PTS/min on {fmtNum(shown.usgPerM, 3)} poss/min · line says {fmtNum(shown.pred, 3)}
             </span>
             <span className="tabular-nums">
-              <span className="text-stone-400">VA</span> <span className={shown.va < 0 ? "text-red-600" : "text-stone-700"}>{(shown.va > 0 ? "+" : "") + shown.va.toFixed(1)}</span>
-              {" · "}<span className="text-stone-400">USG</span> <span className={shown.usgVa < 0 ? "text-red-600" : "text-stone-700"}>{(shown.usgVa > 0 ? "+" : "") + shown.usgVa.toFixed(1)}</span>
-              {" · "}<span className="text-stone-400">CAP</span> <span className={shown.capVa < 0 ? "text-red-600" : "text-stone-700"}>{(shown.capVa > 0 ? "+" : "") + shown.capVa.toFixed(1)}</span>
-              {" · "}<span className="text-stone-400">λ</span> <span className={shown.splitVa < 0 ? "text-red-600" : "text-stone-700"}>{(shown.splitVa > 0 ? "+" : "") + shown.splitVa.toFixed(1)}</span>
+              <span className="text-stone-400">VA</span> <span className={shown.va < 0 ? "text-red-600" : "text-stone-700"}>{(shown.va > 0 ? "+" : "") + fmtNum(shown.va, 1)}</span>
+              {" · "}<span className="text-stone-400">USG</span> <span className={shown.usgVa < 0 ? "text-red-600" : "text-stone-700"}>{(shown.usgVa > 0 ? "+" : "") + fmtNum(shown.usgVa, 1)}</span>
+              {" · "}<span className="text-stone-400">CAP</span> <span className={shown.capVa < 0 ? "text-red-600" : "text-stone-700"}>{(shown.capVa > 0 ? "+" : "") + fmtNum(shown.capVa, 1)}</span>
+              {" · "}<span className="text-stone-400">λ</span> <span className={shown.splitVa < 0 ? "text-red-600" : "text-stone-700"}>{(shown.splitVa > 0 ? "+" : "") + fmtNum(shown.splitVa, 1)}</span>
             </span>
           </div>
         ) : (
@@ -431,7 +431,7 @@ export function UsageView() {
 
   // The three point columns share one scale: totals, or divided by games.
   const pts = (v, gp) => (perGame ? (gp > 0 ? v / gp : 0) : v);
-  const sgn = (v) => (v > 0 ? "+" : "") + v.toFixed(perGame ? 2 : 1);
+  const sgn = (v) => (v > 0 ? "+" : "") + fmtNum(v, perGame ? 2 : 1);
   const cols = "grid grid-cols-[1.2rem_minmax(0,1fr)_1.9rem_2.0rem_2.0rem_2.5rem_2.5rem_2.5rem_2.4rem] gap-x-[3px] items-center";
 
   return (
@@ -500,7 +500,7 @@ export function UsageView() {
             className="w-20 h-1 accent-violet-950"
             aria-label="Volume credit lambda: 1 is today's VA, 0 charges purely per possession used"
           />
-          <span className="tabular-nums text-stone-900 font-semibold w-6">{lambda.toFixed(2)}</span>
+          <span className="tabular-nums text-stone-900 font-semibold w-6">{fmtNum(lambda, 2)}</span>
         </label>
       </div>
       {model && lga && (
@@ -621,18 +621,18 @@ export function UsageView() {
                   setMpArmed(false);
                 }}
                 className={`text-right tabular-nums ${mpArmed || isActive ? "cursor-pointer hover:text-stone-900 hover:underline" : "cursor-default"} ${isActive ? "font-semibold text-stone-900" : mpArmed ? "text-stone-700 underline decoration-dotted" : "text-stone-500"}`}
-                aria-label={mpArmed ? `Filter to players with at least ${mpVal} minutes` : `${mpVal} minutes (tap the MP header to enable filtering)`}
-              >{mpVal}</button>
+                aria-label={mpArmed ? `Filter to players with at least ${fmtNum(mpVal)} minutes` : `${fmtNum(mpVal)} minutes (tap the MP header to enable filtering)`}
+              >{fmtNum(mpVal)}</button>
             );
           })()}
-          <span className="text-right tabular-nums text-stone-700">{ptsPerM.toFixed(3)}</span>
+          <span className="text-right tabular-nums text-stone-700">{fmtNum(ptsPerM, 3)}</span>
           {/* The usage this prediction was read off, on the cell it produced —
               the model's one input, and the reason two players with the same
               PTS/min can carry different baselines. */}
           <span
             className="text-right tabular-nums text-stone-500"
-            title={`${usgPerM.toFixed(3)} possessions used per minute`}
-          >{pred.toFixed(3)}</span>
+            title={`${fmtNum(usgPerM, 3)} possessions used per minute`}
+          >{fmtNum(pred, 3)}</span>
           {colView === "base" ? (
             <>
               <span className={`text-right tabular-nums ${va < 0 ? "text-red-600" : "text-stone-700"}`}>{sgn(pts(va, gp))}</span>

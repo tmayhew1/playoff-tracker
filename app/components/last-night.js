@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { fetchBakedJson } from "../lib/fetch-cache";
 import { useVAMode } from "../lib/va-mode";
-import { teamInk } from "../lib/format";
+import { fmtNum, teamInk } from "../lib/format";
 
 // "About Last Night": the night's best Value Added games, top of Explore,
 // folded until tapped. Lines are baked each morning (scripts/bake-nights.mjs)
@@ -16,7 +16,7 @@ import { teamInk } from "../lib/format";
 // Renders nothing until a night has been baked.
 
 const TOP = 5;
-const sign = (n, d = 1) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(d)}`;
+const sign = (n, d = 1) => `${n >= 0 ? "+" : "−"}${fmtNum(Math.abs(n), d)}`;
 
 const nightLabel = (date) => new Date(`${date}T12:00:00Z`)
   .toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });

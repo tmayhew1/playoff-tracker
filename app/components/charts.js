@@ -1,6 +1,6 @@
 "use client";
 
-import { lighten, withAlpha } from "../lib/format";
+import { fmtNum, lighten, withAlpha } from "../lib/format";
 
 
 export function GameVAChart({ values, color = "#57534e", selected, onSelect, partitions, seriesRange, label = "VA by Game", avgOther = null, avgSelected = null, overlayValues = null, overlayColor = "#57534e", overlayFill = null, monthMarks = null }) {
@@ -170,7 +170,7 @@ export function GameVAChart({ values, color = "#57534e", selected, onSelect, par
           <g key={`dot-${i}`}>
             <circle cx={x(i)} cy={y(v)} r={selected === i + 1 ? 5 : 3.5} fill={stroke} stroke={selected === i + 1 ? "#1c1917" : "none"} strokeWidth="1" />
             {i === topIdx && (
-              <text x={x(i)} y={y(v) - 9} fontSize="9" textAnchor="middle" fill={v < 0 ? "#d1141b" : "#44403c"} className="tabular-nums">{v.toFixed(1)}</text>
+              <text x={x(i)} y={y(v) - 9} fontSize="9" textAnchor="middle" fill={v < 0 ? "#d1141b" : "#44403c"} className="tabular-nums">{fmtNum(v, 1)}</text>
             )}
           </g>
         ))}
@@ -194,7 +194,7 @@ export function GameVAChart({ values, color = "#57534e", selected, onSelect, par
           const labelX = Math.max(30, Math.min(W - 30, center));
           return (
             <text x={labelX} y={H + 9} fontSize="9" textAnchor="middle" pointerEvents="none" className="tabular-nums">
-              <tspan fill={stroke} fontWeight="600">{`${up ? "▲" : "▼"} ${signStr}${rounded.toFixed(1)}`}</tspan>
+              <tspan fill={stroke} fontWeight="600">{`${up ? "▲" : "▼"} ${signStr}${fmtNum(rounded, 1)}`}</tspan>
               <tspan fill="#6f6863" dx="2" fontStyle="italic">{up ? "better" : "worse"}</tspan>
             </text>
           );
@@ -292,7 +292,7 @@ export function MonthlyVAChart({ months, color = "#57534e", label = "VA / Game b
                   <text
                     x={cx} y={neg ? top + h + valueSize : top - 3} fontSize={valueSize} textAnchor="middle"
                     fill={m.current ? "#1c1917" : "#6f6863"} fontWeight={m.current ? 700 : 400} className="tabular-nums"
-                  >{m.vapg.toFixed(1)}</text>
+                  >{fmtNum(m.vapg, 1)}</text>
                 )}
                 {(!thin || m.current || (months.length - 1 - i) % 2 === 0) && <text
                   x={cx} y={nameY} fontSize={nameSize} textAnchor="middle"

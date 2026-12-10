@@ -146,7 +146,20 @@ export const fmtG = (g) => (Number.isInteger(g || 0) ? String(g || 0) : `${Math.
 
 // `v` to at most `digits` decimals, trailing zeros dropped: 50.0 -> "50",
 // 1.10 -> "1.1", 66.7 -> "66.7" (and never "-0").
-export const trimFixed = (v, digits) => String(Number(v.toFixed(digits)) || 0);
+export const trimFixed = (v, digits) => withCommas(String(Number(v.toFixed(digits)) || 0));
+
+// Thousands separators on the whole-number part of an already formatted
+// number: "1234.56" -> "1,234.56", "-12345" -> "-12,345", "+1234.5" ->
+// "+1,234.5". Leaves anything 999 or under, and any non-number text, as it is.
+// Only for display: never feed the result back into arithmetic.
+export const withCommas = (s) => String(s).replace(/^([^\d]*)(\d{4,})/, (_, lead, int) => lead + int.replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+
+// The display twin of `v.toFixed(d)`: same rounding (it IS toFixed), plus
+// thousands separators, so 1234.567 -> "1,234.6" at d = 1. Every on-screen
+// number goes through this (or withCommas) rather than toFixed, so a total
+// past 999 reads the same way everywhere. Years and season labels are
+// strings and never come through here.
+export const fmtNum = (v, d = 0) => (v == null ? "" : withCommas(Number(v).toFixed(d)));
 
 export const seasonTag = (s) => "’" + (s || "").slice(5);
 

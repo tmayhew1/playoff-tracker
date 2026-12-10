@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { lgaForSeason, ZONES, zoneShotValue } from "../scoring";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { normalizeName, teamInk } from "../lib/format";
+import { fmtNum, normalizeName, teamInk } from "../lib/format";
 import { Render } from "./ui/render";
 import { usePlayerArm } from "../lib/player-nav";
 
@@ -114,7 +114,7 @@ export function ShotZonesView() {
     return out;
   }, [data, scope, lga, query, sort]);
 
-  const sgn1 = (v) => (v > 0 ? "+" : "") + v.toFixed(1);
+  const sgn1 = (v) => (v > 0 ? "+" : "") + fmtNum(v, 1);
   const cols = "grid grid-cols-[1.4rem_minmax(0,1fr)_2.6rem_2.6rem_2.6rem_2.6rem_2.8rem] gap-x-1 items-center";
 
   return (
@@ -180,7 +180,7 @@ export function ShotZonesView() {
                 <>{r.name} <span className="text-stone-400 font-normal text-[8px]">{r.team}</span></>)}
               {zones.map(({ z, m, att, pct, val }) => (
                 <span key={z.key} className="text-right leading-tight">
-                  <span className="block tabular-nums text-stone-500 text-[8px]">{m}/{att} ({(pct * 100).toFixed(0)}%)</span>
+                  <span className="block tabular-nums text-stone-500 text-[8px]">{m}/{att} ({fmtNum(pct * 100, 0)}%)</span>
                   <span className={`block tabular-nums font-semibold ${val < 0 ? "text-red-600" : "text-stone-900"}`}>{sgn1(val)}</span>
                 </span>
               ))}

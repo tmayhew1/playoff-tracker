@@ -8,7 +8,7 @@ import { CompareButton, ComparePanel, resolveCompareTarget, useFreshRows } from 
 import { ComparePicker } from "./compare-picker";
 import { defVAInfo, teamLineNote, useDefRatings } from "../lib/defense";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { comparePalette, fmtG, normalizeName, seasonTag, shortName, teamColor } from "../lib/format";
+import { comparePalette, fmtG, fmtNum, normalizeName, seasonTag, shortName, teamColor } from "../lib/format";
 import { aggregateSnapshots } from "../lib/players";
 import { GROUP_STAT, VA_CATEGORY_ORDER, VA_GROUPS, VA_PARTITIONS_AFTER, catVATotal, groupOfCat } from "../lib/va";
 import { useLgaFor, usgAdjRows } from "../lib/va-mode";
@@ -180,18 +180,18 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
   // For series: counting stats as per-36 or per-game (user-toggleable),
   // shooting as made/att (pct%) on that same toggle. Single-game drill-in
   // keeps raw counts.
-  const r36 = (v, tag) => `${(mp > 0 ? (v / mp) * 36 : 0).toFixed(1)} ${tag}/36`;
-  const rG  = (v, tag) => `${(p.gp > 0 ? v / p.gp : 0).toFixed(1)} ${tag}/G`;
+  const r36 = (v, tag) => `${fmtNum(mp > 0 ? (v / mp) * 36 : 0, 1)} ${tag}/36`;
+  const rG  = (v, tag) => `${fmtNum(p.gp > 0 ? v / p.gp : 0, 1)} ${tag}/G`;
   // Made/attempted follows the same per-game / per-36 toggle as the counting
   // rows (and as the context card's M/A) — season totals ran to four figures
   // for a high-volume 2P line and overflowed the row. Pct is scale-invariant.
   const shot = (m, att) => {
     const div = rateMode === "perG" ? (p.gp || 1) : (mp / 36);
-    return `${(m / div).toFixed(1)}/${(att / div).toFixed(1)} (${att > 0 ? ((m / att) * 100).toFixed(1) : "0.0"}%)`;
+    return `${fmtNum(m / div, 1)}/${fmtNum(att / div, 1)} (${att > 0 ? fmtNum((m / att) * 100, 1) : "0.0"}%)`;
   };
   // Raw labels can still be averages (the pregame card passes per-game
   // lines with rate off) — keep whole counts whole, round the rest to 0.1.
-  const num = (v) => (Number.isInteger(v) ? `${v}` : (v || 0).toFixed(1));
+  const num = (v) => (Number.isInteger(v) ? `${v}` : fmtNum(v || 0, 1));
   const cnt = (v, tag) => {
     if (!effectiveRate) return `${num(v)} ${tag}`;
     return rateMode === "perG" ? rG(v, tag) : r36(v, tag);
@@ -224,7 +224,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
     { key: "O Rebounds", value: ((p.orb / mp) - lga.laORBperM) * reboundGamma(p.orb, mp, lga, lga.laORBrate) * mp * lga.laPTSperPoss * lga.laDRBrate, label: cnt(p.orb, "ORB") },
   ].sort((a, b) => VA_CATEGORY_ORDER.indexOf(a.key) - VA_CATEGORY_ORDER.indexOf(b.key));
   // D Rating rides at the very end, after Steals — the last Defense member.
-  if (dVA != null) categories.push({ key: "D Rating", value: dVA, label: `${drtg.toFixed(1)} DRTG`, noDrill: true });
+  if (dVA != null) categories.push({ key: "D Rating", value: dVA, label: `${fmtNum(drtg, 1)} DRTG`, noDrill: true });
 
   // "Basic" rows: each group's member categories summed, labeled with the
   // group's representative counting stat. D Rating rides with Defense, so
@@ -457,22 +457,22 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
                 comparing, the compared player's figure rides along in gold. */}
             <div className={`flex items-baseline justify-center gap-2 ${vaPlus != null ? "mb-0.5" : "mb-2"}`}>
               <span className="text-[10px] uppercase tracking-widest text-stone-500">Value Added</span>
-              <span className={`tabular-nums text-lg font-bold leading-none ${p.va < 0 ? "text-red-600" : "text-stone-900"}`}>{p.va.toFixed(2)}</span>
+              <span className={`tabular-nums text-lg font-bold leading-none ${p.va < 0 ? "text-red-600" : "text-stone-900"}`}>{fmtNum(p.va, 2)}</span>
               {compare && atSeasonLevel && (
-                <span className="tabular-nums text-sm font-semibold leading-none rounded-sm px-1 py-[1px]" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{(cmpRow.va ?? 0).toFixed(1)}</span>
+                <span className="tabular-nums text-sm font-semibold leading-none rounded-sm px-1 py-[1px]" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{fmtNum(cmpRow.va ?? 0, 1)}</span>
               )}
             </div>
             {vaPlus != null && (
               <div
                 className="flex items-baseline justify-center gap-2 mb-2"
                 title={dInfo?.w != null
-                  ? `VA+ = VA + defensive net over possessions played: ${drtg.toFixed(1)} DRTG vs team ${dInfo.teamDrtg.toFixed(1)} + ${(dInfo.w * 100).toFixed(0)}% of team's edge vs league ${dInfo.laDRtg.toFixed(1)} (plus edges earned by stock rate; minus edges shrink with activity: 40% − earned)${teamLineNote(dInfo, p.team)}`
-                  : `VA+ = VA + defensive net rating (${drtg.toFixed(1)} DRTG vs ${(dInfo?.laDRtg ?? lga.laPTSperPoss * 100).toFixed(1)} league) over the possessions played`}
+                  ? `VA+ = VA + defensive net over possessions played: ${fmtNum(drtg, 1)} DRTG vs team ${fmtNum(dInfo.teamDrtg, 1)} + ${fmtNum(dInfo.w * 100, 0)}% of team's edge vs league ${fmtNum(dInfo.laDRtg, 1)} (plus edges earned by stock rate; minus edges shrink with activity: 40% − earned)${teamLineNote(dInfo, p.team)}`
+                  : `VA+ = VA + defensive net rating (${fmtNum(drtg, 1)} DRTG vs ${fmtNum(dInfo?.laDRtg ?? lga.laPTSperPoss * 100, 1)} league) over the possessions played`}
               >
                 {/* Per game, like the bars below; one game's card is the same either way. */}
                 <span className="text-[9px] uppercase tracking-widest text-stone-400">{multiGame ? "VA+/G" : "VA+"}</span>
-                <span className={`tabular-nums text-sm font-bold leading-none ${vaPlus < 0 ? "text-red-600" : "text-stone-900"}`}>{(vaPlus > 0 ? "+" : "") + (vaPlus / (p.gp || 1)).toFixed(2)}</span>
-                <span className={`text-[9px] tabular-nums ${dVA < 0 ? "text-red-500" : "text-stone-400"}`}>D {(dVA > 0 ? "+" : "") + (dVA / (p.gp || 1)).toFixed(2)}</span>
+                <span className={`tabular-nums text-sm font-bold leading-none ${vaPlus < 0 ? "text-red-600" : "text-stone-900"}`}>{(vaPlus > 0 ? "+" : "") + fmtNum(vaPlus / (p.gp || 1), 2)}</span>
+                <span className={`text-[9px] tabular-nums ${dVA < 0 ? "text-red-500" : "text-stone-400"}`}>D {(dVA > 0 ? "+" : "") + fmtNum(dVA / (p.gp || 1), 2)}</span>
               </div>
             )}
             {/* A single game's card (the box scores') has no use for the
@@ -493,17 +493,17 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
               </div>
               <div className="flex flex-col justify-end text-center">
                 <div className="text-[9px] uppercase tracking-widest text-stone-500 leading-tight">{singleGame ? "MIN" : "MIN/G"}</div>
-                <div className="tabular-nums text-base font-semibold text-stone-700">{(mp / (p.gp || 1)).toFixed(1)}</div>
+                <div className="tabular-nums text-base font-semibold text-stone-700">{fmtNum(mp / (p.gp || 1), 1)}</div>
                 {compare && atSeasonLevel && (
-                  <div className="tabular-nums text-[10px] font-semibold rounded-sm mx-auto px-1" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{((cmpRow.mp || 0) / (cmpRow.gp || 1)).toFixed(1)}</div>
+                  <div className="tabular-nums text-[10px] font-semibold rounded-sm mx-auto px-1" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{fmtNum((cmpRow.mp || 0) / (cmpRow.gp || 1), 1)}</div>
                 )}
               </div>
               {multiGame && (
                 <div className="flex flex-col justify-end text-center">
                   <div className="text-[9px] uppercase tracking-widest text-stone-500 leading-tight">VA / Game</div>
-                  <div className={`tabular-nums text-base font-semibold ${(p.va / p.gp) < 0 ? "text-red-600" : "text-stone-700"}`}>{(p.va / p.gp).toFixed(2)}</div>
+                  <div className={`tabular-nums text-base font-semibold ${(p.va / p.gp) < 0 ? "text-red-600" : "text-stone-700"}`}>{fmtNum(p.va / p.gp, 2)}</div>
                   {compare && atSeasonLevel && (
-                    <div className="tabular-nums text-[10px] font-semibold rounded-sm mx-auto px-1" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{(cmpRow.vaPerG ?? ((cmpRow.va || 0) / (cmpRow.gp || 1))).toFixed(2)}</div>
+                    <div className="tabular-nums text-[10px] font-semibold rounded-sm mx-auto px-1" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{fmtNum(cmpRow.vaPerG ?? ((cmpRow.va || 0) / (cmpRow.gp || 1)), 2)}</div>
                   )}
                 </div>
               )}
@@ -662,7 +662,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
           // Explicit "+" prefix for positive VA contributions so a row's
           // sign is unambiguous at a glance (negatives already get "-"
           // from toFixed). Skipped at exactly 0 to avoid "+0.00".
-          const signed = (v, d) => (v > 0 ? "+" : "") + v.toFixed(d);
+          const signed = (v, d) => (v > 0 ? "+" : "") + fmtNum(v, d);
           return (
             <React.Fragment key={i}>
               <div
@@ -689,7 +689,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
                     <div
                       className="absolute inset-y-0 w-0.5"
                       style={{ left: `calc(${refLeftPct}% - 1px)`, backgroundColor: "#1c1917" }}
-                      title={`Regular season: ${ref.toFixed(2)}`}
+                      title={`Regular season: ${fmtNum(ref, 2)}`}
                     />
                   )}
                   {/* Caption for the tick marks, printed once directly above the
@@ -816,12 +816,12 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
   const tpAdd = ((p.tpm / (p.tpa || 1)) - lga.la3P) * p.tpa;
   const twoAdd = ((twoPm / (twoPa || 1)) - lga.la2P) * twoPa;
   const ftAdd = ((p.ftm / (p.fta || 1)) - lga.laFT) * p.fta;
-  const r36 = (v, tag) => `${((v / mp) * 36).toFixed(1)} ${tag}/36`;
-  const rG = (v, tag) => `${(v / gp).toFixed(1)} ${tag}/G`;
+  const r36 = (v, tag) => `${fmtNum((v / mp) * 36, 1)} ${tag}/36`;
+  const rG = (v, tag) => `${fmtNum(v / gp, 1)} ${tag}/G`;
   // M/A on the same toggle as the counting rows — see VABreakdown above.
   const shot = (m, att) => {
     const div = rateMode === "perG" ? gp : (mp / 36);
-    return `${(m / div).toFixed(1)}/${(att / div).toFixed(1)} (${att > 0 ? ((m / att) * 100).toFixed(1) : "0.0"}%)`;
+    return `${fmtNum(m / div, 1)}/${fmtNum(att / div, 1)} (${att > 0 ? fmtNum((m / att) * 100, 1) : "0.0"}%)`;
   };
   const cnt = (v, tag) => (rateMode === "perG" ? rG(v, tag) : r36(v, tag));
 
@@ -852,7 +852,7 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
     { key: "O Rebounds", value: ((p.orb / mp) - lga.laORBperM) * reboundGamma(p.orb, mp, lga, lga.laORBrate) * mp * lga.laPTSperPoss * lga.laDRBrate, label: cnt(p.orb, "ORB") },
   ].sort((a, b) => VA_CATEGORY_ORDER.indexOf(a.key) - VA_CATEGORY_ORDER.indexOf(b.key));
   // D Rating rides at the very end, after Steals — the last Defense member.
-  if (dVA != null) cats.push({ key: "D Rating", value: dVA, label: `${drtg.toFixed(1)} DRTG`, noDrill: true });
+  if (dVA != null) cats.push({ key: "D Rating", value: dVA, label: `${fmtNum(drtg, 1)} DRTG`, noDrill: true });
 
   // "Basic" rows: group members summed. D Rating rides with Defense, so the
   // four groups sum to VA+ (not VA) whenever it's present.
@@ -864,7 +864,7 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
   });
   const activeRows = viewMode === "basic" ? groupRows : cats;
   const maxAbs = Math.max(...activeRows.map((c) => Math.abs(c.value)), 0.1);
-  const signed = (v, d) => (v > 0 ? "+" : "") + v.toFixed(d);
+  const signed = (v, d) => (v > 0 ? "+" : "") + fmtNum(v, d);
   // Primary row for the compare panel — leaderboard rows carry no season/name
   // of their own; the context fills the gaps.
   const aRow = { ...p, season: p.season || context?.season, name: p.name || context?.self?.name, slug: p.slug || context?.self?.slug || null };
@@ -929,8 +929,8 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
         <div
           className="text-center text-[9px] mb-1"
           title={dInfo?.w != null
-            ? `VA+ = VA + defensive net over possessions played: ${drtg.toFixed(1)} DRTG vs team ${dInfo.teamDrtg.toFixed(1)} + ${(dInfo.w * 100).toFixed(0)}% of team's edge vs league ${dInfo.laDRtg.toFixed(1)} (plus edges earned by stock rate; minus edges shrink with activity: 40% − earned)${teamLineNote(dInfo, p.team)}`
-            : `VA+ = VA + defensive net rating (${drtg.toFixed(1)} DRTG vs ${(dInfo?.laDRtg ?? lga.laPTSperPoss * 100).toFixed(1)} league) over the possessions played`}
+            ? `VA+ = VA + defensive net over possessions played: ${fmtNum(drtg, 1)} DRTG vs team ${fmtNum(dInfo.teamDrtg, 1)} + ${fmtNum(dInfo.w * 100, 0)}% of team's edge vs league ${fmtNum(dInfo.laDRtg, 1)} (plus edges earned by stock rate; minus edges shrink with activity: 40% − earned)${teamLineNote(dInfo, p.team)}`
+            : `VA+ = VA + defensive net rating (${fmtNum(drtg, 1)} DRTG vs ${fmtNum(dInfo?.laDRtg ?? lga.laPTSperPoss * 100, 1)} league) over the possessions played`}
         >
           {/* Per game, like the bars below it. */}
           <span className="uppercase tracking-widest text-stone-400 mr-1.5">VA+/G</span>

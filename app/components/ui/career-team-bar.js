@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { barColor, barInk, barStrength, placeTwoSided } from "../../lib/team-segments";
+import { fmtNum } from "../../lib/format";
 
 
 // Three letters at 9px bold with wide tracking, plus a hair of slack. Fixed
@@ -99,7 +100,7 @@ export function CareerTeamBar({ segments, active = null, onPick = null, classNam
               width: `${t.share * 100}%`, backgroundColor: barColor(t.team),
               opacity: dim(t.team) * (t.vaPerG == null ? 1 : barStrength(t.vaPerG)), transition: "opacity 120ms",
             }}
-            title={`${t.team} · ${t.seasons} season${t.seasons === 1 ? "" : "s"}${t.vaPerG == null ? "" : ` · ${t.vaPerG.toFixed(2)} value added per game`}`}
+            title={`${t.team} · ${t.seasons} season${t.seasons === 1 ? "" : "s"}${t.vaPerG == null ? "" : ` · ${fmtNum(t.vaPerG, 2)} value added per game`}`}
           />
         ))}
       </div>

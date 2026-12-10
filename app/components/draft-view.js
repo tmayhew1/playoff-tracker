@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { fetchBakedJson } from "../lib/fetch-cache";
 import { bracketOdds, completeDraft, recommend, simulate } from "../lib/draft-model";
-import { ownerBadge, ownerColor, ownerDot, teamInk } from "../lib/format";
+import { fmtNum, ownerBadge, ownerColor, ownerDot, teamInk } from "../lib/format";
 
 // The draft assistant. For a draft season: every team's chance to win each
 // round, its expected points under the draft's scoring, and — for whichever
@@ -112,7 +112,7 @@ export function DraftView() {
             <div className={`text-3xl font-black tabular-nums ${ownerColor(o)}`}>{pct(sim?.winProb[o])}</div>
             <div className="text-[10px] text-stone-500 uppercase tracking-wider">{free.length ? "projected to win" : "to win the draft"}</div>
             <div className="mt-2 pt-2 border-t border-stone-200 text-[11px] text-stone-600 tabular-nums">
-              {sumBy(o, (t) => odds[t].ep).toFixed(1)} expected pts
+              {fmtNum(sumBy(o, (t) => odds[t].ep), 1)} expected pts
               {finished && asDrafted && <span className="text-stone-900 font-bold"> · {sumBy(o, (t) => teams[t].actual)} actual</span>}
             </div>
           </div>
@@ -135,7 +135,7 @@ export function DraftView() {
               <span className="w-4 text-[11px] text-stone-400 tabular-nums">{i + 1}</span>
               <span className="w-10 text-[11px] font-bold" style={{ color: teamInk(a.tri) }}>{a.tri}</span>
               <span className="flex-1 text-[11px] text-stone-600">{teams[a.tri].conf}{teams[a.tri].seed} · {teams[a.tri].name}</span>
-              <span className="text-[11px] tabular-nums text-stone-500 w-14 text-right">{a.ep.toFixed(1)} pts</span>
+              <span className="text-[11px] tabular-nums text-stone-500 w-14 text-right">{fmtNum(a.ep, 1)} pts</span>
               <span className={`text-xs font-bold tabular-nums w-12 text-right ${ownerColor(me)}`}>{pct(a.winProb)}</span>
             </button>
           ))}
@@ -159,10 +159,10 @@ export function DraftView() {
                 <span className="text-[10px] text-stone-500 tabular-nums">{x.conf}{x.seed}</span>
                 <button onClick={() => setOpenTeam(open ? null : t)} className="text-left truncate">
                   <span className="text-xs font-bold" style={{ color: teamInk(t) }}>{t}</span>
-                  <span className="text-[10px] text-stone-400 ml-1">{open ? "▾" : "▸"} {x.strength.toFixed(1)}</span>
+                  <span className="text-[10px] text-stone-400 ml-1">{open ? "▾" : "▸"} {fmtNum(x.strength, 1)}</span>
                 </button>
                 <span className="text-[11px] tabular-nums text-right text-stone-600">{pct(odds[t].win.r4)}</span>
-                <span className="text-xs tabular-nums text-right font-bold text-stone-900">{odds[t].ep.toFixed(1)}</span>
+                <span className="text-xs tabular-nums text-right font-bold text-stone-900">{fmtNum(odds[t].ep, 1)}</span>
                 <span className="text-xs tabular-nums text-right text-stone-500">{x.actual ?? ""}</span>
                 <span className="text-right">
                   <button onClick={() => cycle(t)} type="button" aria-label={`${owners[t] || "open"}, change ${t}'s owner`}
@@ -179,8 +179,8 @@ export function DraftView() {
                     ))}
                   </div>
                   <div className="text-stone-500">
-                    Strength {x.strength.toFixed(2)} VA/G from its top players:{" "}
-                    {x.top.map((p) => `${p.name} ${p.vaPerG >= 0 ? "+" : ""}${p.vaPerG.toFixed(1)}/G`).join(" · ")}
+                    Strength {fmtNum(x.strength, 2)} VA/G from its top players:{" "}
+                    {x.top.map((p) => `${p.name} ${p.vaPerG >= 0 ? "+" : ""}${fmtNum(p.vaPerG, 1)}/G`).join(" · ")}
                   </div>
                 </div>
               )}
@@ -211,7 +211,7 @@ function ModelNote({ model, rosterSource }) {
       <p className="mt-1.5">
         Tested on {f.series} series ({f.seasons.replace("..", "–")}), predicting each season from the others: it calls{" "}
         {Math.round(m.accuracy * 100)}% of series, the same as home court alone ({Math.round(home.accuracy * 100)}%), but
-        its probabilities are sharper (log loss {m.logLoss.toFixed(3)} vs {home.logLoss.toFixed(3)}; a coin flip is 0.693).
+        its probabilities are sharper (log loss {fmtNum(m.logLoss, 3)} vs {fmtNum(home.logLoss, 3)}; a coin flip is 0.693).
         Seeding already carries most of what’s knowable; Value Added adds a real but modest edge — and upsets are
         common enough that a clearly better roster still loses often.
       </p>

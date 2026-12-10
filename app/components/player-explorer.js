@@ -10,7 +10,7 @@ import { CompareSlotProvider, useShareReport } from "../lib/share-state";
 import { Sparkline } from "./ui/sparkline";
 import { defVAInfo, useDefRatings } from "../lib/defense";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { GOLD, GOLD_BG, NEGATIVE_EDGE, fmtG, normalizeName, shortName, teamColor, teamInk, withAlpha } from "../lib/format";
+import { GOLD, GOLD_BG, NEGATIVE_EDGE, fmtG, fmtNum, normalizeName, shortName, teamColor, teamInk, withAlpha } from "../lib/format";
 import { aggregateSeasons, careerYearsOf } from "../lib/multi-season";
 import { buildScopePools } from "../lib/players";
 import { lgaScopeFor, useRowLga, useSeasonLga, usgAdjRows, useUsgAdjIndex, useVAMode } from "../lib/va-mode";
@@ -248,7 +248,7 @@ export function PlayerExplorer({ scope = "playoffs", onOpenTeamSeason = null, pe
                   <span className="font-semibold" style={{ color: teamInk(t) }}>{t}</span>
                 </React.Fragment>
               ))}{" "}
-              · best <span className="tabular-nums text-stone-600">{p.bestVa.toFixed(1)}</span>
+              · best <span className="tabular-nums text-stone-600">{fmtNum(p.bestVa, 1)}</span>
             </span>
           </button>
           );
@@ -1066,14 +1066,14 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
                   className={`w-6 text-right tabular-nums cursor-pointer ${gArmed || minGames === s.gp ? "hover:text-stone-900 hover:underline" : ""} ${minGames === s.gp ? "font-semibold text-stone-900" : gArmed ? "text-stone-700 underline decoration-dotted" : "text-stone-500"}`}
                   aria-label={gArmed ? `Filter to seasons with at least ${fmtG(s.gp)} games` : `${fmtG(s.gp)} games (tap the G header to enable filtering)`}
                 >{fmtG(s.gp)}</button>
-                <span className="hidden sm:block w-8 text-right tabular-nums font-bold text-stone-900">{(s.pts / gp).toFixed(1)}</span>
-                <span className={`hidden sm:block w-9 text-right tabular-nums font-semibold ${eff / gp < 0 ? "text-red-600" : "text-stone-700"}`}>{(eff / gp).toFixed(1)}</span>
-                <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{((s.drb + s.orb) / gp).toFixed(1)}</span>
-                <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{(s.ast / gp).toFixed(1)}</span>
-                <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{(s.stl / gp).toFixed(1)}</span>
-                <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{(s.blk / gp).toFixed(1)}</span>
-                <span className={`w-14 text-right tabular-nums font-bold ${rowVa < 0 ? "text-red-600" : "text-stone-900"}`}>{rowVa.toFixed(1)}</span>
-                <span className={`w-11 text-right tabular-nums ${rowVaPerG < 0 ? "text-red-600" : "text-stone-700"}`}>{rowVaPerG.toFixed(2)}</span>
+                <span className="hidden sm:block w-8 text-right tabular-nums font-bold text-stone-900">{fmtNum(s.pts / gp, 1)}</span>
+                <span className={`hidden sm:block w-9 text-right tabular-nums font-semibold ${eff / gp < 0 ? "text-red-600" : "text-stone-700"}`}>{fmtNum(eff / gp, 1)}</span>
+                <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{fmtNum((s.drb + s.orb) / gp, 1)}</span>
+                <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{fmtNum(s.ast / gp, 1)}</span>
+                <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{fmtNum(s.stl / gp, 1)}</span>
+                <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{fmtNum(s.blk / gp, 1)}</span>
+                <span className={`w-14 text-right tabular-nums font-bold ${rowVa < 0 ? "text-red-600" : "text-stone-900"}`}>{fmtNum(rowVa, 1)}</span>
+                <span className={`w-11 text-right tabular-nums ${rowVaPerG < 0 ? "text-red-600" : "text-stone-700"}`}>{fmtNum(rowVaPerG, 2)}</span>
               </div>
               {/* Below replacement: a light rule down the season's right edge.
                   Last in the row so it paints over the open-row wash rather
