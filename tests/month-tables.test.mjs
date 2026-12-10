@@ -109,6 +109,7 @@ test("a player's recent games: the last ten, his season by month, and a short ru
   }
   const dates = r.recent.map((g) => g.date);
   assert.deepEqual(dates, [...dates].sort());
+  assert.equal(r.total, total(regular.name), "out of his season so far");
 
   // Fifteen or twenty in place of ten: the same games, further back.
   for (const count of [15, 20]) {
@@ -123,6 +124,7 @@ test("a player's recent games: the last ten, his season by month, and a short ru
   assert.deepEqual(jan.bars.map((b) => b.label), ["Oct", "Nov", "Dec", "Jan"]);
   assert.ok(jan.recent.every((g) => g.date <= "2025-01-31"));
   assert.ok(jan.recent.at(-1).date >= "2025-01-20", "up to the end of the month");
+  assert.equal(jan.total, jan.bars.reduce((n, b) => n + b.games.length, 0), "his season through January");
 
   // Fewer than ten in the season's last two months: those are the last bar,
   // and the line is nine games with one gap where the two months begin.

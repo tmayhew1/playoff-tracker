@@ -442,6 +442,7 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
                         onNext={i < visible.length - 1 ? () => openRow(visible[i + 1].name) : undefined}
                         onOpenGame={onOpenGame ? (ctx) => onOpenGame({ date: ctx.date, team: ctx.team, name: p.name }) : null}
                         monthMarks={recentCard && !other ? monthMarks(recent.line) : null}
+                        gamesOf={recentCard && !other ? recent.total : null}
                       />
                     )}
                   </div>

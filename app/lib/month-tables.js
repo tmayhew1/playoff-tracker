@@ -200,7 +200,7 @@ export function recentGames(season, allMonths, lga, name, { today = new Date().t
       title: `${m.label} ${m.key.slice(0, 4)}`,
       games: games.filter((g) => g.date.startsWith(m.key)),
     }));
-  return { recent, bars, line, short };
+  return { recent, bars, line, short, total: games.length };
 }
 
 // The count a recent card's heading moves to when tapped: the next in
