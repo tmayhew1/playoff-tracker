@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef } from "react";
 import { shootProfileVec } from "../scoring";
-import { GOLD, GOLD_BG, compName, normalizeName, seasonTag, shortName, teamColor, teamInk } from "../lib/format";
+import { GOLD, GOLD_BG, compName, fmtNum, normalizeName, seasonTag, shortName, teamColor, teamInk } from "../lib/format";
 import { aggregateSeasons, careerDebuts, careerStageCenter, careerStageFactor, careerStageLabel, careerStageOf, matchCareerYears, similarRuns } from "../lib/multi-season";
 import { perGameVAVec, tunnelBreak, vaComposition } from "../lib/va";
 import { useRowLga } from "../lib/va-mode";
@@ -355,7 +355,7 @@ export function ComparePicker({ context, self = null, onPick, onCancel }) {
               className="w-full flex items-baseline justify-between gap-2 px-1 py-1 border-b border-stone-100 last:border-0 text-left hover:bg-stone-50"
             >
               <span className="font-semibold text-stone-800">{pl.name}</span>
-              <span className="text-[9px] text-stone-400">{pl.seasons.length} seasons · best <span className="tabular-nums text-stone-600">{pl.bestVa.toFixed(1)}</span></span>
+              <span className="text-[9px] text-stone-400">{pl.seasons.length} seasons · best <span className="tabular-nums text-stone-600">{fmtNum(pl.bestVa, 1)}</span></span>
             </button>
           ))}
         </>
@@ -381,7 +381,7 @@ export function ComparePicker({ context, self = null, onPick, onCancel }) {
                   className={`px-1.5 py-0.5 border tabular-nums ${isSelf ? "border-stone-200 bg-stone-50 text-stone-300 cursor-not-allowed" : "border-stone-300 hover:border-amber-500 hover:bg-amber-50"}`}
                   style={isSelf ? undefined : { color: teamInk(s.team) }}
                 >
-                  {seasonTag(s.season)} {s.team} <span className={isSelf ? "text-stone-300" : "text-stone-500"}>{(s.vaPerG ?? 0).toFixed(1)}/G</span>
+                  {seasonTag(s.season)} {s.team} <span className={isSelf ? "text-stone-300" : "text-stone-500"}>{fmtNum(s.vaPerG ?? 0, 1)}/G</span>
                 </button>
               );
             })}
@@ -699,7 +699,7 @@ export function MultiComparePicker({ context, self = null, selfRow = null, onPic
                               style={isBest ? { backgroundColor: GOLD_BG, borderColor: GOLD } : undefined}
                               title={[
                                 `${run.player.name} ${run.span}`, run.team,
-                                `${run.gp} G`, `${run.va.toFixed(1)} VA`,
+                                `${run.gp} G`, `${fmtNum(run.va, 1)} VA`,
                                 `${pct}% ${COMP_METRIC_WORD.impsim}`,
                                 note,
                                 isBest ? "best match" : null,
@@ -732,7 +732,7 @@ export function MultiComparePicker({ context, self = null, selfRow = null, onPic
                 className="w-full flex items-baseline justify-between gap-2 px-1 py-1 border-b border-stone-100 last:border-0 text-left hover:bg-stone-50"
               >
                 <span className="font-semibold text-stone-800">{pl.name}</span>
-                <span className="text-[9px] text-stone-400">{pl.seasons.length} seasons · best <span className="tabular-nums text-stone-600">{pl.bestVa.toFixed(1)}</span></span>
+                <span className="text-[9px] text-stone-400">{pl.seasons.length} seasons · best <span className="tabular-nums text-stone-600">{fmtNum(pl.bestVa, 1)}</span></span>
               </button>
             ))
           )}
@@ -759,7 +759,7 @@ export function MultiComparePicker({ context, self = null, selfRow = null, onPic
                     : { backgroundColor: "#fff", borderColor: "#d6d3d1", color: "#a8a29e" }}
                 >
                   <span aria-hidden className="text-[9px] leading-none">{on ? "◼" : "⬜"}</span>
-                  {seasonTag(s.season)} {s.team} <span className={on ? "text-stone-500" : "text-stone-300"}>{(s.vaPerG ?? 0).toFixed(1)}/G</span>
+                  {seasonTag(s.season)} {s.team} <span className={on ? "text-stone-500" : "text-stone-300"}>{fmtNum(s.vaPerG ?? 0, 1)}/G</span>
                 </button>
               );
             })}
@@ -768,7 +768,7 @@ export function MultiComparePicker({ context, self = null, selfRow = null, onPic
             <span className="text-[9px] text-stone-500 tabular-nums min-w-0 truncate">
               {chosen.length === 0
                 ? "Pick at least one season"
-                : <>{chosen.length} season{chosen.length === 1 ? "" : "s"} · {chosen.reduce((n, s) => n + (s.gp || 0), 0)} G · <span className="font-semibold">{chosen.reduce((n, s) => n + (s.va || 0), 0).toFixed(1)}</span> VA</>}
+                : <>{chosen.length} season{chosen.length === 1 ? "" : "s"} · {chosen.reduce((n, s) => n + (s.gp || 0), 0)} G · <span className="font-semibold">{fmtNum(chosen.reduce((n, s) => n + (s.va || 0), 0), 1)}</span> VA</>}
             </span>
             {(modeOk(sel, "year") || modeOk(sel, "same")) && (
               // Wears the /G switch's shape — same size, same weighting — since

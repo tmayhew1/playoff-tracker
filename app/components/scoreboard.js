@@ -1,7 +1,7 @@
 "use client";
 
 import { TEAMS } from "../teams";
-import { ownerBg, ownerColor, ownerDot, teamColor, withAlpha } from "../lib/format";
+import { fmtNum, ownerBg, ownerColor, ownerDot, teamColor, withAlpha } from "../lib/format";
 import { ordinal } from "../lib/team-context";
 
 
@@ -59,13 +59,13 @@ export function ScoreCard({ owner, total, projectedTotal, realProjectedTotal, wh
       {hasRealProjection && (
         <div className="mt-2 pt-2 border-t border-stone-200">
           <div className="text-[9px] uppercase tracking-widest text-stone-500">Projected</div>
-          <div className={`text-lg font-bold tabular-nums ${ownerColor(owner)}`}>{realProj.toFixed(2)}</div>
+          <div className={`text-lg font-bold tabular-nums ${ownerColor(owner)}`}>{fmtNum(realProj, 2)}</div>
         </div>
       )}
       {hasWhatIf && (
         <div className="mt-1">
           <div className="text-[9px] uppercase tracking-widest text-stone-400">What If?</div>
-          <div className="text-sm font-semibold tabular-nums text-stone-500">+{whatIfTotal.toFixed(2)}</div>
+          <div className="text-sm font-semibold tabular-nums text-stone-500">+{fmtNum(whatIfTotal, 2)}</div>
         </div>
       )}
     </ScoreFrame>
@@ -210,7 +210,7 @@ export function ProjectionList({ projections, owner, label, muted }) {
               <div className="text-[10px] text-stone-500 uppercase tracking-wider">{item.round} · {item.gamesWon}/4 vs ({item.opp.seed}) {item.opp.name}</div>
             </div>
             <div className="text-right ml-2 tabular-nums">
-              <div className={`font-bold text-sm ${muted ? "text-stone-600" : ownerColor(owner)}`}>{item.projected.toFixed(2)}</div>
+              <div className={`font-bold text-sm ${muted ? "text-stone-600" : ownerColor(owner)}`}>{fmtNum(item.projected, 2)}</div>
               <div className="text-[9px] text-stone-500">of {item.total}</div>
             </div>
           </div>

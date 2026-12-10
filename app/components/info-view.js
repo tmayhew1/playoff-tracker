@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { LGA, VOLUME_CREDIT, USG_FTA_W } from "../scoring";
-import { timeAgo } from "../lib/format";
+import { fmtNum, timeAgo } from "../lib/format";
 import { buildScoped } from "../lib/fetch-cache";
 
 
@@ -77,7 +77,7 @@ export function InfoView() {
 
   const refreshed = status?.lastRefresh ? new Date(status.lastRefresh) : null;
 
-  const fmt = (v, d = 3) => (v ?? 0).toFixed(d);
+  const fmt = (v, d = 3) => fmtNum(v ?? 0, d);
   const SCORING = [
     { label: "Scoring volume", f: `( PTS/min − ${fmt(LGA.laPTSperM)} ) × min` },
     { label: "3-pt shooting", f: `3 × ( 3PM/3PA − ${fmt(LGA.la3P)} ) × 3PA` },

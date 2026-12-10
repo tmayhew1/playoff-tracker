@@ -1,7 +1,7 @@
 "use client";
 
 import { valueAddByCategory } from "../scoring";
-import { normalizeName } from "./format";
+import { fmtNum, normalizeName } from "./format";
 
 
 // Fixed display order for the breakdown rows. Partition dividers go AFTER
@@ -82,7 +82,7 @@ export function catRateLabel(r, key, rateMode) {
     // stats: divide by games (perG) or minutes/36 (per36). The percentage is
     // scale-invariant, so it's unchanged.
     const div = rateMode === "perG" ? (r.gp || 1) : ((r.mp || 1) / 36);
-    return `${(m / div).toFixed(1)}/${(a / div).toFixed(1)} (${a > 0 ? ((m / a) * 100).toFixed(1) : "0.0"}%)`;
+    return `${fmtNum(m / div, 1)}/${fmtNum(a / div, 1)} (${a > 0 ? fmtNum((m / a) * 100, 1) : "0.0"}%)`;
   }
   const [statOf, tag] = GROUP_STAT[key] || [];
   const v = statOf ? statOf(r) : (r[CAT_COUNTING[key][0]] || 0);
@@ -90,8 +90,8 @@ export function catRateLabel(r, key, rateMode) {
   // "total": the raw season (or postseason) count, no divisor.
   if (rateMode === "total") return `${v} ${t}`;
   return rateMode === "perG"
-    ? `${(v / (r.gp || 1)).toFixed(1)} ${t}/G`
-    : `${((v / (r.mp || 1)) * 36).toFixed(1)} ${t}/36`;
+    ? `${fmtNum(v / (r.gp || 1), 1)} ${t}/G`
+    : `${fmtNum((v / (r.mp || 1)) * 36, 1)} ${t}/36`;
 }
 
 // Total category (or group) VA for one stat line.

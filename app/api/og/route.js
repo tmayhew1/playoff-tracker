@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { shareSummary, sign } from "../_lib/share-card";
 import { parseShareParams } from "../../lib/share-params";
-import { compareColor, teamColor } from "../../lib/format";
+import { compareColor, fmtNum, teamColor } from "../../lib/format";
 
 export const runtime = "nodejs";
 
@@ -135,7 +135,7 @@ function PlayerCard({ a, career = null, usg }) {
               {sign(career ? career.va : a.va)}
             </span>
             <span style={{ fontSize: 24, color: INK, marginTop: 10 }}>
-              {career ? `Best ${sign(a.va)} · ${sign(a.vaPerG, 2)} VA/G` : (a.run ? `${sign(a.vaPerG, 2)} VA/G · ${a.seasonCount} seasons` : `${sign(a.vaPerG, 2)} VA/G · #${a.rank} of ${a.of}`)}
+              {career ? `Best ${sign(a.va)} · ${sign(a.vaPerG, 2)} VA/G` : (a.run ? `${sign(a.vaPerG, 2)} VA/G · ${a.seasonCount} seasons` : `${sign(a.vaPerG, 2)} VA/G · #${fmtNum(a.rank)} of ${fmtNum(a.of)}`)}
             </span>
           </div>
         </div>

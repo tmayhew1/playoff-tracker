@@ -7,6 +7,7 @@ import { anchorCLI, gameWeight, rsCLI, seriesGameWeight, ALPHA_DEFAULT, OMEGA_DE
 import { PEAK_SEASONS_DEFAULT } from "../lib/legacy";
 import { positionChips, positionParent } from "../lib/positions";
 import { usePlayerArm } from "../lib/player-nav";
+import { fmtNum } from "../lib/format";
 
 
 // The all-time board. Legacy is deliberately TWO numbers rather than one
@@ -25,11 +26,11 @@ import { usePlayerArm } from "../lib/player-nav";
 // MVP scope: the board at the default dials. The route already answers for any
 // alpha/omega, so exposing them is a slider away.
 
-const fmt0 = (n) => Math.round(n).toLocaleString("en-US");
+const fmt0 = (n) => fmtNum(n, 0);
 // Big numbers don't need a decimal and can't spare the width on a phone; small
 // ones are unreadable without it (a 4.0 season and a 4.4 season are not the
 // same season).
-const fmtN = (n) => (Math.abs(n) >= 100 ? fmt0(n) : n.toFixed(1));
+const fmtN = (n) => (Math.abs(n) >= 100 ? fmt0(n) : fmtNum(n, 1));
 
 // The season table's columns. Two of them — the weight a season earned and the
 // weighted product — went out with the fold: a season contributes its LVA and
@@ -99,7 +100,7 @@ function CareerBar({ segments, pct }) {
           key={t.team}
           className="h-full"
           style={{ width: `${pct * t.share}%`, backgroundColor: barColor(t.team) }}
-          title={`${t.team} · ${t.seasons} season${t.seasons === 1 ? "" : "s"} · ${(t.share * 100).toFixed(0)}% of the bar`}
+          title={`${t.team} · ${t.seasons} season${t.seasons === 1 ? "" : "s"} · ${fmtNum(t.share * 100, 0)}% of the bar`}
         />
       )) : (
         // Nothing positive to split — a career that nets out at or below zero
@@ -151,8 +152,8 @@ function CareerSeasons({ p, segments, onGoToLeaderboard }) {
       <div className="grid grid-cols-3 gap-x-2 py-2 text-center">
         {[
           ["Legacy", fmt0(p.total)],
-          ["Peak/G", p.peak.toFixed(1)],
-          ["Raw/G", p.peakRaw.toFixed(1)],
+          ["Peak/G", fmtNum(p.peak, 1)],
+          ["Raw/G", fmtNum(p.peakRaw, 1)],
         ].map(([label, value]) => (
           <div key={label}>
             <div className="text-[9px] uppercase tracking-wider text-stone-400">{label}</div>
@@ -316,15 +317,15 @@ function StatStrip({ stats, compareTo, action, note }) {
             <div key={label} className="text-center">
               <div className="text-[8px] uppercase tracking-wider text-stone-400">{label}</div>
               <div className="text-[11px] font-semibold text-stone-800 tabular-nums leading-tight">
-                {v == null ? "—" : v.toFixed(key.endsWith("%") || cat === "2-Pointers" || cat === "3-Pointers" || cat === "Free Throws" ? 1 : 1)}
+                {v == null ? "—" : fmtNum(v, key.endsWith("%") || cat === "2-Pointers" || cat === "3-Pointers" || cat === "Free Throws" ? 1 : 1)}
               </div>
               <div
                 className={`text-[9px] tabular-nums leading-tight ${
                   va == null ? "text-stone-300"
                     : va < 0 ? "text-red-600" : "text-stone-500"}`}
-                title={trend ? `${label}: worth ${phrase} in the playoffs (${va.toFixed(VA_DP)}) as in the regular season (${prior.toFixed(VA_DP)})` : undefined}
+                title={trend ? `${label}: worth ${phrase} in the playoffs (${fmtNum(va, VA_DP)}) as in the regular season (${fmtNum(prior, VA_DP)})` : undefined}
               >
-                {va == null ? "·" : (va > 0 ? "+" : "") + va.toFixed(VA_DP)}
+                {va == null ? "·" : (va > 0 ? "+" : "") + fmtNum(va, VA_DP)}
                 {/* Grey whichever way it points. The number beside it is already
                     red when the category cost him points, and a second colour
                     saying something else about the same figure would read as
@@ -385,7 +386,7 @@ function SeasonPanel({ slug, season, onGoToLeaderboard }) {
             {/* Where the run sits among every postseason run on record — the
                 one number here that is about the field rather than about this
                 career. */}
-            Playoffs · {po.games} games{d.run.rank ? ` · #${d.run.rank.toLocaleString()} all time` : ""}
+            Playoffs · {po.games} games{d.run.rank ? ` · #${fmtNum(d.run.rank)} all time` : ""}
           </div>
           {/* Drawn against the regular season below it wherever there is one:
               each playoff VA carries an arrow saying whether that part of his
@@ -451,9 +452,9 @@ function SeasonPanel({ slug, season, onGoToLeaderboard }) {
                     {" · "}{g.fgm}/{g.fga}{g.fta ? ` ${g.ftm}/${g.fta}ft` : ""}
                     {" · "}{Math.round(g.mp)}m
                   </span>
-                  <span className={`text-right tabular-nums ${g.va < 0 ? "text-red-600" : "text-stone-600"}`}>{g.va.toFixed(1)}</span>
-                  <span className="text-right tabular-nums text-stone-400">{g.weight.toFixed(2)}</span>
-                  <span className={`text-right tabular-nums font-bold ${down ? "text-red-600" : "text-stone-900"}`}>{g.contribution.toFixed(0)}</span>
+                  <span className={`text-right tabular-nums ${g.va < 0 ? "text-red-600" : "text-stone-600"}`}>{fmtNum(g.va, 1)}</span>
+                  <span className="text-right tabular-nums text-stone-400">{fmtNum(g.weight, 2)}</span>
+                  <span className={`text-right tabular-nums font-bold ${down ? "text-red-600" : "text-stone-900"}`}>{fmtNum(g.contribution, 0)}</span>
                 </div>
                 <div className="h-1 mt-1 bg-stone-200/60 rounded-sm overflow-hidden">
                   <div className={`h-full rounded-sm ${down ? "bg-red-500" : "bg-stone-900"}`}
@@ -587,7 +588,7 @@ function CareersBoard({ onGoToLeaderboard }) {
   return (
     <div>
       <div className="text-[10px] uppercase tracking-widest text-stone-500 mb-3">
-        {data.firstSeason}–{data.lastSeason} · {data.qualified.toLocaleString()} careers qualified
+        {data.firstSeason}–{data.lastSeason} · {fmtNum(data.qualified)} careers qualified
       </div>
 
       <p className="text-[11px] text-stone-600 leading-relaxed mb-3">
@@ -647,8 +648,8 @@ function CareersBoard({ onGoToLeaderboard }) {
         {(query.trim() || pos) && (
           <span
             className="ml-auto shrink-0 text-[10px] text-stone-400 tabular-nums whitespace-nowrap"
-            title={`${total.toLocaleString()} of ${data.qualified.toLocaleString()} qualified careers match`}
-          >{total.toLocaleString()}</span>
+            title={`${fmtNum(total)} of ${fmtNum(data.qualified)} qualified careers match`}
+          >{fmtNum(total)}</span>
         )}
       </div>
 
@@ -686,7 +687,7 @@ function CareersBoard({ onGoToLeaderboard }) {
             >
               {/* The rank the server assigned in the sorted order, not the row's
                   position in whatever has been paged in so far. */}
-              <span className="text-[10px] tabular-nums text-stone-400">{p.rank.toLocaleString()}</span>
+              <span className="text-[10px] tabular-nums text-stone-400">{fmtNum(p.rank)}</span>
               <span className="min-w-0">
                 <span className="font-semibold text-stone-800 block truncate">
                   <span className="text-stone-400 text-[9px] mr-1">{isOpen ? "▾" : "▸"}</span>
@@ -698,7 +699,7 @@ function CareersBoard({ onGoToLeaderboard }) {
               </span>
               <span className="text-right tabular-nums text-stone-600">{p.seasonCount}</span>
               <span className={`text-right tabular-nums font-bold ${sortKey === "total" ? "text-stone-900" : "text-stone-500"}`}>{fmt0(p.total)}</span>
-              <span className={`text-right tabular-nums ${sortKey === "peak" ? "text-stone-900 font-bold" : "text-stone-500"}`}>{p.peak.toFixed(1)}</span>
+              <span className={`text-right tabular-nums ${sortKey === "peak" ? "text-stone-900 font-bold" : "text-stone-500"}`}>{fmtNum(p.peak, 1)}</span>
             </button>
             <div className={`px-2 pt-1 ${isOpen ? "pb-2" : "pb-1.5"}`}>
               <CareerBar segments={segments} pct={Math.max(0, ((p[sortKey] ?? 0) / max) * 100)} />
@@ -722,14 +723,14 @@ function CareersBoard({ onGoToLeaderboard }) {
         >
           {loading
             ? "Loading…"
-            : `Show more · ${shown.length.toLocaleString()} of ${total.toLocaleString()}`}
+            : `Show more · ${fmtNum(shown.length)} of ${fmtNum(total)}`}
         </button>
       ) : (
         shown.length > 0 && (
           <div className="text-[10px] text-stone-400 italic mt-2 text-center">
             {query.trim()
-              ? `All ${total.toLocaleString()} matching careers shown.`
-              : `All ${total.toLocaleString()} qualifying careers shown.`}
+              ? `All ${fmtNum(total)} matching careers shown.`
+              : `All ${fmtNum(total)} qualifying careers shown.`}
           </div>
         )
       )}
@@ -815,7 +816,7 @@ function LegacyInfo({ dials }) {
                 style={{ width: `${(r.value / ladderMax) * 100}%` }}
               />
             </span>
-            <span className="text-[10px] font-bold tabular-nums text-stone-900">{r.value.toFixed(2)}</span>
+            <span className="text-[10px] font-bold tabular-nums text-stone-900">{fmtNum(r.value, 2)}</span>
           </div>
         ))}
       </div>
@@ -839,8 +840,8 @@ function LegacyInfo({ dials }) {
               const lost = seriesGameWeight(ra, 4, n, alpha, n - 4, omega);
               return (
                 <span key={n} className={`text-center py-1 leading-tight ${shadeFor(won)}`}>
-                  <span className="block text-[10px] font-bold tabular-nums">{won.toFixed(2)}</span>
-                  <span className="block text-[8px] tabular-nums opacity-60">{lost.toFixed(2)}</span>
+                  <span className="block text-[10px] font-bold tabular-nums">{fmtNum(won, 2)}</span>
+                  <span className="block text-[8px] tabular-nums opacity-60">{fmtNum(lost, 2)}</span>
                 </span>
               );
             })}
@@ -858,7 +859,7 @@ function LegacyInfo({ dials }) {
       <p className="mb-2">
         Priced the same way. A whole winter plays for a playoff berth, which under the same
         coin is <span className="font-semibold">one sixteenth of a title</span>; spread across
-        82 games that comes to <span className="font-bold tabular-nums text-stone-900">{rsW.toFixed(2)}</span> a
+        82 games that comes to <span className="font-bold tabular-nums text-stone-900">{fmtNum(rsW, 2)}</span> a
         night — about a seventh of a playoff opener, and a twenty-ninth of a Finals game closed
         out in four.
       </p>

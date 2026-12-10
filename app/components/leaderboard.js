@@ -6,7 +6,7 @@ import { combinedLga, valueAddParts, ZONES, zoneGames, zoneMinutes } from "../sc
 import { VABreakdown, VACategoryBreakdown } from "./va-breakdown";
 import { defVAInfo, useDefRatings } from "../lib/defense";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { GOLD, NEGATIVE_EDGE, fmtG, normalizeName, splitName, teamColor, teamInk, withAlpha } from "../lib/format";
+import { GOLD, NEGATIVE_EDGE, fmtG, fmtNum, normalizeName, splitName, teamColor, teamInk, withAlpha } from "../lib/format";
 import { buildScopePools, findIndexPlayer } from "../lib/players";
 import { lgaScopeFor, usgAdjRows, useSeasonLga, useUsgAdjIndex, useVAMode } from "../lib/va-mode";
 import { AdvancedSettingsButton } from "./advanced-settings";
@@ -819,14 +819,14 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
                   aria-label={gArmed ? `Filter to players with at least ${fmtG(p.gp)} games` : `${fmtG(p.gp)} games${p.live ? ", one in progress" : ""} (tap the G header to enable filtering)`}
                 >{fmtG(p.gp)}</button>
               </span>
-              <span className="hidden sm:block w-8 text-right tabular-nums font-bold text-stone-900">{(p.pts / p.gp).toFixed(1)}</span>
-              <span className={`hidden sm:block w-9 text-right tabular-nums font-semibold ${p.eff / p.gp < 0 ? "text-red-600" : "text-stone-700"}`}>{(p.eff / p.gp).toFixed(1)}</span>
-              <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{(p.reb / p.gp).toFixed(1)}</span>
-              <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{(p.ast / p.gp).toFixed(1)}</span>
-              <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{(p.stl / p.gp).toFixed(1)}</span>
-              <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{(p.blk / p.gp).toFixed(1)}</span>
-              <span className={`w-11 sm:w-14 text-right tabular-nums font-bold ${rowVa < 0 ? "text-red-600" : "text-stone-900"}`}>{rowVa.toFixed(1)}</span>
-              <span className={`w-10 sm:w-11 text-right tabular-nums ${vaPerG < 0 ? "text-red-600" : "text-stone-700"}`}>{vaPerG.toFixed(2)}</span>
+              <span className="hidden sm:block w-8 text-right tabular-nums font-bold text-stone-900">{fmtNum(p.pts / p.gp, 1)}</span>
+              <span className={`hidden sm:block w-9 text-right tabular-nums font-semibold ${p.eff / p.gp < 0 ? "text-red-600" : "text-stone-700"}`}>{fmtNum(p.eff / p.gp, 1)}</span>
+              <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{fmtNum(p.reb / p.gp, 1)}</span>
+              <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{fmtNum(p.ast / p.gp, 1)}</span>
+              <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{fmtNum(p.stl / p.gp, 1)}</span>
+              <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{fmtNum(p.blk / p.gp, 1)}</span>
+              <span className={`w-11 sm:w-14 text-right tabular-nums font-bold ${rowVa < 0 ? "text-red-600" : "text-stone-900"}`}>{fmtNum(rowVa, 1)}</span>
+              <span className={`w-10 sm:w-11 text-right tabular-nums ${vaPerG < 0 ? "text-red-600" : "text-stone-700"}`}>{fmtNum(vaPerG, 2)}</span>
               </div>
               {/* Below replacement: a light rule down the row's right edge.
                   Last in the row so it paints over the open-row wash rather

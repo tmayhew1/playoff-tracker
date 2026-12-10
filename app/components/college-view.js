@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { VACategoryBreakdown } from "./va-breakdown";
-import { normalizeName } from "../lib/format";
+import { fmtNum, normalizeName } from "../lib/format";
 import { buildScoped } from "../lib/fetch-cache";
 import { usePlayerArm } from "../lib/player-nav";
 
@@ -62,7 +62,7 @@ export function CollegeView() {
       <div className="mb-3">
         <h2 className="headline text-stone-900">Top College Players</h2>
         <div className="text-[10px] uppercase tracking-widest text-stone-500 mt-0.5">
-          {data.season} men’s D-I{data.playerPool ? ` · ${data.playerPool.toLocaleString()} players` : ""}
+          {data.season} men’s D-I{data.playerPool ? ` · ${fmtNum(data.playerPool)} players` : ""}
         </div>
       </div>
 
@@ -125,8 +125,8 @@ export function CollegeView() {
                 >{p.school}</button>
               </span>
               <span className="text-right tabular-nums text-stone-600">{p.gp ?? 0}</span>
-              <span className={`text-right tabular-nums font-bold ${sortMode === "va" ? "text-stone-900" : "text-stone-500"} ${p.va < 0 ? "text-red-600" : ""}`}>{(p.va ?? 0).toFixed(1)}</span>
-              <span className={`text-right tabular-nums ${sortMode === "vaPerG" ? "text-stone-900 font-bold" : "text-stone-500"}`}>{(p.vaPerG ?? 0).toFixed(1)}</span>
+              <span className={`text-right tabular-nums font-bold ${sortMode === "va" ? "text-stone-900" : "text-stone-500"} ${p.va < 0 ? "text-red-600" : ""}`}>{fmtNum(p.va ?? 0, 1)}</span>
+              <span className={`text-right tabular-nums ${sortMode === "vaPerG" ? "text-stone-900 font-bold" : "text-stone-500"}`}>{fmtNum(p.vaPerG ?? 0, 1)}</span>
             </div>
             <div className="px-2 pt-1 pb-1.5">
               <div className="h-1 bg-stone-100 rounded-sm overflow-hidden">

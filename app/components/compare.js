@@ -3,7 +3,7 @@
 import React, { useCallback, useState, useMemo, useEffect, useRef } from "react";
 import { USG_FTA_W, ZONES, possUsed, zoneShotValue, hasZoneData, zoneGames } from "../scoring";
 import { defVAInfo } from "../lib/defense";
-import { GOLD, GOLD_BG, comparePalette, formatPercentile, normalizeName, seasonTag, shortName, teamColor, withAlpha } from "../lib/format";
+import { GOLD, GOLD_BG, comparePalette, fmtNum, formatPercentile, normalizeName, seasonTag, shortName, teamColor, withAlpha } from "../lib/format";
 import { useGatedGo } from "../lib/gated-go";
 import { aggregateSeasons, rowSeasonLabel, seasonSpanLabel } from "../lib/multi-season";
 import { CAT_COUNTING, CAT_SHOOTING, CAT_SHORT, GROUP_STAT, SHOT_ATT_PER_G, VA_CATEGORY_ORDER, VA_GROUPS, catRateLabel, catVATotal } from "../lib/va";
@@ -131,21 +131,21 @@ export function compareStatRows(a, b, key, lgaA, lgaB) {
     const t = CAT_SHORT[key]; // 2P / 3P / FT
     const [am, aa] = CAT_SHOOTING[key](a), [bm, ba] = CAT_SHOOTING[key](b);
     const agp = a.gp || 1, bgp = b.gp || 1;
-    push(`${t}M/${t}A`, `${(am / agp).toFixed(1)}/${(aa / agp).toFixed(1)}`,
-      `${(bm / bgp).toFixed(1)}/${(ba / bgp).toFixed(1)}`, am / agp, bm / bgp);
-    push(`${t}%`, `${aa > 0 ? ((am / aa) * 100).toFixed(1) : "0.0"}%`,
-      `${ba > 0 ? ((bm / ba) * 100).toFixed(1) : "0.0"}%`, aa > 0 ? am / aa : 0, ba > 0 ? bm / ba : 0);
-    push(`TOT ${t}M`, String(Math.round(am)), String(Math.round(bm)), am, bm);
+    push(`${t}M/${t}A`, `${fmtNum(am / agp, 1)}/${fmtNum(aa / agp, 1)}`,
+      `${fmtNum(bm / bgp, 1)}/${fmtNum(ba / bgp, 1)}`, am / agp, bm / bgp);
+    push(`${t}%`, `${aa > 0 ? fmtNum((am / aa) * 100, 1) : "0.0"}%`,
+      `${ba > 0 ? fmtNum((bm / ba) * 100, 1) : "0.0"}%`, aa > 0 ? am / aa : 0, ba > 0 ? bm / ba : 0);
+    push(`TOT ${t}M`, fmtNum(am), fmtNum(bm), am, bm);
     // Shot-distance zone breakdown, under the 2-Pointers card only: per-game
     // made/att (FG%) plus that zone's points of value PER GAME vs. its own
     // season's league zone FG% — matches the M/A row above (already
     // per-game) and every other VA figure in this panel, so a longer
     // sample size never inflates a zone's apparent value.
     if (key === "2-Pointers" && hasZoneData(a) && hasZoneData(b) && lgaA?.zoneFG && lgaB?.zoneFG) {
-      const sgn1 = (v) => (v > 0 ? "+" : "") + v.toFixed(1);
+      const sgn1 = (v) => (v > 0 ? "+" : "") + fmtNum(v, 1);
       const zoneDisp = (m, att, val) => (
         <>
-          {`${m.toFixed(1)}/${att.toFixed(1)} (${att > 0 ? ((m / att) * 100).toFixed(1) : "0.0"}%)`}{" "}
+          {`${fmtNum(m, 1)}/${fmtNum(att, 1)} (${att > 0 ? fmtNum((m / att) * 100, 1) : "0.0"}%)`}{" "}
           <span className={val >= 0 ? "text-emerald-600" : "text-red-600"}>{sgn1(val)}</span>
         </>
       );
@@ -169,8 +169,8 @@ export function compareStatRows(a, b, key, lgaA, lgaB) {
   const statOf = CAT_COUNTING[key] ? (r) => (r[CAT_COUNTING[key][0]] || 0) : (GROUP_STAT[key] || [() => 0])[0];
   const av = statOf(a), bv = statOf(b);
   const lower = key === "Turnovers";
-  push(`${tag}/G`, (av / (a.gp || 1)).toFixed(1), (bv / (b.gp || 1)).toFixed(1), av / (a.gp || 1), bv / (b.gp || 1), lower);
-  push(`${tag}/36`, ((av / (a.mp || 1)) * 36).toFixed(1), ((bv / (b.mp || 1)) * 36).toFixed(1), (av / (a.mp || 1)) * 36, (bv / (b.mp || 1)) * 36, lower);
+  push(`${tag}/G`, fmtNum(av / (a.gp || 1), 1), fmtNum(bv / (b.gp || 1), 1), av / (a.gp || 1), bv / (b.gp || 1), lower);
+  push(`${tag}/36`, fmtNum((av / (a.mp || 1)) * 36, 1), fmtNum((bv / (b.mp || 1)) * 36, 1), (av / (a.mp || 1)) * 36, (bv / (b.mp || 1)) * 36, lower);
   // Points only: what the scoring cost in ball. PTS/G and PTS/36 say how much
   // a player scored, POSS/G says how much of the offense it took to do it —
   // the same USG = FGA + 0.475·FTA the usage baseline is fitted on (spec §4.6),
@@ -181,12 +181,12 @@ export function compareStatRows(a, b, key, lgaA, lgaB) {
     const ap = possUsed(a) / (a.gp || 1), bp = possUsed(b) / (b.gp || 1);
     if (ap > 0 || bp > 0) {
       rows.push({
-        label: "POSS/G", a: ap.toFixed(1), b: bp.toFixed(1), win: null,
+        label: "POSS/G", a: fmtNum(ap, 1), b: fmtNum(bp, 1), win: null,
         hint: `Possessions used per game — FGA + ${USG_FTA_W} × FTA, the usage the scoring baseline is fitted on`,
       });
     }
   }
-  push(`TOT ${tag}`, String(Math.round(av)), String(Math.round(bv)), av, bv, lower);
+  push(`TOT ${tag}`, fmtNum(av), fmtNum(bv), av, bv, lower);
   return rows;
 }
 
@@ -575,7 +575,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
 
   // Per-game figures are an order of magnitude smaller than season totals, so
   // they carry a second decimal; totals match the leaderboard's one.
-  const sgn = (v, dp = perGame ? 2 : 1) => (v > 0 ? "+" : "") + v.toFixed(dp);
+  const sgn = (v, dp = perGame ? 2 : 1) => (v > 0 ? "+" : "") + fmtNum(v, dp);
   // The tally sums the four groups, so with D Rating folded into Defense it is
   // a VA+ margin and says so.
   const vaUnit = `${withDef ? "VA+" : "VA"}${perGame ? "/G" : ""}`;
@@ -777,7 +777,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
     // needs the aggregate-aware lookup.
     if (key !== DEF_KEY) return catRateLabel(r, key, rateMode);
     const drtg = defInfoFor(r, lgaX)?.drtg;
-    return drtg == null ? "–" : `${drtg.toFixed(1)} DRTG`;
+    return drtg == null ? "–" : `${fmtNum(drtg, 1)} DRTG`;
   };
 
   // Raw-stats rows for the D Rating card, in the shape compareStatRows returns
@@ -795,9 +795,9 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
       rows.push({ label, a: adisp, b: bdisp, win });
     };
     const none = [null, "–"];
-    const r1 = (v) => v.toFixed(1);
-    const sg1 = (v) => (v > 0 ? "+" : "") + v.toFixed(1);
-    const sg2 = (v) => (v > 0 ? "+" : "") + v.toFixed(2);
+    const r1 = (v) => fmtNum(v, 1);
+    const sg1 = (v) => (v > 0 ? "+" : "") + fmtNum(v, 1);
+    const sg2 = (v) => (v > 0 ? "+" : "") + fmtNum(v, 2);
     const val = (v, disp) => (v == null ? none : [v, disp(v)]);
     // The team defense the rating is measured against: its line, and how far
     // that sits under (green) or over (red) the season's league line. This is
@@ -1026,7 +1026,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
                 if (key !== DEF_KEY) {
                   const avg = catVATotal(a, lgaA, key) / (a.gp || 1);
                   const bvg = catVATotal(b, lgaB, key) / (b.gp || 1);
-                  const sg2 = (v) => (v > 0 ? "+" : "") + v.toFixed(2);
+                  const sg2 = (v) => (v > 0 ? "+" : "") + fmtNum(v, 2);
                   rows.push({ label: "VA/G", a: sg2(avg), b: sg2(bvg), win: avg === bvg ? null : avg > bvg ? "a" : "b" });
                 }
                 // Minutes get their own line whenever either side has them, so
@@ -1049,7 +1049,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
                     <div className="text-[8px] text-stone-400 text-right leading-tight">{rowSeasonLabel(row)} · {formatGames(row.gp)} G</div>
                     {anyMinutes && (
                       <div className="text-[8px] text-stone-400 text-right leading-tight whitespace-nowrap">
-                        {row.mp > 0 ? `${(row.mp / (row.gp || 1)).toFixed(1)} MPG` : " "}
+                        {row.mp > 0 ? `${fmtNum(row.mp / (row.gp || 1), 1)} MPG` : " "}
                       </div>
                     )}
                   </div>

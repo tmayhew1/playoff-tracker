@@ -5,7 +5,7 @@ import {
   LEAGUE_AVERAGES, assistPrice, baselinePts, possUsed, reboundGamma, valueAddByCategory,
 } from "../scoring";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { normalizeName } from "../lib/format";
+import { fmtNum, normalizeName } from "../lib/format";
 import { useIndexWithLiveLines } from "../lib/season-so-far";
 import { useVAMode } from "../lib/va-mode";
 
@@ -28,9 +28,9 @@ const L = ({ children }) => <span className={LEAGUE_CLS}>{children}</span>;
 // A player figure.
 const P = ({ children }) => <span className="text-stone-900 font-semibold">{children}</span>;
 
-const f = (v, d) => (Number.isFinite(v) ? v.toFixed(d) : "—");
+const f = (v, d) => (Number.isFinite(v) ? fmtNum(v, d) : "—");
 const pct = (v) => `${f(v * 100, 1)}%`;
-const signed = (v, d = 1) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}`;
+const signed = (v, d = 1) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmtNum(Math.abs(v), d)}`;
 
 // The latest season with a baked baseline — the one the summary list quotes.
 const LATEST = Object.keys(LEAGUE_AVERAGES).filter((s) => LEAGUE_AVERAGES[s]?.laPTSperM > 0).sort().pop();
@@ -96,39 +96,39 @@ function workedLines(r, lga) {
   const gD = reboundGamma(r.drb, mp, lga, lga.laDRBrate);
   const gO = reboundGamma(r.orb, mp, lga, lga.laORBrate);
   const shot = (made, att, la, mult) => (
-    <>(<P>{att > 0 ? pct(made / att) : "—"}</P> − <L>{pct(la)}</L>) × <P>{att}</P> att{mult > 1 && <> × {mult} pts</>}</>
+    <>(<P>{att > 0 ? pct(made / att) : "—"}</P> − <L>{pct(la)}</L>) × <P>{fmtNum(att)}</P> att{mult > 1 && <> × {mult} pts</>}</>
   );
   const perMin = (n, la) => <>(<P>{f(rate(n), 3)}</P> − <L>{f(la, 3)}</L>) × <P>{f(mp, 1)}</P> min</>;
 
   return [
     {
-      key: "Points", label: "Scoring volume", stat: <>{r.pts} PTS in {f(mp, 1)} min</>,
+      key: "Points", label: "Scoring volume", stat: <>{fmtNum(r.pts)} PTS in {f(mp, 1)} min</>,
       calc: usg
-        ? <><P>{r.pts}</P> PTS − <L>{f(baselinePts(r, lga), 1)}</L> expected for his minutes and <P>{f(possUsed(r), 1)}</P> possessions used</>
+        ? <><P>{fmtNum(r.pts)}</P> PTS − <L>{f(baselinePts(r, lga), 1)}</L> expected for his minutes and <P>{f(possUsed(r), 1)}</P> possessions used</>
         : <>{perMin(r.pts, lga.laPTSperM)}</>,
       note: usg ? "Usage-adjusted scoring is on, so the expected points count the shots and free throws he took as well as his minutes." : null,
     },
-    { key: "3-Pointers", label: "3-pointers", stat: <>{r.tpm}/{r.tpa} 3PT</>, calc: shot(r.tpm, r.tpa, lga.la3P, 3) },
-    { key: "2-Pointers", label: "2-pointers", stat: <>{twoPm}/{twoPa} 2PT</>, calc: shot(twoPm, twoPa, lga.la2P, 2) },
-    { key: "Free Throws", label: "Free throws", stat: <>{r.ftm}/{r.fta} FT</>, calc: shot(r.ftm, r.fta, lga.laFT, 1) },
+    { key: "3-Pointers", label: "3-pointers", stat: <>{fmtNum(r.tpm)}/{fmtNum(r.tpa)} 3PT</>, calc: shot(r.tpm, r.tpa, lga.la3P, 3) },
+    { key: "2-Pointers", label: "2-pointers", stat: <>{fmtNum(twoPm)}/{fmtNum(twoPa)} 2PT</>, calc: shot(twoPm, twoPa, lga.la2P, 2) },
+    { key: "Free Throws", label: "Free throws", stat: <>{fmtNum(r.ftm)}/{fmtNum(r.fta)} FT</>, calc: shot(r.ftm, r.fta, lga.laFT, 1) },
     {
-      key: "Assists", label: "Assists", stat: <>{r.ast} AST</>,
+      key: "Assists", label: "Assists", stat: <>{fmtNum(r.ast)} AST</>,
       calc: <>{perMin(r.ast, lga.laASTperM)} × <L>{f(assistPrice(lga), 3)}</L> pts</>,
     },
-    { key: "Steals", label: "Steals", stat: <>{r.stl} STL</>, calc: <>{perMin(r.stl, lga.laSTLperM)} × <L>{f(pi, 3)}</L> pts</> },
+    { key: "Steals", label: "Steals", stat: <>{fmtNum(r.stl)} STL</>, calc: <>{perMin(r.stl, lga.laSTLperM)} × <L>{f(pi, 3)}</L> pts</> },
     {
-      key: "Blocks", label: "Blocks", stat: <>{r.blk} BLK</>,
+      key: "Blocks", label: "Blocks", stat: <>{fmtNum(r.blk)} BLK</>,
       calc: <>{perMin(r.blk, lga.laBLKperM)} × <L>{f(pi, 3)}</L> pts × <L>{f(lga.laDRBrate, 3)}</L></>,
       note: "The last number is how often the defense recovers a missed shot.",
     },
-    { key: "Turnovers", label: "Turnovers", stat: <>{r.tov} TOV</>, calc: <>−{perMin(r.tov, lga.laTOVperM)} × <L>{f(pi, 3)}</L> pts</> },
+    { key: "Turnovers", label: "Turnovers", stat: <>{fmtNum(r.tov)} TOV</>, calc: <>−{perMin(r.tov, lga.laTOVperM)} × <L>{f(pi, 3)}</L> pts</> },
     {
-      key: "D Rebounds", label: "Def. rebounds", stat: <>{r.drb} DRB</>,
+      key: "D Rebounds", label: "Def. rebounds", stat: <>{fmtNum(r.drb)} DRB</>,
       calc: <>{perMin(r.drb, lga.laDRBperM)} × <P>{f(gD, 2)}</P> × <L>{f(pi, 3)}</L> pts × <L>{f(lga.laORBrate, 3)}</L></>,
       note: <>{f(gD, 2)} is his rebound credit: the bigger his share of the available boards, the more each one is worth. The last number is how often the other team would have kept the ball.</>,
     },
     {
-      key: "O Rebounds", label: "Off. rebounds", stat: <>{r.orb} ORB</>,
+      key: "O Rebounds", label: "Off. rebounds", stat: <>{fmtNum(r.orb)} ORB</>,
       calc: <>{perMin(r.orb, lga.laORBperM)} × <P>{f(gO, 2)}</P> × <L>{f(pi, 3)}</L> pts × <L>{f(lga.laDRBrate, 3)}</L></>,
       note: <>{f(gO, 2)} is his rebound credit. The last number is how often the defense would have had the board.</>,
     },

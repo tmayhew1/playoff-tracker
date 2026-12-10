@@ -6,7 +6,7 @@ import { MonthlyVAChart } from "./charts";
 import { fetchBakedJson } from "../lib/fetch-cache";
 import { monthBoxes, monthMarks, monthRows, peekBoxes, peekMonthly, nextRecentCount, RECENT_COUNTS, recentGames, seasonMonthly } from "../lib/month-tables";
 import { aggregateSnapshots } from "../lib/players";
-import { normalizeName, teamColor, teamInk, withAlpha } from "../lib/format";
+import { fmtNum, normalizeName, teamColor, teamInk, withAlpha } from "../lib/format";
 import { catVATotal } from "../lib/va";
 import { usePlayerArm } from "../lib/player-nav";
 import { scrollBehavior } from "../lib/motion";
@@ -393,12 +393,12 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
                           <span className={arm.nameClass({ name: p.name, slug: p.slug || null })}>{p.name}</span>
                         </span>
                         <span className="w-5 text-right tabular-nums text-stone-500">{p.gp}</span>
-                        <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{p.mpg.toFixed(1)}</span>
-                        <span className="w-8 text-right tabular-nums text-stone-700">{p.ppg.toFixed(1)}</span>
-                        <span className="w-7 text-right tabular-nums text-stone-600">{p.rpg.toFixed(1)}</span>
-                        <span className="w-7 text-right tabular-nums text-stone-600">{p.apg.toFixed(1)}</span>
-                        <span className={`hidden sm:block w-12 text-right tabular-nums ${p.va < 0 ? "text-red-600" : "text-stone-600"}`}>{p.va.toFixed(1)}</span>
-                        <span className={`w-9 text-right tabular-nums font-bold ${p.vapg < 0 ? "text-red-600" : "text-stone-900"}`}>{p.vapg.toFixed(2)}</span>
+                        <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{fmtNum(p.mpg, 1)}</span>
+                        <span className="w-8 text-right tabular-nums text-stone-700">{fmtNum(p.ppg, 1)}</span>
+                        <span className="w-7 text-right tabular-nums text-stone-600">{fmtNum(p.rpg, 1)}</span>
+                        <span className="w-7 text-right tabular-nums text-stone-600">{fmtNum(p.apg, 1)}</span>
+                        <span className={`hidden sm:block w-12 text-right tabular-nums ${p.va < 0 ? "text-red-600" : "text-stone-600"}`}>{fmtNum(p.va, 1)}</span>
+                        <span className={`w-9 text-right tabular-nums font-bold ${p.vapg < 0 ? "text-red-600" : "text-stone-900"}`}>{fmtNum(p.vapg, 2)}</span>
                       </div>
                     </div>
                     {isRecent && !monthly && (

@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { TEAMS } from "../teams";
 import { LGA, valueAddByCategory } from "../scoring";
 import { VABreakdown } from "./va-breakdown";
-import { normalizeName, ownerBadge, teamColor, teamInk, trimFixed, withAlpha } from "../lib/format";
+import { fmtNum, normalizeName, ownerBadge, teamColor, teamInk, trimFixed, withAlpha } from "../lib/format";
 import { getSortedPlayers } from "../lib/players";
 import { gameLeader } from "../lib/leader";
 import { PlayerHeader, usePlayerNav } from "../lib/player-nav";
@@ -89,7 +89,7 @@ export function PlayerRow({ p, rowKey, isExpanded, onToggle, dimTeam, outlined, 
           </>
         )}
         <span className={`tabular-nums w-8 text-right font-semibold ${v < 0 ? "text-red-600" : v > 0 ? "text-stone-900" : "text-stone-400"}`}>
-          {c ? trimFixed(v, 1) : v.toFixed(1)}
+          {c ? trimFixed(v, 1) : fmtNum(v, 1)}
         </span>
       </button>
       </div>
