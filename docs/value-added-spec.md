@@ -1283,7 +1283,7 @@ per-game* VA exactly, and its summed *season-total* VA only to about 1.8%.
 #### 7.4.6 Coverage, and what a backfill has to solve
 
 Legacy currently spans **1980-81 to 2025-26**, the seasons with player data on
-disk. A career already running in 1980-81 is measured short and is flagged as
+disk. League baselines now reach back to 1951-52. A career already running in 1980-81 is measured short and is flagged as
 such rather than ranked as complete; Magic Johnson and Larry Bird sit in the
 top 15 missing their rookie year, and Kareem Abdul-Jabbar appears with 848 of
 his games.
@@ -1295,21 +1295,32 @@ and the per-season anchor of §7.4.2 makes its opening game worth exactly the
 same as a modern one. Byes need no special case. What does not generalize is
 the **category set**:
 
-| era | state | what it needs |
+| era | categories priced | how |
 |---|---|---|
-| 1979-80 | complete; the 3-point line arrives | the existing bake, run |
-| 1973-74 – 1978-79 | complete box score, no 3-point line ($\lambda_{3} = 0$ against $\mathrm{3PA} = 0$, so the term is exactly zero) | the existing bake; verify TOV provenance, which BR carries per player only from 1977-78 |
-| 1970-71 – 1972-73 | **baselines are zero-filled and unusable** — $\mu_{\mathrm{DRB}} = \mu_{\mathrm{ORB}} = \rho_D = 0$, because rebounds were not split until 1973-74 | a reduced-category variant, and rebuilt baselines |
-| 1949-50 – 1969-70 | no baselines at all; no rebound split, no steals/blocks/turnovers, possessions need imputing | v1's $\mathrm{VA}_3$ and its OLS possession estimate, both dropped in v2 |
+| 1977-78 on | all ten | player turnovers begin; 3-point line from 1979-80 ($\lambda_{3} = 0$ against $\mathrm{3PA} = 0$ before it, so that term is exactly zero, an era rather than a gap) |
+| 1973-74 – 1976-77 | nine: Turnovers withheld | steals, blocks and the rebound split begin. Player turnovers are not recorded, so $\pi$ counts possessions with the league's **team** turnover total (`tovTeam`, from the season page's Team Totals table). A price is a league aggregate (§1, philosophy 4), so a league-total count is the right input; signed off by Trey, Dec 2026 |
+| 1951-52 – 1972-73 | four: Points, 2-Pointers, Free Throws, Assists | no steals, blocks, turnovers or rebound split, so no $\pi$ and no price for any possession-valued category. Those five are withheld, not estimated (v1's $\mathrm{VA}_3$ and OLS possessions stay dropped) |
+| before 1951-52 | none | player minutes were not recorded; VA is priced per minute |
 
-The third row is a live §9.5 violation sitting in `league-averages.json`
-already: those entries exist and are wrong, and a zero baseline is not a
-harmless zero — at $\mu_{\mathrm{DRB}} = 0$ a player is credited his entire
-rebounding rate as surplus, and at $\rho_D = 0$ the block term multiplies to
-nothing. Nothing reads them today because no player data predates 1980-81, so
-`baselineCoverage()` in `app/scoring.js` refuses any season whose baseline
-cannot price all ten categories, and Legacy skips it loudly rather than
-scoring it. That is the tripwire the backfill will meet first.
+**How a season knows.** `stat_recorded()` in `scripts/R/scrape_common.R` calls a
+stat recorded when most rotation players (100+ minutes) have a non-zero count.
+basketball-reference fills a few players' cells in some early seasons (13
+players' steals in 1970-71, 14 players' turnovers in 1974-75), so a plain
+non-zero league sum is not enough. `lga_from_players` then **leaves out** every
+baseline key the season cannot measure, never writing 0, and `baselineCoverage()`
+in `app/scoring.js` (mirrored by `lga_has()` in R) withholds exactly the
+categories whose price needs a missing key. Withheld categories are `null` in
+`valueAddByCategory` and add nothing to VA; the measured ones still sum to the
+headline. Every 1977-78+ season is unchanged by this.
+
+The plausibility floor on $\mu_{\mathrm{PTS}}$ drops from 0.33 to 0.28 before
+1979-80: 1952-53 and 1953-54, the last seasons before the shot clock, sit near
+0.31.
+
+Baselines for 1951-52 – 1979-80 are baked. Player seasons and playoff runs for
+those years are not yet, so `baselineCoverage()` still keeps every pre-1977-78
+season out of Legacy's ranked field until a later change shows them as their
+own class.
 
 The comparability caveat is the real cost, and it should not be buried: a
 season scored on seven of ten categories is **not the same currency** as one

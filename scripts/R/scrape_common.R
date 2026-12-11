@@ -263,6 +263,25 @@ rebound_gamma <- function(reb, mp, lga, rate) {
 # the only mode the bake ever sees.
 .den <- function(x) if (is.na(x) || x == 0) 1 else x  # JS `x || 1`
 
+# Which baseline keys each category's price needs. A season missing any of a
+# category's keys (it wasn't recorded yet - see stat_recorded) WITHHOLDS that
+# category: it adds nothing to VA rather than scoring a made-up number.
+# Every 1979-80+ season has every key. KEEP IN SYNC with BASELINE_REQUIRES in
+# app/scoring.js.
+BASELINE_REQUIRES <- list(
+  steals = c("laSTLperM", "laPTSperPoss"),
+  blocks = c("laBLKperM", "laPTSperPoss", "laDRBrate"),
+  turnovers = c("laTOVperM", "laPTSperPoss"),
+  drb = c("laDRBperM", "laDRBrate", "laPTSperPoss"),
+  orb = c("laORBperM", "laDRBrate", "laPTSperPoss")
+)
+lga_has <- function(lga, keys) {
+  all(vapply(keys, function(k) {
+    v <- lga[[k]]
+    !is.null(v) && is.numeric(v) && length(v) == 1 && !is.na(v) && v > 0
+  }, logical(1)))
+}
+
 value_add_parts <- function(p, lga) {
   mp <- p$mp
   if (is.null(mp) || is.na(mp) || mp <= 0) return(list(va = 0, efficiency = 0))
@@ -286,11 +305,12 @@ value_add_parts <- function(p, lga) {
   # assistPrice() in app/scoring.js and spec 4.2a. KEEP IN SYNC.
   astPrice <- lga$laFGPTSperMake * (1 - lga$laFG)
   astVal <- ((p$ast / mp) - lga$laASTperM) * mp * astPrice
-  stlVal <- ((p$stl / mp) - lga$laSTLperM) * mp * lga$laPTSperPoss
-  blkVal <- ((p$blk / mp) - lga$laBLKperM) * mp * lga$laPTSperPoss * lga$laDRBrate
-  tovVal <- -((p$tov / mp) - lga$laTOVperM) * mp * lga$laPTSperPoss
-  drbVal <- ((p$drb / mp) - lga$laDRBperM) * rebound_gamma(p$drb, mp, lga, lga$laDRBrate) * mp * lga$laPTSperPoss * lga$laORBrate
-  orbVal <- ((p$orb / mp) - lga$laORBperM) * rebound_gamma(p$orb, mp, lga, lga$laORBrate) * mp * lga$laPTSperPoss * lga$laDRBrate
+  req <- BASELINE_REQUIRES
+  stlVal <- if (!lga_has(lga, req$steals)) 0 else ((p$stl / mp) - lga$laSTLperM) * mp * lga$laPTSperPoss
+  blkVal <- if (!lga_has(lga, req$blocks)) 0 else ((p$blk / mp) - lga$laBLKperM) * mp * lga$laPTSperPoss * lga$laDRBrate
+  tovVal <- if (!lga_has(lga, req$turnovers)) 0 else -((p$tov / mp) - lga$laTOVperM) * mp * lga$laPTSperPoss
+  drbVal <- if (!lga_has(lga, req$drb)) 0 else ((p$drb / mp) - lga$laDRBperM) * rebound_gamma(p$drb, mp, lga, lga$laDRBrate) * mp * lga$laPTSperPoss * lga$laORBrate
+  orbVal <- if (!lga_has(lga, req$orb)) 0 else ((p$orb / mp) - lga$laORBperM) * rebound_gamma(p$orb, mp, lga, lga$laORBrate) * mp * lga$laPTSperPoss * lga$laDRBrate
   list(va = volume + efficiency + astVal + stlVal + blkVal + tovVal + drbVal + orbVal,
        efficiency = efficiency)
 }
@@ -363,7 +383,37 @@ weighted_median_rate <- function(stat, mp) {
 # definition); shooting percentages and the conversion constants (points per
 # make / per possession, rebound shares) stay aggregate ratios, since those
 # translate stats into points rather than define "typical".
-lga_from_players <- function(players) {
+# --- Era coverage (spec section 7.4.6) ---------------------------------------
+# The NBA started counting categories at different times: player minutes in
+# 1951-52; steals, blocks and the offensive/defensive rebound split in
+# 1973-74; player turnovers in 1977-78 (team turnovers from 1970-71). Before
+# that, basketball-reference leaves the cells blank for almost everyone and
+# fills them for a handful of players, so a league sum is not zero but is
+# nowhere near the real total. A stat counts as RECORDED for a season when
+# most regular rotation players (100+ minutes) have a non-zero count. Every
+# 1980-81+ season passes on every stat, so nothing baked today changes.
+STAT_RECORDED_MIN_MP <- 100
+STAT_RECORDED_SHARE <- 0.5
+stat_recorded <- function(stat, mp) {
+  keep <- mp >= STAT_RECORDED_MIN_MP
+  if (!any(keep)) return(FALSE)
+  mean(stat[keep] > 0) >= STAT_RECORDED_SHARE
+}
+
+# Baseline keys that can only be measured when a stat was recorded. A key the
+# season cannot measure is LEFT OUT of its entry, never written as 0: a zero
+# baseline credits every player his whole rate as surplus (spec section 9.5).
+# app/scoring.js::baselineCoverage reads the absence and withholds exactly the
+# categories that need the key. KEEP IN SYNC with BASELINE_REQUIRES there.
+lga_drop <- function(base, keys) { base[intersect(names(base), keys)] <- NULL; base }
+
+# `team_tov`: the league's summed TEAM turnovers, used to count possessions
+# (and so price points per possession) in a season whose players' turnovers
+# were not recorded -- 1973-74 to 1976-77. Prices are league aggregates
+# (philosophy 4), so a league-total count is the right input; the Turnovers
+# category itself stays withheld, because no player's turnovers are known.
+# Signed off by Trey, Dec 2026.
+lga_from_players <- function(players, team_tov = NULL) {
   g <- function(k) vapply(players, function(p) as.numeric(p[[k]] %||% 0), numeric(1))
   mp <- g("mp")
   totals <- list()
@@ -371,6 +421,12 @@ lga_from_players <- function(players) {
               "fgm", "fga", "tpm", "tpa", "ftm", "fta")) {
     totals[[k]] <- sum(g(k))
   }
+  rec_stl <- stat_recorded(g("stl"), mp)
+  rec_blk <- stat_recorded(g("blk"), mp)
+  rec_tov <- stat_recorded(g("tov"), mp)
+  rec_reb <- stat_recorded(g("drb"), mp) && stat_recorded(g("orb"), mp)
+  use_team_tov <- !rec_tov && !is.null(team_tov) && is.numeric(team_tov) && team_tov > 0
+  if (use_team_tov) totals$tov <- team_tov
   base <- lga_from_totals(totals)
   base$laPTSperM <- weighted_median_rate(g("pts"), mp)
   base$laASTperM <- weighted_median_rate(g("ast"), mp)
@@ -379,6 +435,17 @@ lga_from_players <- function(players) {
   base$laTOVperM <- weighted_median_rate(g("tov"), mp)
   base$laDRBperM <- weighted_median_rate(g("drb"), mp)
   base$laORBperM <- weighted_median_rate(g("orb"), mp)
+  if (!rec_stl) base <- lga_drop(base, "laSTLperM")
+  if (!rec_blk) base <- lga_drop(base, "laBLKperM")
+  if (!rec_tov) base <- lga_drop(base, "laTOVperM")
+  # Possessions are FGA - ORB + TOV + 0.475*FTA, so pricing one needs both
+  # the rebound split and a turnover count (the players' or the teams').
+  if (!rec_reb) {
+    base <- lga_drop(base, c("laDRBperM", "laORBperM", "laDRBrate", "laORBrate",
+                             "laREBoppPerM", "laPTSperPoss", "laPOSSperM"))
+  }
+  if (!rec_tov && !use_team_tov) base <- lga_drop(base, c("laPTSperPoss", "laPOSSperM"))
+  if (use_team_tov) base$tovTeam <- team_tov
   base
 }
 
@@ -387,8 +454,13 @@ lga_from_players <- function(players) {
 # early 00s) and ~0.46 (80s pace / modern era); the band catches mis-parsed
 # source tables, which land far outside it. Used both to refuse writing junk
 # and to spot existing junk that needs a refetch.
-lga_plausible <- function(l) {
-  !is.null(l) && !is.null(l$laPTSperM) && l$laPTSperM > 0.33 && l$laPTSperM < 0.52
+#
+# Before the shot clock (1954-55) and in the early-50s slowdown era scoring ran
+# lower still -- 1952-53 and 1953-54 sit near 0.31 -- so seasons before
+# 1979-80 get a wider floor. The ceiling is unchanged.
+lga_plausible <- function(l, season = NULL) {
+  floor <- if (!is.null(season) && season_end_year(season) < 1980) 0.28 else 0.33
+  !is.null(l) && !is.null(l$laPTSperM) && l$laPTSperM > floor && l$laPTSperM < 0.52
 }
 
 # --- League averages -------------------------------------------------------

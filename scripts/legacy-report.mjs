@@ -367,15 +367,19 @@ function verify({ players, seasons }) {
     const c = baselineCoverage(lgaForSeason("1971-72"));
     ok("1971-72 is correctly refused (no rebound split)",
       !c.complete && c.missing.includes("D Rebounds"), c.missing.join(", "));
-    // κ_FG (laFGPTSperMake, the assist price) is baked from 1980-81 — the
-    // first season the app serves — so earlier seasons also miss Assists.
-    // These two check that it is the ONLY gap: the rebound split and a zero
-    // 3-point line are not what refuses them.
-    const onlyAssists = (c) => c.missing.length === 1 && c.missing[0] === "Assists";
+    // The era map (spec §7.4.6): each era withholds exactly what the league
+    // did not record, and nothing else. A zero 3-point line is an era, not a
+    // gap, so it never refuses a season.
+    const same = (c, cats) => c.missing.length === cats.length && cats.every((k) => c.missing.includes(k));
+    const POSS_PRICED = ["Steals", "Blocks", "Turnovers", "D Rebounds", "O Rebounds"];
+    const c52 = baselineCoverage(lgaForSeason("1951-52"));
+    ok("1951-52 prices points, shooting and assists only", same(c52, POSS_PRICED), c52.missing.join(", "));
     const c74 = baselineCoverage(lgaForSeason("1973-74"));
-    ok("1973-74 prices rebounds (split begins); only κ_FG is missing", onlyAssists(c74), c74.missing.join(", "));
-    const c78 = baselineCoverage(lgaForSeason("1978-79"));
-    ok("1978-79 is not refused for its missing 3-point line", onlyAssists(c78), c78.missing.join(", "));
+    ok("1973-74 prices all but turnovers (team turnovers count possessions)", same(c74, ["Turnovers"]), c74.missing.join(", "));
+    const c78 = baselineCoverage(lgaForSeason("1977-78"));
+    ok("1977-78 prices all ten (player turnovers begin)", c78.complete, c78.missing.join(", "));
+    const c79 = baselineCoverage(lgaForSeason("1978-79"));
+    ok("1978-79 is not refused for its missing 3-point line", c79.complete, c79.missing.join(", "));
   }
 
   console.log(fail ? `\n${fail} FAILURE(S)` : "\nALL PASS");

@@ -40,8 +40,11 @@ rebuild_lga <- function() {
   for (f in files) {
     season <- rs_season_of(f)
     d <- jsonlite::fromJSON(file.path(DATA_DIR, f), simplifyVector = FALSE)
-    lga <- lga_from_players(d$players)
-    if (!lga_plausible(lga)) {
+    # A 1973-77 entry carries the league's team turnovers (fetched by
+    # fetch_league_averages.R) to price possessions; the player rows can't
+    # rebuild it, so hand it back in.
+    lga <- lga_from_players(d$players, existing[[season]]$tovTeam)
+    if (!lga_plausible(lga, season)) {
       message(sprintf("  !! %s: rebuilt laPTSperM=%.4f implausible - keeping old entry", season, lga$laPTSperM))
       next
     }
@@ -114,7 +117,7 @@ recompute_leaderboards <- function(lgas, po_lgas) {
     # has to be trustworthy for the blend to mean anything, and a season with no
     # playoff entry blends to the regular season unchanged.
     lga <- blend_playoff_lga(lgas[[season]], po_lgas[[season]])
-    if (!lga_plausible(lgas[[season]])) {
+    if (!lga_plausible(lgas[[season]], season)) {
       # No trustworthy baseline (e.g. seasons still waiting on a regular-season
       # bake) - leave the file for the daily backfill to re-bake properly.
       message(sprintf("  skip %s - no plausible baseline yet", season))

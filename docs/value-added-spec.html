@@ -878,31 +878,35 @@
 
 <h4>7.4.6 &nbsp; Coverage, and what a backfill has to solve</h4>
 
-<p>Legacy currently spans <strong>1980-81 to 2025-26</strong>, the seasons with player data on disk. A career already running in 1980-81 is measured short and is flagged as such rather than ranked as complete; Magic Johnson and Larry Bird sit in the top 15 missing their rookie year, and Kareem Abdul-Jabbar appears with 848 of his games.</p>
+<p>Legacy currently spans <strong>1980-81 to 2025-26</strong>, the seasons with player data on disk. League baselines now reach back to 1951-52. A career already running in 1980-81 is measured short and is flagged as such rather than ranked as complete; Magic Johnson and Larry Bird sit in the top 15 missing their rookie year, and Kareem Abdul-Jabbar appears with 848 of his games.</p>
 
 <p>Extending back is a data problem, not a formula problem. The leverage construction already generalizes: bracket depth is read per season, so a two-round 1950s postseason scores its Finals Game 7 at the same cLI = 1, and the per-season anchor of &sect;7.4.2 makes its opening game worth exactly the same as a modern one. Byes need no special case. What does not generalize is the <strong>category set</strong>:</p>
 
 <div class="tw">
 <table>
-  <thead><tr><th>era</th><th>state</th><th>what it needs</th></tr></thead>
+  <thead><tr><th>era</th><th>categories priced</th><th>how</th></tr></thead>
   <tbody>
-    <tr><th class="cat">1979-80</th>
-      <td>complete; the 3-point line arrives</td>
-      <td>the existing bake, run</td></tr>
-    <tr><th class="cat">1973-74 &ndash; 1978-79</th>
-      <td>complete box score, no 3-point line (<span class="m"><span class="g">λ</span><sub class="s">3</sub> = 0</span> against 3PA = 0, so the term is exactly zero)</td>
-      <td>the existing bake; verify TOV provenance, which BR carries per player only from 1977-78</td></tr>
-    <tr><th class="cat">1970-71 &ndash; 1972-73</th>
-      <td><strong>baselines are zero-filled and unusable</strong> &mdash; <span class="m"><span class="g">μ</span><sub class="s">DRB</sub> = <span class="g">μ</span><sub class="s">ORB</sub> = <span class="g">ρ</span><sub class="s">D</sub> = 0</span>, because rebounds were not split until 1973-74</td>
-      <td>a reduced-category variant, and rebuilt baselines</td></tr>
-    <tr><th class="cat">1949-50 &ndash; 1969-70</th>
-      <td>no baselines at all; no rebound split, no steals/blocks/turnovers, possessions need imputing</td>
-      <td>v1&rsquo;s <span class="m">VA<sub class="s">3</sub></span> and its OLS possession estimate, both dropped in v2</td></tr>
+    <tr><th class="cat">1977-78 on</th>
+      <td>all ten</td>
+      <td>player turnovers begin; 3-point line from 1979-80 (<span class="m"><span class="g">λ</span><sub class="s">3</sub> = 0</span> against 3PA = 0 before it, so that term is exactly zero, an era rather than a gap)</td></tr>
+    <tr><th class="cat">1973-74 &ndash; 1976-77</th>
+      <td>nine: Turnovers withheld</td>
+      <td>steals, blocks and the rebound split begin. Player turnovers are not recorded, so <span class="m"><span class="g">π</span></span> counts possessions with the league&rsquo;s <strong>team</strong> turnover total (<code>tovTeam</code>, from the season page&rsquo;s Team Totals table). A price is a league aggregate (philosophy 4), so a league-total count is the right input; signed off by Trey, Dec 2026</td></tr>
+    <tr><th class="cat">1951-52 &ndash; 1972-73</th>
+      <td>four: Points, 2-Pointers, Free Throws, Assists</td>
+      <td>no steals, blocks, turnovers or rebound split, so no <span class="m"><span class="g">π</span></span> and no price for any possession-valued category. Those five are withheld, not estimated (v1&rsquo;s <span class="m">VA<sub class="s">3</sub></span> and OLS possessions stay dropped)</td></tr>
+    <tr><th class="cat">before 1951-52</th>
+      <td>none</td>
+      <td>player minutes were not recorded; VA is priced per minute</td></tr>
   </tbody>
 </table>
 </div>
 
-<p>The third row is a live &sect;9.5 violation sitting in <code>league-averages.json</code> already: those entries exist and are wrong, and a zero baseline is not a harmless zero &mdash; at <span class="m"><span class="g">μ</span><sub class="s">DRB</sub> = 0</span> a player is credited his entire rebounding rate as surplus, and at <span class="m"><span class="g">ρ</span><sub class="s">D</sub> = 0</span> the block term multiplies to nothing. Nothing reads them today because no player data predates 1980-81, so <code>baselineCoverage()</code> in <code>app/scoring.js</code> refuses any season whose baseline cannot price all ten categories, and Legacy skips it loudly rather than scoring it. That is the tripwire the backfill will meet first.</p>
+<p><strong>How a season knows.</strong> <code>stat_recorded()</code> in <code>scripts/R/scrape_common.R</code> calls a stat recorded when most rotation players (100+ minutes) have a non-zero count. basketball-reference fills a few players&rsquo; cells in some early seasons (13 players&rsquo; steals in 1970-71, 14 players&rsquo; turnovers in 1974-75), so a plain non-zero league sum is not enough. <code>lga_from_players</code> then <strong>leaves out</strong> every baseline key the season cannot measure, never writing 0, and <code>baselineCoverage()</code> in <code>app/scoring.js</code> (mirrored by <code>lga_has()</code> in R) withholds exactly the categories whose price needs a missing key. Withheld categories are <code>null</code> in <code>valueAddByCategory</code> and add nothing to VA; the measured ones still sum to the headline. Every 1977-78+ season is unchanged by this.</p>
+
+<p>The plausibility floor on <span class="m"><span class="g">μ</span><sub class="s">PTS</sub></span> drops from 0.33 to 0.28 before 1979-80: 1952-53 and 1953-54, the last seasons before the shot clock, sit near 0.31.</p>
+
+<p>Baselines for 1951-52 &ndash; 1979-80 are baked. Player seasons and playoff runs for those years are not yet, so <code>baselineCoverage()</code> still keeps every pre-1977-78 season out of Legacy&rsquo;s ranked field until a later change shows them as their own class.</p>
 
 <p>The comparability caveat is the real cost, and it should not be buried: a season scored on seven of ten categories is <strong>not the same currency</strong> as one scored on ten, and &sect;9.5 forbids making up the difference. Any backfilled era that loses categories needs to carry how many it measured, and be shown as its own class rather than mixed into one column.</p>
 

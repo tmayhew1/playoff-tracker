@@ -84,14 +84,14 @@ run <- function(script, args) {
 # force-refetched rather than trusted.
 ensure_lga <- function(season) {
   l <- load_league_averages()[[season]]
-  if (lga_plausible(l)) return(TRUE)
+  if (lga_plausible(l, season)) return(TRUE)
   if (is.null(l)) {
     message(sprintf("  league averages missing for %s - fetching", season))
     return(run(LGA_R, c(season, season)))
   }
   message(sprintf("  league averages for %s implausible (laPTSperM=%.4f) - refetching", season, l$laPTSperM))
   ok <- run(LGA_R, c(season, season, "--force"))
-  ok && lga_plausible(load_league_averages()[[season]])
+  ok && lga_plausible(load_league_averages()[[season]], season)
 }
 
 bake_season <- function(season) {

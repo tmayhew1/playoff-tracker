@@ -91,10 +91,36 @@ fetch_league_players <- function(season) {
       fta = num(cell_text(tr, "fta"))
     )
   }
-  if (length(players) < 100) {
+  # The 1950s league had eight or nine teams and ~90 players a season.
+  if (length(players) < (if (year_end < 1962) 60 else 100)) {
     stop(sprintf("only %d player rows parsed; table layout may have changed", length(players)))
   }
   players
+}
+
+# The league's summed TEAM turnovers, from the season page's Team Totals
+# table. Only read for a season whose players' turnovers were not recorded
+# (1973-74 to 1976-77): it counts possessions so points per possession can be
+# priced. NULL when the table has no turnover column (before 1970-71).
+fetch_league_team_tov <- function(season) {
+  year_end <- season_end_year(season)
+  url <- sprintf("https://www.basketball-reference.com/leagues/NBA_%d.html", year_end)
+  message(sprintf("Fetching %s (team turnovers)", url))
+  doc <- parse_html_uncommented(throttled_fetch(url))
+  table <- xml2::xml_find_first(doc, "//table[@id='totals-team']")
+  if (inherits(table, "xml_missing")) stop("team totals table not found")
+  total <- 0; teams <- 0
+  for (tr in xml2::xml_find_all(table, ".//tbody/tr")) {
+    name <- cell_text(tr, c("team", "team_name"))
+    if (!nzchar(name) || grepl("league average", name, ignore.case = TRUE)) next
+    tov <- cell_text(tr, "tov")
+    if (!nzchar(trimws(tov))) next
+    total <- total + num(tov)
+    teams <- teams + 1
+  }
+  if (teams == 0) return(NULL)
+  if (teams < 8) stop(sprintf("only %d team turnover rows parsed; layout may have changed", teams))
+  total
 }
 
 main <- function() {
@@ -112,10 +138,20 @@ main <- function() {
     # here in main's own scope. (`<<-` inside the expression searches from
     # the global env and misses main's locals — "object not found".)
     res <- tryCatch({
+      if (season_end_year(season) < 1952) {
+        stop("player minutes were not recorded before 1951-52; VA is priced per minute")
+      }
       players <- fetch_league_players(season)
-      lga <- lga_from_players(players)
-      if (!lga_plausible(lga)) {
-        stop(sprintf("implausible laPTSperM=%.4f (expected 0.36-0.56); refusing to write",
+      mp <- vapply(players, function(p) p$mp, numeric(1))
+      st <- function(k) vapply(players, function(p) p[[k]], numeric(1))
+      # Team turnovers only matter where the rebound split exists (1973-74
+      # on): before it, possessions can't be counted either way.
+      needs_team_tov <- !stat_recorded(st("tov"), mp) &&
+        stat_recorded(st("drb"), mp) && stat_recorded(st("orb"), mp)
+      team_tov <- if (needs_team_tov) fetch_league_team_tov(season) else NULL
+      lga <- lga_from_players(players, team_tov)
+      if (!lga_plausible(lga, season)) {
+        stop(sprintf("implausible laPTSperM=%.4f (outside the plausible band); refusing to write",
                      lga$laPTSperM))
       }
       message(sprintf("  ok %s - laPTSperM=%.3f, la3P=%.3f, laFG=%.3f",
