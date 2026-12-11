@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { fmtNum, lighten, withAlpha } from "../lib/format";
+import { rollingAverage, rollingWindowsFor } from "../lib/rolling";
 
 
 export function GameVAChart({ values, color = "#57534e", selected, onSelect, partitions, seriesRange, label = "VA by Game", avgOther = null, avgSelected = null, overlayValues = null, overlayColor = "#57534e", overlayFill = null, monthMarks = null }) {
@@ -13,11 +15,22 @@ export function GameVAChart({ values, color = "#57534e", selected, onSelect, par
   const overlay = overlayValues
     ? (overlayValues.length >= n ? overlayValues : [...overlayValues, ...Array(n - overlayValues.length).fill(null)])
     : null;
+  // Trend line (ported from the Shiny app's rolling average): a trailing
+  // average over the last few games, offered once the line is long enough to
+  // show a trend. With it on, the games stay on the chart as pale dots under
+  // the averaged line, and the compared run is averaged the same way. Taps,
+  // the selection and the average reference lines still read single games.
+  const windows = rollingWindowsFor(values);
+  const [rollPick, setRollPick] = useState(1);
+  const roll = windows.includes(rollPick) ? rollPick : 1;
+  const line = roll > 1 ? rollingAverage(padded, roll) : padded;
+  const overlayLine = overlay && roll > 1 ? rollingAverage(overlay, roll) : overlay;
   const W = 320, H = 100;
   const pad = { l: 14, r: 10, t: 22, b: 8 };
-  // Only the top-scoring dot gets a value label (max anchor for scale).
+  // Only the top point of the drawn line gets a value label (max anchor for
+  // scale): the top game, or the top stretch of the trend line.
   let topIdx = -1, topVal = -Infinity;
-  padded.forEach((v, i) => { if (v != null && v > topVal) { topVal = v; topIdx = i; } });
+  line.forEach((v, i) => { if (v != null && v > topVal) { topVal = v; topIdx = i; } });
   const innerW = W - pad.l - pad.r;
   const innerH = H - pad.t - pad.b;
   // Extra strip below the plotting area where the avg-delta label parks,
@@ -31,18 +44,19 @@ export function GameVAChart({ values, color = "#57534e", selected, onSelect, par
   const y = (v) => pad.t + (1 - (v - vMin) / (vMax - vMin)) * innerH;
   // color (the player's accent) is already set above as `stroke`.
 
-  let d = "";
-  for (let i = 0; i < n; i++) {
-    if (padded[i] == null) continue;
-    d += `${(i === 0 || padded[i - 1] == null) ? "M" : "L"} ${x(i)} ${y(padded[i])} `;
-  }
-  let dOverlay = "";
-  if (overlay) {
+  // A path through a series' points. The trend line bridges a game sat out
+  // (the average carries across it); the game-by-game line breaks there.
+  const pathOf = (pts) => {
+    let out = "", open = false;
     for (let i = 0; i < n; i++) {
-      if (overlay[i] == null) continue;
-      dOverlay += `${(i === 0 || overlay[i - 1] == null) ? "M" : "L"} ${x(i)} ${y(overlay[i])} `;
+      if (pts[i] == null) { if (roll === 1) open = false; continue; }
+      out += `${open ? "L" : "M"} ${x(i)} ${y(pts[i])} `;
+      open = true;
     }
-  }
+    return out;
+  };
+  const d = pathOf(line);
+  const dOverlay = overlayLine ? pathOf(overlayLine) : "";
 
   return (
     <div className="mt-2 mb-3">
@@ -160,15 +174,20 @@ export function GameVAChart({ values, color = "#57534e", selected, onSelect, par
         {overlay && (
           <>
             <path d={dOverlay} fill="none" stroke={overlayColor} strokeWidth="1.5" strokeDasharray="5 3" strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
-            {overlay.map((v, i) => v == null ? null : (
+            {roll === 1 && overlay.map((v, i) => v == null ? null : (
               <circle key={`odot-${i}`} cx={x(i)} cy={y(v)} r="2.6" fill={withAlpha(overlayFill || lighten(overlayColor, 0.3), 0.5)} stroke={overlayColor} strokeWidth="1.2" />
             ))}
           </>
         )}
-        <path d={d} fill="none" stroke={stroke} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-        {padded.map((v, i) => v == null ? null : (
+        {/* Under the trend line, each game as a pale dot (the picked one
+            still full size and ringed, so a tap shows what it picked). */}
+        {roll > 1 && padded.map((v, i) => v == null ? null : (
+          <circle key={`gdot-${i}`} cx={x(i)} cy={y(v)} r={selected === i + 1 ? 4 : 2.4} fill={withAlpha(stroke, selected === i + 1 ? 0.7 : 0.28)} stroke={selected === i + 1 ? "#1c1917" : "none"} strokeWidth="1" />
+        ))}
+        <path d={d} fill="none" stroke={stroke} strokeWidth={roll > 1 ? 2.25 : 1.75} strokeLinecap="round" strokeLinejoin="round" />
+        {line.map((v, i) => v == null ? null : (
           <g key={`dot-${i}`}>
-            <circle cx={x(i)} cy={y(v)} r={selected === i + 1 ? 5 : 3.5} fill={stroke} stroke={selected === i + 1 ? "#1c1917" : "none"} strokeWidth="1" />
+            {roll === 1 && <circle cx={x(i)} cy={y(v)} r={selected === i + 1 ? 5 : 3.5} fill={stroke} stroke={selected === i + 1 ? "#1c1917" : "none"} strokeWidth="1" />}
             {i === topIdx && (
               <text x={x(i)} y={y(v) - 9} fontSize="9" textAnchor="middle" fill={v < 0 ? "#d1141b" : "#44403c"} className="tabular-nums">{fmtNum(v, 1)}</text>
             )}
@@ -220,6 +239,25 @@ export function GameVAChart({ values, color = "#57534e", selected, onSelect, par
         })}
       </svg>
       </div>
+      {windows.length > 0 && (() => {
+        // One plain-text label that names what the line shows; a tap steps
+        // to the next option (each game, then each average, then back).
+        const opts = [1, ...windows];
+        const next = opts[(opts.indexOf(roll) + 1) % opts.length];
+        const name = (w) => (w === 1 ? "Each game" : `${w}-game average`);
+        return (
+          <div className="flex justify-center mt-1">
+            <button
+              type="button"
+              onClick={() => setRollPick(next)}
+              aria-label={`Line shows: ${name(roll)}. Tap for ${name(next).toLowerCase()}`}
+              className="select-none text-[9px] uppercase tracking-widest font-semibold text-stone-600 hover:text-stone-900"
+            >
+              {name(roll)}
+            </button>
+          </div>
+        );
+      })()}
     </div>
   );
 }
