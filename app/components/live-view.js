@@ -365,7 +365,7 @@ export function GameCard({ g: feedGame, lgaFor, baselineSeason, lga: lgaIn, boxL
     <div
       id={gameAnchor(g)}
       ref={cardRef}
-      className={`mb-3 p-2 rounded scroll-mt-3 ${team ? "bg-white border-2" : "bg-stone-50 border border-stone-200"}`}
+      className={`mb-3 p-2 scroll-mt-3 bg-white ${team ? "border-2" : "border border-stone-300"}`}
       style={team ? { borderColor: teamColor(team) } : undefined}
     >
       <div className="relative flex gap-4">
@@ -532,10 +532,14 @@ function seasonLines(players, lga, cat) {
   return c ? rows.sort((a, b) => b.catVA - a.catVA || c.att(b) - c.att(a)) : rows.sort((a, b) => b.va - a.va);
 }
 
-// Games yet to tip, a line each. In the regular season, with `context`
-// given, a team's name opens its pregame card (PregameCard) under the line,
-// `onTeamPick` hearing it; tapping it again, or the card, closes it.
-function UpcomingList({ games, lga, context, injuries, onTeamPick }) {
+// A slate's games, a line each, the same in NBA Today and while games are on:
+// the tip time (or the live clock, red, or Final), the two teams with their
+// records, and the TV listing (or, once a game has tipped, its score). A
+// game yet to tip in the regular season, with `context` given, has its
+// team names open its pregame card (PregameCard) under the line,
+// `onTeamPick` hearing it; tapping it again, or the card, closes it. A game
+// that has tipped scrolls down to its own card below when tapped.
+function SlateList({ games, lga, context, injuries, onTeamPick }) {
   const [open, setOpen] = useState({}); // gameId -> tri
   const toggle = (g, tri) => {
     setOpen((o) => ({ ...o, [g.gameId]: o[g.gameId] === tri ? null : tri }));
@@ -545,29 +549,47 @@ function UpcomingList({ games, lga, context, injuries, onTeamPick }) {
     <div className="mb-6 p-3 bg-white border border-stone-300">
       <div className="space-y-1">
         {games.map((g) => {
-          const d = g.gameDateTimeUTC ? new Date(g.gameDateTimeUTC) : null;
-          const timeStr = d && g.gameStatusText !== "TBD"
-            ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
-            : "TBD";
-          const tv = (g.broadcasters || []).join(", ");
-          const tappable = context && g.kind === "regular" && g.gameDateTimeUTC;
+          const scored = g.gameStatus === 2 || g.gameStatus === 3;
+          const tappable = !scored && context && g.kind === "regular" && g.gameDateTimeUTC;
           const tag = (side) => (tappable ? (
             <button type="button" onClick={() => toggle(g, side.tri)} aria-pressed={open[g.gameId] === side.tri}
               className={`rounded px-0.5 -mx-0.5 hover:bg-stone-100 ${open[g.gameId] === side.tri ? "bg-stone-100" : ""}`}>
               <TeamTag side={side} />
             </button>
           ) : <TeamTag side={side} />);
-          return (
-            <div key={g.gameId} id={gameAnchor(g)} className="scroll-mt-3">
+          const leader = scored ? gameLeader(g) : null;
+          const line = (
+            <>
               {/* Fixed-width columns so every line's @ lines up; the TV
-                  listing takes what's left, on one line. */}
-              <div className="flex items-center gap-2 text-xs">
-                <span className="tabular-nums text-[10px] text-stone-500 w-14 shrink-0 whitespace-nowrap">{timeStr}</span>
-                <span className="w-[4.5rem] shrink-0 whitespace-nowrap">{tag(g.away)}</span>
-                <span className="text-stone-400 shrink-0">@</span>
-                <span className="w-[4.5rem] shrink-0 whitespace-nowrap">{tag(g.home)}</span>
-                <span className="flex-1 min-w-0 text-right text-[9px] uppercase tracking-wider text-stone-500 truncate">{tv}</span>
-              </div>
+                  listing or the score takes what's left, on one line. */}
+              <span className={`tabular-nums text-[10px] w-14 shrink-0 whitespace-nowrap text-left ${g.gameStatus === 2 ? "text-red-600 font-bold uppercase tracking-wider" : g.gameStatus === 3 ? "text-stone-900 font-bold uppercase tracking-wider" : "text-stone-500"}`}>
+                {slateStatus(g)}
+              </span>
+              <span className="w-[4.5rem] shrink-0 whitespace-nowrap text-left">{tag(g.away)}</span>
+              <span className="text-stone-400 shrink-0">@</span>
+              <span className="w-[4.5rem] shrink-0 whitespace-nowrap text-left">{tag(g.home)}</span>
+              {scored ? (
+                <span className="flex-1 min-w-0 text-right whitespace-nowrap tabular-nums text-xs">
+                  <span className={leader === g.away.tri ? "font-black text-stone-900" : "text-stone-500"}>{g.away.score}</span>
+                  <span className="text-stone-300">{"\u2009–\u2009"}</span>
+                  <span className={leader === g.home.tri ? "font-black text-stone-900" : "text-stone-500"}>{g.home.score}</span>
+                </span>
+              ) : (
+                <span className="flex-1 min-w-0 text-right text-[9px] uppercase tracking-wider text-stone-500 truncate">{(g.broadcasters || []).join(", ")}</span>
+              )}
+            </>
+          );
+          return (
+            <div key={g.gameId} className="scroll-mt-3">
+              {scored ? (
+                <button type="button" aria-label={`${g.away.tri} at ${g.home.tri}, go to the game`}
+                  onClick={() => document.getElementById(gameAnchor(g))?.scrollIntoView({ behavior: scrollBehavior(), block: "start" })}
+                  className="w-full flex items-center gap-2 text-xs rounded -mx-1 px-1 hover:bg-stone-50">
+                  {line}
+                </button>
+              ) : (
+                <div id={gameAnchor(g)} className="flex items-center gap-2 text-xs">{line}</div>
+              )}
               {open[g.gameId] && (
                 <PregameCard key={open[g.gameId]} g={g} tri={open[g.gameId]} lga={lga} context={context} injuries={injuries}
                   onClose={() => setOpen((o) => ({ ...o, [g.gameId]: null }))}
@@ -581,45 +603,40 @@ function UpcomingList({ games, lga, context, injuries, onTeamPick }) {
   );
 }
 
-// The slate at a glance: its day, how many games are live / later / final,
-// and every game's line, colored by where it stands. Tapping a line scrolls
-// down to that game.
-function SlateSummary({ date, games }) {
+// A slate line's first column: the tip time ("TBD" without one), the live
+// clock ("Q3 4:21", or the feed's "Half" / "End of Q3"), or "Final".
+function slateStatus(g) {
+  if (g.gameStatus === 3) return "Final";
+  if (g.gameStatus === 2) {
+    if (/^(half|end)/i.test(g.gameStatusText || "")) return g.gameStatusText;
+    const p = g.period || 0;
+    const per = p < 1 ? "" : p <= 4 ? `Q${p}` : p === 5 ? "OT" : `OT${p - 4}`;
+    const m = (g.gameClock || "").match(/PT(\d+)M([\d.]+)S/);
+    const clock = m ? `${parseInt(m[1], 10)}:${String(Math.floor(parseFloat(m[2]))).padStart(2, "0")}` : "";
+    return [per, clock].filter(Boolean).join(" ") || "Live";
+  }
+  const d = g.gameDateTimeUTC ? new Date(g.gameDateTimeUTC) : null;
+  return d && g.gameStatusText !== "TBD" ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "TBD";
+}
+
+// While games are on, the day's slate under the same heading NBA Today
+// gives it, with how many games are live, still to come and final.
+function TodaySlate({ date, games, list }) {
   const count = (status) => games.filter((g) => g.gameStatus === status).length;
   return (
-    <div className="mb-5 p-3 bg-white border-2 border-stone-900">
-      <div className="flex items-baseline justify-between gap-3">
-        <div className="text-xs uppercase tracking-wider text-stone-500 truncate">{dayLabel(date)}</div>
-        <div className="flex gap-2.5 shrink-0 text-xs uppercase tracking-wider text-stone-500 tabular-nums">
-          {[["Live", count(2), STATUS_INK[2]], ["Later", count(1), STATUS_INK[1]], ["Final", count(3), STATUS_INK[3]]].map(([label, n, cls]) => (
+    <div className="mb-6">
+      <SectionHeader title={slateTitle(date)} count={games.length} live={count(2) > 0} />
+      <div className="-mt-1 mb-2 flex items-baseline justify-between gap-3 text-[10px] uppercase tracking-wider text-stone-500 tabular-nums">
+        <span className="truncate">{dayLabel(date)}</span>
+        <span className="flex gap-2.5 shrink-0">
+          {[["Live", count(2), STATUS_INK[2]], ["Later", count(1), "text-stone-700"], ["Final", count(3), STATUS_INK[3]]].map(([label, n, cls]) => (
             <span key={label}><span className={`font-black ${n ? cls : "text-stone-300"}`}>{n}</span> {label}</span>
           ))}
-        </div>
+        </span>
       </div>
-      {games.length === 0
-        ? <div className="mt-1 text-sm font-bold text-stone-900 text-center">No games today</div>
-        : (
-          // Two halves, filled left-right then top-bottom; each line's @ sits
-          // on its half's center line.
-          <div className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-0.5 text-sm font-bold tabular-nums">
-            {games.map((g) => {
-              const ink = STATUS_INK[g.gameStatus] || "text-stone-900";
-              const scored = g.gameStatus !== 1;
-              return (
-                <button
-                  key={g.gameId}
-                  type="button"
-                  onClick={() => document.getElementById(gameAnchor(g))?.scrollIntoView({ behavior: scrollBehavior(), block: "start" })}
-                  className={`grid grid-cols-[1fr_auto_1fr] gap-x-1.5 font-bold hover:opacity-70 ${ink}`}
-                >
-                  <span className="text-right whitespace-nowrap">{g.away.tri}{scored && ` ${g.away.score}`}</span>
-                  <span>@</span>
-                  <span className="text-left whitespace-nowrap">{scored && `${g.home.score} `}{g.home.tri}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+      {games.length ? list(games) : (
+        <div className="py-4 text-center text-[11px] text-stone-500 border border-dashed border-stone-300 bg-white">No games today.</div>
+      )}
     </div>
   );
 }
@@ -651,7 +668,6 @@ export function LiveView({ onData, focus, onFocusHandled }) {
 
   const games = data?.games || [];
   const live = games.filter((g) => g.gameStatus === 2);
-  const upcoming = games.filter((g) => g.gameStatus === 1);
   const finals = games.filter((g) => g.gameStatus === 3);
   const anyLive = live.length > 0;
   // Nothing on and the day done (or not begun): the next slate and the last.
@@ -700,8 +716,8 @@ export function LiveView({ onData, focus, onFocusHandled }) {
     const ahead = data.ahead?.length ? data.ahead : data.next ? [data.next] : [];
     return seasonAhead(ahead, schedule || [], [...ahead, ...(data.prev ? [data.prev] : [])]);
   }, [upNext, data, schedule]);
-  const upcomingList = (list) => (
-    <UpcomingList games={list} lga={data ? lgaFor(data.baselineSeason, "rs") : null}
+  const slateList = (list) => (
+    <SlateList games={list} lga={data ? lgaFor(data.baselineSeason, "rs") : null}
       context={context} injuries={injuries} onTeamPick={() => setPicked(true)} />
   );
   const gameCard = (g) => (
@@ -731,13 +747,13 @@ export function LiveView({ onData, focus, onFocusHandled }) {
         </button>
       </div>
 
-      {data && !upNext && <SlateSummary date={data.date} games={games} />}
+      {data && !upNext && <TodaySlate date={data.date} games={games} list={slateList} />}
 
       {upNext && (
         <>
           <div className="mb-6">
             {days.length ? (
-              <UpcomingDays slates={days} list={upcomingList} />
+              <UpcomingDays slates={days} list={slateList} />
             ) : (
               <>
                 <SectionHeader title="Up Next" count={0} />
@@ -754,26 +770,11 @@ export function LiveView({ onData, focus, onFocusHandled }) {
         </>
       )}
 
-      {data && !upNext && !anyLive && (
-        <div className="mb-6 py-4 text-center text-[11px] text-stone-500 border border-dashed border-stone-300 bg-white">
-          {upcoming.length
-            ? <>No games on right now. Next tip: <span className="font-semibold text-stone-700">{upcomingTip(upcoming[0])}</span></>
-            : games.length ? "Tonight's games are done." : "Nothing on the schedule today."}
-        </div>
-      )}
-
       {anyLive && (
         <div className="mb-6">
           <SectionHeader title="Live Now" count={live.length} live />
           {live.map(gameCard)}
         </div>
-      )}
-
-      {!upNext && upcoming.length > 0 && (
-        <>
-          <SectionHeader title="Later Today" count={upcoming.length} />
-          {upcomingList(upcoming)}
-        </>
       )}
 
       {!upNext && finals.length > 0 && (
@@ -790,10 +791,4 @@ export function LiveView({ onData, focus, onFocusHandled }) {
       )}
     </div>
   );
-}
-
-function upcomingTip(g) {
-  const d = g.gameDateTimeUTC ? new Date(g.gameDateTimeUTC) : null;
-  const time = d && g.gameStatusText !== "TBD" ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "TBD";
-  return `${g.away.tri} @ ${g.home.tri}, ${time}`;
 }

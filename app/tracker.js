@@ -196,6 +196,12 @@ function Tracker({ initial, onHome }) {
   // `liveNight` is the finished slate the tab shows box scores for, so
   // About Last Night (Explore) knows when a player's game is over there.
   const [liveMode, setLiveMode] = useState("live");
+  // The masthead's dateline: today in Eastern time, set after the first
+  // render so the server's clock and the phone's never disagree in hydration.
+  const [dateline, setDateline] = useState("\u00a0");
+  useEffect(() => {
+    setDateline(new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" }));
+  }, []);
   const [liveNight, setLiveNight] = useState(null);
   const onLiveData = useCallback((d) => {
     if (!d?.mode) return;
@@ -220,22 +226,30 @@ function Tracker({ initial, onHome }) {
     <GamesNavProvider value={goToRecentGames}>
     <div className="min-h-screen bg-stone-100">
       <div className="max-w-2xl mx-auto px-4 py-6">
-        <header className="mb-4 text-center">
-          {/* "Trey's" rides the eyebrow in the serif display face (upright) — bigger and
-              styled apart from the small-caps tag; the title drops a step so
-              the two lines read more evenly. Both lines centered as a unit. */}
-          <Link href="/" onClick={(e) => { e.preventDefault(); onHome(); }} className="inline-block">
-          <div className="flex items-baseline justify-center gap-1.5 mb-1">
-            <span className="font-display text-xl font-bold text-stone-800 leading-none">Trey&rsquo;s</span>
-            <span className="text-xs uppercase tracking-widest text-stone-500">NBA Box Score</span>
-          </div>
-          <h1 className="font-display text-2xl font-black text-stone-900 leading-none tracking-tight">Value Added Tracker</h1>
+        {/* A newspaper nameplate: "Trey’s" in italic between two hairlines,
+            the title large under it, then a dateline between rules (today's
+            date, Eastern, the NBA's day, on the left; the paper's beat on the
+            right) sitting on the section strip's double rule. */}
+        <header className="mb-0 text-center">
+          <Link href="/" onClick={(e) => { e.preventDefault(); onHome(); }} className="block">
+            <div className="flex items-center gap-3 mb-0.5" aria-hidden="true">
+              <span className="flex-1 h-px bg-stone-400" />
+              <span className="font-display italic text-lg font-bold text-stone-700 leading-none">Trey&rsquo;s</span>
+              <span className="flex-1 h-px bg-stone-400" />
+            </div>
+            <h1 className="font-display text-[34px] sm:text-[44px] font-black text-stone-900 leading-[1.05] tracking-tight">
+              <span className="sr-only">Trey&rsquo;s </span>Value Added Tracker
+            </h1>
           </Link>
+          <div className="mt-1.5 py-1 flex items-baseline justify-between gap-3 border-t border-stone-900 text-[10px] uppercase tracking-wider text-stone-600 tabular-nums">
+            <span className="whitespace-nowrap">{dateline}</span>
+            <span className="whitespace-nowrap">NBA Box Score</span>
+          </div>
         </header>
 
         {/* Share sits at the strip's right end, outside the scrolling part, so
             it stays put while the tabs scroll under it. */}
-        <nav aria-label="Sections" className="flex items-center border-b-[3px] border-double border-stone-900 mb-5">
+        <nav aria-label="Sections" className="flex items-center border-t border-b-[3px] border-double border-stone-900 mb-5">
         <div ref={tabStripRef} className="flex flex-1 min-w-0 overflow-x-auto no-scrollbar">
           {TABS.map(([id, label]) => (
             <button

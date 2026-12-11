@@ -33,6 +33,7 @@ const sourceSerif = Source_Serif_4({
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-playfair",
   display: "swap",
 });
