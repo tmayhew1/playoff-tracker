@@ -727,6 +727,10 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
 
   useShareReport({ view: mode, scope, season: mode === "season" ? season : null });
   const lookAhead = season === LOOK_AHEAD;
+  // The Look Ahead switch only belongs to the season it projects: it shows
+  // on that season (off) and on the Look Ahead (on), and nowhere else.
+  const showLookAheadSwitch = lookAhead || season === LOOK_AHEAD_SEASON;
+  const laLocked = mode === "season" && lookAhead;
   // No playoffs yet: Combined is the regular season alone, and Playoffs says so.
   const noPlayoffs = !lookAhead && !playoffsBegun(season);
   const inProgress = season === CURRENT_SEASON;
@@ -742,6 +746,8 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
   const tabCls = (active) =>
     `flex-1 text-[10px] uppercase tracking-widest px-3 py-2 border ${active ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-600 border-stone-300 hover:bg-stone-50"}`;
 
+  // A control the Look Ahead locks: greyed out, nothing else.
+  const lockedCls = (size) => `flex-1 uppercase border border-stone-200 bg-stone-100 text-stone-300 cursor-not-allowed ${size}`;
   const scopeCls = (active) =>
     `flex-1 text-[9px] uppercase tracking-wider px-2 py-1.5 border ${active ? "bg-stone-700 text-white border-stone-700" : "bg-white text-stone-500 border-stone-300 hover:bg-stone-50"}`;
 
@@ -751,16 +757,39 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
       <LastNight onOpenPlayer={navigatePlayerToSeason} liveNight={liveNight} onOpenInLive={onOpenInLive}
         onOpenInSeason={navigateToGame} />
       <div className="mb-2 flex gap-2">
-        <button onClick={() => setMode("season")} className={tabCls(mode === "season")}>By Season</button>
-        <button onClick={() => setMode("player")} className={tabCls(mode === "player")}>By Player</button>
+        {/* While the Look Ahead is on, the switch is the only way out: the
+            tabs, scope row and season list above it are locked. */}
+        <button onClick={() => setMode("season")} disabled={laLocked} className={tabCls(mode === "season")}>By Season</button>
+        <button onClick={() => setMode("player")} disabled={laLocked}
+          className={laLocked ? lockedCls("text-[10px] tracking-widest px-3 py-2") : tabCls(mode === "player")}>By Player</button>
       </div>
-      {/* The projection is a regular season with no games yet, so the scope
-          row has nothing to choose between while it's showing. */}
-      {!(mode === "season" && lookAhead) && <div className="mb-2 flex gap-1.5">
-        <button onClick={() => setScope("combined")} className={scopeCls(scope === "combined")}>Combined</button>
-        <button onClick={() => setScope("regular")} className={scopeCls(scope === "regular")}>Regular Season</button>
-        <button onClick={() => setScope("playoffs")} className={scopeCls(scope === "playoffs")}>Playoffs</button>
-      </div>}
+      {/* The projection is a regular season with no games yet, so on the Look
+          Ahead the scope row stays put but locks on Regular Season: the other
+          two are greyed out and can't be tapped. */}
+      {(() => {
+        const locked = laLocked;
+        const shown = locked ? "regular" : scope;
+        const btn = (key, label) => {
+          const off = locked && key !== "regular";
+          return (
+            <button key={key} type="button" disabled={off} aria-disabled={off}
+              title={off ? "The Look Ahead projects the regular season only" : undefined}
+              onClick={() => !locked && setScope(key)}
+              className={off
+                ? lockedCls("text-[9px] tracking-wider px-2 py-1.5")
+                : scopeCls(shown === key)}>
+              {label}
+            </button>
+          );
+        };
+        return (
+          <div className="mb-2 flex gap-1.5">
+            {btn("combined", "Combined")}
+            {btn("regular", "Regular Season")}
+            {btn("playoffs", "Playoffs")}
+          </div>
+        );
+      })()}
       {/* How the games are PRICED (LG AVG / USG-ADJ, VA / VA+) lives in
           Advanced settings, opened from the sliders icon on either board. */}
 
@@ -773,20 +802,34 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
         />
       ) : (
         <>
-          {/* On the Look Ahead the whole card turns the banner's gold, so the
+          {/* On the Look Ahead the whole card turns the switch's gold, so the
               projected season reads as a different kind of page at a glance. */}
           <div className={`mb-4 p-3 border ${lookAhead ? "bg-amber-50 border-amber-400" : "bg-white border-stone-300"}`}>
-            <div className="flex items-center justify-between gap-2 mb-1">
+            <div className="flex items-center justify-between gap-2 mb-1 min-h-4">
               <label htmlFor="explore-season" className={`text-[10px] uppercase tracking-widest block ${lookAhead ? "text-amber-800" : "text-stone-500"}`}>Season</label>
-              {lookAhead && (
-                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-amber-400 bg-amber-100 text-amber-800">Projected</span>
-              )}
+              {/* A small switch, not a banner: off on a real season, on (gold)
+                  on the Look Ahead, in the same spot both times. Only shown
+                  on the season the Look Ahead projects. */}
+              {showLookAheadSwitch && <button
+                type="button"
+                role="switch"
+                aria-checked={lookAhead}
+                aria-label={`${LOOK_AHEAD_SEASON} Look Ahead`}
+                onClick={() => setSeason(lookAhead ? LOOK_AHEAD_SEASON : LOOK_AHEAD)}
+                className="shrink-0 inline-flex items-center gap-1.5"
+              >
+                <span className={`text-[10px] font-bold uppercase tracking-wider ${lookAhead ? "text-amber-900" : "text-stone-500"}`}>Look Ahead</span>
+                <span aria-hidden="true" className={`relative inline-block w-7 h-4 rounded-full transition-colors ${lookAhead ? "bg-amber-500" : "bg-stone-300"}`}>
+                  <span className={`absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-all ${lookAhead ? "left-3.5" : "left-0.5"}`} />
+                </span>
+              </button>}
             </div>
             <select
               id="explore-season"
               value={season}
               onChange={(e) => setSeason(e.target.value)}
-              className={`w-full text-sm font-bold bg-white border px-2 py-1.5 ${lookAhead ? "text-amber-900 border-amber-400" : "text-stone-900 border-stone-300"}`}
+              disabled={laLocked}
+              className={`w-full text-sm font-bold border px-2 py-1.5 ${lookAhead ? "text-amber-900/80 bg-amber-50 border-amber-300 cursor-not-allowed appearance-none" : "text-stone-900 bg-white border-stone-300"}`}
             >
               {seasons.map((s) => (
                 <option key={s} value={s}>{s === LOOK_AHEAD ? `${LOOK_AHEAD_SEASON} · Look Ahead` : s === CURRENT_SEASON ? `${s} · In progress` : s}</option>
@@ -797,20 +840,11 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
                 ? `Projected from regular seasons via Basketball-Reference${LOOK_AHEAD_SEASON === CURRENT_SEASON ? `, updated with every ${LOOK_AHEAD_SEASON} game played` : ""}; rosters via ESPN.`
                 : "Box scores via ESPN and Basketball-Reference."}
             </div>
-            {!lookAhead && (
-              <button
-                type="button"
-                onClick={() => setSeason(LOOK_AHEAD)}
-                className="mt-2 w-full flex items-center justify-between gap-2 px-2 py-1.5 border border-amber-400 bg-amber-50 text-left hover:bg-amber-100"
-              >
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">{LOOK_AHEAD_SEASON} Look Ahead</span>
-                <span className="text-[10px] text-amber-700">Projections · MVP odds · All-NBA →</span>
-              </button>
-            )}
           </div>
 
           {lookAhead ? (
-            <LookAhead target={laTarget} onTargetHandled={clearLaTarget} />
+            // look-ahead-page gives its cards a faint gold edge (globals.css).
+            <div className="look-ahead-page"><LookAhead target={laTarget} onTargetHandled={clearLaTarget} /></div>
           ) : scope === "regular" || (scope === "combined" && noPlayoffs) ? (
             // The season under way lists its games first, then the board.
             inProgress ? (
