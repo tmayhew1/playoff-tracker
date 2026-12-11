@@ -313,22 +313,27 @@ export function ExploreMonthSection({ month, allMonths, lga, season, focus: oute
 
 // The date of `name`'s latest game for `team` among `months` (the season's
 // finals, by month): the team's games newest first, a few at a time, until a
-// box score has him on the floor. Box scores are cached (lib/baked-games.js),
-// so the month opened next reads the same ones. Null when the team has no
-// games; the team's latest when none of the ones looked at has him in it.
+// box score has him on the floor. A player out for weeks (a run of DNPs, an
+// injury) is found however far back his last game sits: the search keeps
+// stepping back through the season. Box scores are cached
+// (lib/baked-games.js), so the month opened next reads the same ones. Null
+// when the team has no games; the team's latest when none of its games has
+// him in it.
 const RECENT_LOOK = 15;
 async function latestGameDate(season, months, { team, name }) {
   const games = months.flatMap((m) => m.games)
     .filter((g) => g.home?.tri === team || g.away?.tri === team)
-    .sort((a, b) => b.date.localeCompare(a.date) || (b.gameDateTimeUTC || "").localeCompare(a.gameDateTimeUTC || ""))
-    .slice(0, RECENT_LOOK);
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.gameDateTimeUTC || "").localeCompare(a.gameDateTimeUTC || ""));
   if (!games.length) return null;
   if (!name) return games[0].date;
   const key = normalizeName(name);
-  const boxes = await loadBoxes(season, games, () => {}, () => false).catch(() => []);
-  const hit = boxes.find((b) => [b.home, b.away].some((side) => side?.tri === team
-    && side.players?.some((p) => p.mp > 0 && p.name && normalizeName(p.name) === key)));
-  return (hit || games[0]).date;
+  for (let i = 0; i < games.length; i += RECENT_LOOK) {
+    const boxes = await loadBoxes(season, games.slice(i, i + RECENT_LOOK), () => {}, () => false).catch(() => []);
+    const hit = boxes.find((b) => [b.home, b.away].some((side) => side?.tri === team
+      && side.players?.some((p) => p.mp > 0 && p.name && normalizeName(p.name) === key)));
+    if (hit) return hit.date;
+  }
+  return games[0].date;
 }
 
 
