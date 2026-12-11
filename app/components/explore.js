@@ -753,13 +753,33 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
         <button onClick={() => setMode("season")} className={tabCls(mode === "season")}>By Season</button>
         <button onClick={() => setMode("player")} className={tabCls(mode === "player")}>By Player</button>
       </div>
-      {/* The projection is a regular season with no games yet, so the scope
-          row has nothing to choose between while it's showing. */}
-      {!(mode === "season" && lookAhead) && <div className="mb-2 flex gap-1.5">
-        <button onClick={() => setScope("combined")} className={scopeCls(scope === "combined")}>Combined</button>
-        <button onClick={() => setScope("regular")} className={scopeCls(scope === "regular")}>Regular Season</button>
-        <button onClick={() => setScope("playoffs")} className={scopeCls(scope === "playoffs")}>Playoffs</button>
-      </div>}
+      {/* The projection is a regular season with no games yet, so on the Look
+          Ahead the scope row stays put but locks on Regular Season: the other
+          two are greyed, struck through and can't be tapped. */}
+      {(() => {
+        const locked = mode === "season" && lookAhead;
+        const shown = locked ? "regular" : scope;
+        const btn = (key, label) => {
+          const off = locked && key !== "regular";
+          return (
+            <button key={key} type="button" disabled={off} aria-disabled={off}
+              title={off ? "The Look Ahead projects the regular season only" : undefined}
+              onClick={() => !locked && setScope(key)}
+              className={off
+                ? "flex-1 text-[9px] uppercase tracking-wider px-2 py-1.5 border border-dashed border-stone-200 bg-stone-50 text-stone-300 line-through cursor-not-allowed"
+                : scopeCls(shown === key)}>
+              {label}
+            </button>
+          );
+        };
+        return (
+          <div className="mb-2 flex gap-1.5">
+            {btn("combined", "Combined")}
+            {btn("regular", "Regular Season")}
+            {btn("playoffs", "Playoffs")}
+          </div>
+        );
+      })()}
       {/* How the games are PRICED (LG AVG / USG-ADJ, VA / VA+) lives in
           Advanced settings, opened from the sliders icon on either board. */}
 
