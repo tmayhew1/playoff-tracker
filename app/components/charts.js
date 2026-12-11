@@ -232,7 +232,8 @@ export function GameVAChart({ values, color = "#57534e", selected, onSelect, par
 // sat out. `year` labels the first month and each new year under the month
 // names. With `onSelect`, every other month that has a value is tappable
 // (onSelect(i)), and `home` outlines the month the chart was opened from while
-// another is being read.
+// another is being read. `share` (0 to 1) darkens that part of a bar, from
+// its right edge: how much of the month a recent-games window covers.
 export function MonthlyVAChart({ months, color = "#57534e", label = "VA / Game by Month", note = null, onSelect = null }) {
   const vals = months.map((m) => m.vapg).filter((v) => v != null);
   const years = months.map((m, i) => (m.year && (i === 0 || months[i - 1].year !== m.year) ? m.year : null));
@@ -286,6 +287,14 @@ export function MonthlyVAChart({ months, color = "#57534e", label = "VA / Game b
                     fill={m.current ? base : withAlpha(base, 0.28)}
                     stroke={m.current ? "#1c1917" : m.home ? base : "none"} strokeWidth="1"
                     strokeDasharray={!m.current && m.home ? "2 1.5" : undefined}
+                  />
+                )}
+                {/* The share of the month that falls in a recent-games window,
+                    drawn dark from the bar's right edge (its latest games). */}
+                {has && !m.current && m.share > 0 && (
+                  <rect
+                    x={cx + barW / 2 - barW * Math.min(m.share, 1)} y={top} width={barW * Math.min(m.share, 1)} height={h}
+                    fill={base}
                   />
                 )}
                 {has && (

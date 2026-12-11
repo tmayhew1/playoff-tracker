@@ -190,8 +190,10 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
   };
   const recentLabel = (n) => `Last ${n} Game${n === 1 ? "" : "s"}`;
 
-  // The recent row's chart: his season by month, no bar dark until one is
-  // tapped — a month's bar drills into that month.
+  // The recent row's chart: his season by month, each bar darkened by the
+  // share of that month's games inside the last 10/15/20 (all of December,
+  // the right third of November). A month's bar drills into that month, and
+  // while one is open only it is dark.
   const recentChart = (other) => (color, category) => {
     const isCurrent = (b) => !!other && b.key === other.month.key;
     const vapg = (games) => {
@@ -223,6 +225,9 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
             vapg: vapg(b.games),
             gp: b.games.length,
             current: isCurrent(b),
+            share: !other && b.games.length
+              ? recent.recent.filter((g) => g.date.startsWith(b.key)).length / b.games.length
+              : 0,
           }))}
           onSelect={(i) => {
             setViewKey(recent.bars[i].key);
