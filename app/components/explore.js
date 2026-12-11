@@ -722,6 +722,10 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
 
   useShareReport({ view: mode, scope, season: mode === "season" ? season : null });
   const lookAhead = season === LOOK_AHEAD;
+  // The Look Ahead chip turns the projection off by going back to the season
+  // it was opened from (the season under way if it was opened by a link).
+  const lastRealSeason = useRef(CURRENT_SEASON);
+  useEffect(() => { if (!lookAhead) lastRealSeason.current = season; }, [lookAhead, season]);
   // No playoffs yet: Combined is the regular season alone, and Playoffs says so.
   const noPlayoffs = !lookAhead && !playoffsBegun(season);
   const inProgress = season === CURRENT_SEASON;
@@ -768,14 +772,22 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
         />
       ) : (
         <>
-          {/* On the Look Ahead the whole card turns the banner's gold, so the
+          {/* On the Look Ahead the whole card turns the chip's gold, so the
               projected season reads as a different kind of page at a glance. */}
           <div className={`mb-4 p-3 border ${lookAhead ? "bg-amber-50 border-amber-400" : "bg-white border-stone-300"}`}>
             <div className="flex items-center justify-between gap-2 mb-1">
               <label htmlFor="explore-season" className={`text-[10px] uppercase tracking-widest block ${lookAhead ? "text-amber-800" : "text-stone-500"}`}>Season</label>
-              {lookAhead && (
-                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-amber-400 bg-amber-100 text-amber-800">Projected</span>
-              )}
+              {/* A small chip, not a banner: off on a real season, on (gold,
+                  with an x) on the Look Ahead, in the same spot both times. */}
+              <button
+                type="button"
+                aria-pressed={lookAhead}
+                onClick={() => setSeason(lookAhead ? lastRealSeason.current : LOOK_AHEAD)}
+                className={`shrink-0 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${lookAhead ? "bg-amber-400 border-amber-500 text-amber-950 hover:bg-amber-300" : "bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100"}`}
+              >
+                {LOOK_AHEAD_SEASON} Look Ahead
+                <span aria-hidden="true" className="text-[10px] leading-none">{lookAhead ? "×" : "→"}</span>
+              </button>
             </div>
             <select
               id="explore-season"
@@ -792,16 +804,6 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
                 ? `Projected from regular seasons via Basketball-Reference${LOOK_AHEAD_SEASON === CURRENT_SEASON ? `, updated with every ${LOOK_AHEAD_SEASON} game played` : ""}; rosters via ESPN.`
                 : "Box scores via ESPN and Basketball-Reference."}
             </div>
-            {!lookAhead && (
-              <button
-                type="button"
-                onClick={() => setSeason(LOOK_AHEAD)}
-                className="mt-2 w-full flex items-center justify-between gap-2 px-2 py-1.5 border border-amber-400 bg-amber-50 text-left hover:bg-amber-100"
-              >
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">{LOOK_AHEAD_SEASON} Look Ahead</span>
-                <span className="text-[10px] text-amber-700">Projections · MVP odds · All-NBA →</span>
-              </button>
-            )}
           </div>
 
           {lookAhead ? (
