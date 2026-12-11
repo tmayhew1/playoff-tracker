@@ -19,7 +19,7 @@ import { AwardBoxes, useAwardBoxes } from "./award-boxes";
 import { useAutoView } from "../lib/use-wide";
 
 
-export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS, rate = false, gameNumber, gameSeries, byGame, gameContext, partitions, onPrev, onNext, useTeamColor = false, breakdownTitle, gameTileLabel = "Game", enableSeriesDrill = false, regularSeasonTotals = null, playerConf = null, context = null, season = null, defScope = "rs", showDRating = true, pendingCompare = null, onCompareHandled = null, leadChart = null, singleGame = false, display = null, onDisplayChange = null, seasonSoFar: seasonWant = null, rates = false, onOpenGame = null, monthMarks = null, gamesOf = null }) {
+export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS, rate = false, gameNumber, gameSeries, byGame, gameContext, partitions, onPrev, onNext, useTeamColor = false, breakdownTitle, gameTileLabel = "Game", enableSeriesDrill = false, regularSeasonTotals = null, playerConf = null, context = null, season = null, defScope = "rs", showDRating = true, pendingCompare = null, onCompareHandled = null, leadChart = null, singleGame = false, display = null, onDisplayChange = null, seasonSoFar: seasonWant = null, rates = false, onOpenGame = null, monthMarks = null, hideGamesTile = false }) {
   // Tap a game on the chart to swap in that game's stats. When the chart
   // spans multiple series (playoff leaderboard), tapping is a two-step
   // drill: first tap selects the series the game belongs to (series
@@ -158,6 +158,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
   // A game that knows its date (a regular-season month's games) is named by
   // it — "Jan 7" — rather than by its place in the run.
   const selectedDate = selectedGame ? gameContext?.[selectedGame - 1]?.dateLabel : null;
+  const gamesTile = !(hideGamesTile && !selectedDate && !effectiveGameNumber);
 
   const mp = p.mp || 0;
   if (mp <= 0) return null;
@@ -477,20 +478,18 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
             )}
             {/* A single game's card (the box scores') has no use for the
                 game / minutes tiles: its row already shows the minutes. */}
-            {!singleGame && <div className={`grid gap-2 items-end ${multiGame ? "grid-cols-3" : "grid-cols-2"}`}>
-              <div className="flex flex-col justify-end text-center">
+            {/* A recent-games card names its count in its heading ("Last 10
+                of 23"), so its Games tile would only repeat it. */}
+            {!singleGame && <div className={`grid gap-2 items-end ${(multiGame ? 3 : 2) - (gamesTile ? 0 : 1) === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+              {gamesTile && <div className="flex flex-col justify-end text-center">
                 <div className="text-[9px] uppercase tracking-widest text-stone-500 leading-tight">{selectedDate ? "Date" : effectiveGameNumber || singleGame ? gameTileLabel : "Games"}</div>
                 <div className="tabular-nums text-base font-semibold text-stone-700">
                   {selectedDate || effectiveGameNumber || (singleGame ? "–" : fmtG(p.gp || 1))}
-                  {/* A recent-games card counts its games out of his season so far. */}
-                  {gamesOf != null && !selectedDate && !effectiveGameNumber && !singleGame && (
-                    <span className="font-normal text-stone-400"> of {gamesOf}</span>
-                  )}
                 </div>
                 {compare && atSeasonLevel && (
                   <div className="tabular-nums text-[10px] font-semibold rounded-sm mx-auto px-1" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{fmtG(cmpRow.gp)}</div>
                 )}
-              </div>
+              </div>}
               <div className="flex flex-col justify-end text-center">
                 <div className="text-[9px] uppercase tracking-widest text-stone-500 leading-tight">{singleGame ? "MIN" : "MIN/G"}</div>
                 <div className="tabular-nums text-base font-semibold text-stone-700">{fmtNum(mp / (p.gp || 1), 1)}</div>
