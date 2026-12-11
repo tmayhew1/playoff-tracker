@@ -1,0 +1,70 @@
+name: Bake playoff quarter splits (R)
+
+# Backfill of every playoff game's box score split by quarter and overtime,
+# from basketball-reference, into app/data/periods-<season>.json: the data
+# behind the box score's period label. basketball-reference splits box scores
+# by quarter from 1996-97 on. One request per game (~85 a season) through the
+# 2.5s throttle, so the full range is a couple of hours; re-runs skip games
+# already baked. The newest season stays fresh through the daily backfill.
+on:
+  workflow_dispatch:
+    inputs:
+      start_season:
+        description: "First season (YYYY-YY, no earlier than 1996-97)"
+        required: false
+        default: "1996-97"
+      end_season:
+        description: "Last season (YYYY-YY)"
+        required: false
+        default: "2025-26"
+      force:
+        description: "Refetch games already baked"
+        required: false
+        default: "false"
+
+concurrency:
+  group: bake-period-boxes-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "release"
+          use-public-rspm: true
+
+      - name: Install R packages
+        run: Rscript -e 'install.packages(c("httr", "xml2", "jsonlite"))'
+
+      - name: Fetch quarter splits
+        run: |
+          start=$(echo "${{ inputs.start_season || '1996-97' }}" | cut -c1-4)
+          end=$(echo "${{ inputs.end_season || '2025-26' }}" | cut -c1-4)
+          failed=0
+          for y in $(seq "$start" "$end"); do
+            s=$(printf "%d-%02d" "$y" $(( (y + 1) % 100 )))
+            [ -f "app/data/history-$s.json" ] || { echo "skip $s (no history file)"; continue; }
+            Rscript scripts/R/fetch_period_boxes.R "$s" ${{ (inputs.force == 'true') && '--force' || '' }} || failed=1
+          done
+          exit $failed
+
+      - name: Catch up with the branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase --autostash origin "${{ github.ref_name }}"
+
+      - name: Commit baked JSON
+        if: always()
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Bake playoff quarter splits (R) [skip ci]"
+          file_pattern: "app/data/periods-*.json"
