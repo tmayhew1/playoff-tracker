@@ -88,7 +88,7 @@ test("a season that isn't baked isn't warmed", async () => {
   assert.equal(peekBoxes("2030-31", fake[0]), null);
 });
 
-test("a player's recent games: the last ten, his season by month, and a short run's gap", { skip: !fs.existsSync(path.join(BAKED, SEASON)) }, async () => {
+test("a player's recent games: the last ten, his season by month, and a gap where an absence ends", { skip: !fs.existsSync(path.join(BAKED, SEASON)) }, async () => {
   const { recentGames } = await import("../app/lib/month-tables.js");
   await seasonMonthly(SEASON, months, lga);
   const names = [...peekMonthly(SEASON, months, lga).byName.keys()];
@@ -115,7 +115,7 @@ test("a player's recent games: the last ten, his season by month, and a short ru
   for (const count of [15, 20]) {
     const more = recentGames(SEASON, months, lga, regular.name, { today: "2099-01-01", count });
     assert.equal(more.recent.length, count);
-    assert.equal(more.line.length, count);
+    assert.deepEqual(more.line.filter(Boolean), more.recent);
     assert.deepEqual(more.recent.slice(-10), r.recent, `${count}: ends on the same ten`);
   }
 
@@ -126,20 +126,25 @@ test("a player's recent games: the last ten, his season by month, and a short ru
   assert.ok(jan.recent.at(-1).date >= "2025-01-20", "up to the end of the month");
   assert.equal(jan.total, jan.bars.reduce((n, b) => n + b.games.length, 0), "his season through January");
 
-  // Fewer than ten in the season's last two months: those are the last bar,
-  // and the line is nine games with one gap where the two months begin.
-  const short = all.find(({ r }) => r?.short && r.recent.length < 8);
-  assert.ok(short, "some player had a short run");
-  const s = short.r;
   const lastNight = index.games.reduce((d, g) => (g.date > d ? g.date : d), "");
   const from = new Date(Date.UTC(+lastNight.slice(0, 4), +lastNight.slice(5, 7) - 3, +lastNight.slice(8, 10))).toISOString().slice(0, 10);
-  assert.equal(s.line.length, 10);
+  // Fewer than ten in the season's last two months: still his last ten,
+  // reaching back past the absence, with one gap in the line where the two
+  // months begin.
+  const short = all.find(({ name, r }) => r?.short && r.recent.filter((g) => g.date >= from).length < 8 && total(name) >= 10);
+  assert.ok(short, "some player had a short run");
+  const s = short.r;
+  assert.equal(s.recent.length, 10, "the last ten, not just the games since");
+  assert.equal(s.line.length, 11);
   assert.equal(s.line.filter((g) => g === null).length, 1);
-  assert.equal(s.line.filter(Boolean).length, 9);
+  assert.deepEqual(s.line.filter(Boolean), s.recent);
   const gap = s.line.indexOf(null);
-  assert.deepEqual(s.line.slice(gap + 1), s.recent);
-  assert.ok(s.recent[0].date >= from, "the run is inside the two months before the last night");
+  assert.ok(s.line[gap + 1].date >= from, "the run after the gap is inside the two months before the last night");
   assert.ok(s.line[gap - 1].date < from);
+  for (const count of [15, 20]) {
+    const more = recentGames(SEASON, months, lga, short.name, { today: "2099-01-01", count });
+    assert.equal(more.recent.length, Math.min(count, total(short.name)), `${count}: as far back as asked`);
+  }
 });
 
 test("month marks: each game that opens a month, none in a single month", async () => {
