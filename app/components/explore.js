@@ -754,7 +754,7 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
       </div>
       {/* The projection is a regular season with no games yet, so on the Look
           Ahead the scope row stays put but locks on Regular Season: the other
-          two are greyed, struck through and can't be tapped. */}
+          two are greyed out and can't be tapped. */}
       {(() => {
         const locked = mode === "season" && lookAhead;
         const shown = locked ? "regular" : scope;
@@ -765,7 +765,7 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
               title={off ? "The Look Ahead projects the regular season only" : undefined}
               onClick={() => !locked && setScope(key)}
               className={off
-                ? "flex-1 text-[9px] uppercase tracking-wider px-2 py-1.5 border border-dashed border-stone-200 bg-stone-50 text-stone-300 line-through cursor-not-allowed"
+                ? "flex-1 text-[9px] uppercase tracking-wider px-2 py-1.5 border border-stone-200 bg-stone-100 text-stone-300 cursor-not-allowed"
                 : scopeCls(shown === key)}>
               {label}
             </button>
