@@ -239,23 +239,25 @@ export function GameVAChart({ values, color = "#57534e", selected, onSelect, par
         })}
       </svg>
       </div>
-      {windows.length > 0 && (
-        <div className="flex justify-center mt-1">
-          <div className="inline-flex items-center border border-stone-300 rounded-sm overflow-hidden text-[9px]" role="group" aria-label="Line shows">
-            {[1, ...windows].map((w, k) => (
-              <button
-                key={w}
-                type="button"
-                onClick={() => setRollPick(w)}
-                aria-pressed={roll === w}
-                className={`whitespace-nowrap px-1.5 py-0.5 ${k ? "border-l border-stone-300" : ""} ${roll === w ? "bg-stone-700 text-white" : "bg-white text-stone-500 hover:text-stone-700"}`}
-              >
-                {w === 1 ? "Each game" : `${w}-game average`}
-              </button>
-            ))}
+      {windows.length > 0 && (() => {
+        // One plain-text label that names what the line shows; a tap steps
+        // to the next option (each game, then each average, then back).
+        const opts = [1, ...windows];
+        const next = opts[(opts.indexOf(roll) + 1) % opts.length];
+        const name = (w) => (w === 1 ? "Each game" : `${w}-game average`);
+        return (
+          <div className="flex justify-center mt-1">
+            <button
+              type="button"
+              onClick={() => setRollPick(next)}
+              aria-label={`Line shows: ${name(roll)}. Tap for ${name(next).toLowerCase()}`}
+              className="select-none text-[9px] uppercase tracking-widest font-semibold text-stone-600 hover:text-stone-900"
+            >
+              {name(roll)}
+            </button>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
