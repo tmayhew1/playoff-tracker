@@ -1067,7 +1067,14 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
       return b.map((_, i) => HEAT_KERNEL.reduce((acc, k, j) => acc + k * (b[i + j - r] || 0), 0));
     });
     const peak = Math.max(1, ...bins.flat());
-    return { lim, bins, peak };
+    // Faint grid lines at whole points (±1, ±2, …) so a bar's height can be
+    // read off the strip. A season-totals scale can run to dozens of points,
+    // so the step widens (1 → 2 → 5 → 10 …) to keep at most four lines a side.
+    let step = 1;
+    for (let k = 0; lim / step > 4; k++) step = [2, 5, 10][k % 3] * 10 ** Math.floor(k / 3);
+    const grid = [];
+    for (let v = step; v < lim; v += step) grid.push(v, -v);
+    return { lim, bins, peak, grid };
   }, [segData]);
 
   // Scatter plot — the split row's form for the three two-stat groups. A
@@ -1647,6 +1654,12 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
                         <rect key={i} x="0" y={HEAT_BINS - 1 - i} width="1" height="1.02" className="fill-stone-500" fillOpacity={0.55 * Math.sqrt(c / barScale.peak)} />
                       ))}
                     </svg>
+                    {/* Whole-point grid lines, under the bar and fainter
+                        than the zero line, dotted like a newspaper chart's
+                        rules. Same -mx-0.5 bridge, so they run unbroken. */}
+                    {barScale.grid.map((v) => (
+                      <div key={v} className="absolute inset-x-0 border-t border-dotted border-stone-300" style={{ bottom: `${50 + (v / barScale.lim) * 50}%` }} title={`${v > 0 ? "+" : "−"}${Math.abs(v)} pt`} />
+                    ))}
                     <div className="absolute inset-x-0 top-1/2 h-px bg-stone-400" title="league average" />
                     <div className="absolute left-1/2 -translate-x-1/2 w-6 h-px bg-stone-600/70 translate-y-1/2" style={{ bottom: `${medPos}%` }} title="field median" />
                     <div
