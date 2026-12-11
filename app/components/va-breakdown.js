@@ -394,7 +394,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
         </div>
       )}
       <div className="mb-3">
-        <div className={`mb-2 flex items-center justify-between gap-2 uppercase tracking-widest text-stone-500 ${(selectedGame || (canDrillToSeries && selectedSeriesIdx != null)) ? "text-xs font-semibold text-stone-700" : "text-[9px]"}`}>
+        <div className={`mb-2 flex items-center justify-between gap-2 uppercase tracking-widest text-stone-500 ${(selectedGame || (canDrillToSeries && selectedSeriesIdx != null)) ? "text-xs font-semibold text-stone-700" : "text-[9px] font-bold text-stone-700"}`}>
           <span>{(() => {
             if (!rate) return "Value Added Breakdown";
             // When a game/series is selected, italicize the matchup so it
@@ -453,18 +453,63 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="sm:order-2 sm:flex-1">
-            {/* Value Added — label + value inline, no background. While
-                comparing, the compared player's figure rides along in gold. */}
-            <div className={`flex items-baseline justify-center gap-2 ${vaPlus != null ? "mb-0.5" : "mb-2"}`}>
-              <span className="text-[10px] uppercase tracking-widest text-stone-500">Value Added</span>
-              <span className={`tabular-nums text-lg font-bold leading-none ${p.va < 0 ? "text-red-600" : "text-stone-900"}`}>{fmtNum(p.va, 2)}</span>
-              {compare && atSeasonLevel && (
-                <span className="tabular-nums text-sm font-semibold leading-none rounded-sm px-1 py-[1px]" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{fmtNum(cmpRow.va ?? 0, 1)}</span>
-              )}
-            </div>
+            {/* The card's numbers as one ruled stat line, like a box score's
+                agate: Value Added first and largest, then games, minutes and
+                VA per game. While comparing, the compared player's figure
+                rides under each in gold. A single game's card (the box
+                scores') keeps Value Added alone: its row already shows the
+                minutes. */}
+            {(() => {
+              const cmp = compare && atSeasonLevel;
+              const chip = (v) => (cmp ? (
+                <div className="tabular-nums text-[10px] font-semibold rounded-sm mx-auto px-1 w-fit" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{v}</div>
+              ) : null);
+              const cells = [
+                {
+                  key: "va", label: "Value Added", main: true,
+                  value: <span className={p.va < 0 ? "text-red-600" : "text-stone-900"}>{fmtNum(p.va, 2)}</span>,
+                  cmp: chip(fmtNum(cmpRow?.va ?? 0, 1)),
+                },
+                !singleGame && {
+                  key: "g",
+                  label: selectedDate ? "Date" : effectiveGameNumber ? gameTileLabel : "Games",
+                  value: (
+                    <>
+                      {selectedDate || effectiveGameNumber || fmtG(p.gp || 1)}
+                      {/* A recent-games card counts its games out of his season so far. */}
+                      {gamesOf != null && !selectedDate && !effectiveGameNumber && (
+                        <span className="font-normal text-stone-400"> of {gamesOf}</span>
+                      )}
+                    </>
+                  ),
+                  cmp: chip(fmtG(cmpRow?.gp)),
+                },
+                !singleGame && {
+                  key: "min", label: "Min/G",
+                  value: fmtNum(mp / (p.gp || 1), 1),
+                  cmp: chip(fmtNum((cmpRow?.mp || 0) / (cmpRow?.gp || 1), 1)),
+                },
+                !singleGame && multiGame && {
+                  key: "vag", label: "VA/G",
+                  value: <span className={(p.va / p.gp) < 0 ? "text-red-600" : ""}>{fmtNum(p.va / p.gp, 2)}</span>,
+                  cmp: chip(fmtNum(cmpRow?.vaPerG ?? ((cmpRow?.va || 0) / (cmpRow?.gp || 1)), 2)),
+                },
+              ].filter(Boolean);
+              return (
+                <div className="flex items-stretch border-y border-stone-900 divide-x divide-stone-200">
+                  {cells.map((c) => (
+                    <div key={c.key} className={`py-1.5 px-1 text-center flex flex-col justify-end ${c.main ? "flex-[1.4]" : "flex-1"}`}>
+                      <div className={`text-[9px] uppercase tracking-wider leading-tight ${c.main ? "font-bold text-stone-700" : "text-stone-500"}`}>{c.label}</div>
+                      <div className={`tabular-nums leading-tight whitespace-nowrap ${c.main ? "text-xl font-black" : "text-base font-semibold text-stone-700"}`}>{c.value}</div>
+                      {c.cmp}
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
             {vaPlus != null && (
               <div
-                className="flex items-baseline justify-center gap-2 mb-2"
+                className="flex items-baseline justify-center gap-2 mt-1.5"
                 title={dInfo?.w != null
                   ? `VA+ = VA + defensive net over possessions played: ${fmtNum(drtg, 1)} DRTG vs team ${fmtNum(dInfo.teamDrtg, 1)} + ${fmtNum(dInfo.w * 100, 0)}% of team's edge vs league ${fmtNum(dInfo.laDRtg, 1)} (plus edges earned by stock rate; minus edges shrink with activity: 40% − earned)${teamLineNote(dInfo, p.team)}`
                   : `VA+ = VA + defensive net rating (${fmtNum(drtg, 1)} DRTG vs ${fmtNum(dInfo?.laDRtg ?? lga.laPTSperPoss * 100, 1)} league) over the possessions played`}
@@ -475,39 +520,6 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
                 <span className={`text-[9px] tabular-nums ${dVA < 0 ? "text-red-500" : "text-stone-400"}`}>D {(dVA > 0 ? "+" : "") + fmtNum(dVA / (p.gp || 1), 2)}</span>
               </div>
             )}
-            {/* A single game's card (the box scores') has no use for the
-                game / minutes tiles: its row already shows the minutes. */}
-            {!singleGame && <div className={`grid gap-2 items-end ${multiGame ? "grid-cols-3" : "grid-cols-2"}`}>
-              <div className="flex flex-col justify-end text-center">
-                <div className="text-[9px] uppercase tracking-widest text-stone-500 leading-tight">{selectedDate ? "Date" : effectiveGameNumber || singleGame ? gameTileLabel : "Games"}</div>
-                <div className="tabular-nums text-base font-semibold text-stone-700">
-                  {selectedDate || effectiveGameNumber || (singleGame ? "–" : fmtG(p.gp || 1))}
-                  {/* A recent-games card counts its games out of his season so far. */}
-                  {gamesOf != null && !selectedDate && !effectiveGameNumber && !singleGame && (
-                    <span className="font-normal text-stone-400"> of {gamesOf}</span>
-                  )}
-                </div>
-                {compare && atSeasonLevel && (
-                  <div className="tabular-nums text-[10px] font-semibold rounded-sm mx-auto px-1" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{fmtG(cmpRow.gp)}</div>
-                )}
-              </div>
-              <div className="flex flex-col justify-end text-center">
-                <div className="text-[9px] uppercase tracking-widest text-stone-500 leading-tight">{singleGame ? "MIN" : "MIN/G"}</div>
-                <div className="tabular-nums text-base font-semibold text-stone-700">{fmtNum(mp / (p.gp || 1), 1)}</div>
-                {compare && atSeasonLevel && (
-                  <div className="tabular-nums text-[10px] font-semibold rounded-sm mx-auto px-1" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{fmtNum((cmpRow.mp || 0) / (cmpRow.gp || 1), 1)}</div>
-                )}
-              </div>
-              {multiGame && (
-                <div className="flex flex-col justify-end text-center">
-                  <div className="text-[9px] uppercase tracking-widest text-stone-500 leading-tight">VA / Game</div>
-                  <div className={`tabular-nums text-base font-semibold ${(p.va / p.gp) < 0 ? "text-red-600" : "text-stone-700"}`}>{fmtNum(p.va / p.gp, 2)}</div>
-                  {compare && atSeasonLevel && (
-                    <div className="tabular-nums text-[10px] font-semibold rounded-sm mx-auto px-1" style={{ color: cmpPal.ink, backgroundColor: cmpPal.bg }}>{fmtNum(cmpRow.vaPerG ?? ((cmpRow.va || 0) / (cmpRow.gp || 1)), 2)}</div>
-                  )}
-                </div>
-              )}
-            </div>}
           </div>
           {rate && gameSeries && gameSeries.length > 0 && (
             <div className="sm:order-1 sm:flex-1">
@@ -640,7 +652,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
       <>
       {/* Extra headroom when the tick caption is showing, so "Reg. Season Avg"
           has somewhere to sit above the first row without crowding the toggles. */}
-      <div className={`space-y-0.5 ${firstRefIdx >= 0 ? "pt-3.5" : ""}`}>
+      <div className={`divide-y divide-stone-100 border-b border-stone-100 ${firstRefIdx >= 0 ? "pt-3.5" : ""}`}>
         {activeRows.map((c, i) => {
           const pct = (Math.abs(c.value) / maxAbs) * 45;
           const isPos = c.value >= 0;
@@ -666,7 +678,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
           return (
             <React.Fragment key={i}>
               <div
-                className={`flex items-center gap-2 text-[10px] -mx-1 px-1 ${onCatTap ? "cursor-pointer" : ""} ${isCatSel ? "bg-stone-200" : ""}`}
+                className={`flex items-center gap-2 text-[10px] -mx-1 px-1 py-0.5 ${onCatTap ? "cursor-pointer" : ""} ${isCatSel ? "bg-stone-200" : ""}`}
                 data-va-group={group}
                 onClick={onCatTap}
                 role={onCatTap ? "button" : undefined}
@@ -729,8 +741,8 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
         })}
       </div>
       <div className="mt-2 text-center text-[9px] italic text-stone-400">
-        Bars show contribution above/below the league baseline ({lga?.usgModel ? "median rates, scoring usage-adjusted" : "median rates"}){context && atSeasonLevel ? ` · tap a ${viewMode === "detail" ? "section" : "category"} for league context` : ""}
-        {seasonWant ? ` · tap a section’s middle for his season so far, an edge for the next player` : ""}
+        Points above or below the league’s median rates{lga?.usgModel ? ", scoring usage-adjusted" : ""}{context && atSeasonLevel ? ` • tap a ${viewMode === "detail" ? "section" : "category"} for league context` : ""}
+        {seasonWant ? ` • tap a row for his season so far, an edge for the next player` : ""}
       </div>
       </>
       )}
