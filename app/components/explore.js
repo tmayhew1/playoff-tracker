@@ -722,10 +722,9 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
 
   useShareReport({ view: mode, scope, season: mode === "season" ? season : null });
   const lookAhead = season === LOOK_AHEAD;
-  // The Look Ahead chip turns the projection off by going back to the season
-  // it was opened from (the season under way if it was opened by a link).
-  const lastRealSeason = useRef(CURRENT_SEASON);
-  useEffect(() => { if (!lookAhead) lastRealSeason.current = season; }, [lookAhead, season]);
+  // The Look Ahead switch only belongs to the season it projects: it shows
+  // on that season (off) and on the Look Ahead (on), and nowhere else.
+  const showLookAheadSwitch = lookAhead || season === LOOK_AHEAD_SEASON;
   // No playoffs yet: Combined is the regular season alone, and Playoffs says so.
   const noPlayoffs = !lookAhead && !playoffsBegun(season);
   const inProgress = season === CURRENT_SEASON;
@@ -795,24 +794,24 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
           {/* On the Look Ahead the whole card turns the switch's gold, so the
               projected season reads as a different kind of page at a glance. */}
           <div className={`mb-4 p-3 border ${lookAhead ? "bg-amber-50 border-amber-400" : "bg-white border-stone-300"}`}>
-            <div className="flex items-center justify-between gap-2 mb-1">
+            <div className="flex items-center justify-between gap-2 mb-1 min-h-4">
               <label htmlFor="explore-season" className={`text-[10px] uppercase tracking-widest block ${lookAhead ? "text-amber-800" : "text-stone-500"}`}>Season</label>
               {/* A small switch, not a banner: off on a real season, on (gold)
-                  on the Look Ahead, in the same spot both times. Turning it
-                  off goes back to the season it was opened from. */}
-              <button
+                  on the Look Ahead, in the same spot both times. Only shown
+                  on the season the Look Ahead projects. */}
+              {showLookAheadSwitch && <button
                 type="button"
                 role="switch"
                 aria-checked={lookAhead}
                 aria-label={`${LOOK_AHEAD_SEASON} Look Ahead`}
-                onClick={() => setSeason(lookAhead ? lastRealSeason.current : LOOK_AHEAD)}
+                onClick={() => setSeason(lookAhead ? LOOK_AHEAD_SEASON : LOOK_AHEAD)}
                 className="shrink-0 inline-flex items-center gap-1.5"
               >
                 <span className={`text-[10px] font-bold uppercase tracking-wider ${lookAhead ? "text-amber-900" : "text-stone-500"}`}>Look Ahead</span>
                 <span aria-hidden="true" className={`relative inline-block w-7 h-4 rounded-full transition-colors ${lookAhead ? "bg-amber-500" : "bg-stone-300"}`}>
                   <span className={`absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-all ${lookAhead ? "left-3.5" : "left-0.5"}`} />
                 </span>
-              </button>
+              </button>}
             </div>
             <select
               id="explore-season"
