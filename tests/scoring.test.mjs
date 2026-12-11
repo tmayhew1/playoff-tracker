@@ -128,3 +128,37 @@ test("in progress, the team's edge over the league is charged once, not again in
   assert.ok(close(i.teamDrtg - i.drtg, 0), JSON.stringify(i));
   assert.ok(close(i.dva, (i.w * (i.laDRtg - i.teamDrtg) / 100) * lga.laPOSSperM * p.mp));
 });
+
+
+// --- Pre-1980 eras (spec §7.4.6) ---------------------------------------------
+// A season withholds exactly the categories its league did not record, the
+// withheld ones read as absent (null), never 0, and the measured ones still
+// sum to the headline (philosophy 6).
+import { LEAGUE_AVERAGES as ERA_LGA, valueAdd as eraVA, valueAddByCategory as eraByCat } from "../app/scoring.js";
+
+const ERA_LINE = { mp: 3000, pts: 2000, ast: 300, stl: 120, blk: 80, tov: 200, drb: 700, orb: 250,
+  fgm: 750, fga: 1600, tpm: 0, tpa: 0, ftm: 500, fta: 650 };
+const eraSum = (by) => Object.values(by).reduce((s, v) => s + (v ?? 0), 0);
+
+test("1951-52 to 1972-73 withhold the possession-priced categories", () => {
+  for (const season of ["1951-52", "1965-66", "1972-73"]) {
+    const by = eraByCat(ERA_LINE, ERA_LGA[season]);
+    for (const k of ["Steals", "Blocks", "Turnovers", "D Rebounds", "O Rebounds"]) assert.equal(by[k], null, `${season} ${k}`);
+    for (const k of ["Points", "2-Pointers", "Free Throws", "Assists"]) assert.ok(Number.isFinite(by[k]), `${season} ${k}`);
+    assert.ok(Math.abs(eraSum(by) - eraVA(ERA_LINE, ERA_LGA[season])) < 1e-9);
+  }
+});
+
+test("1973-74 to 1976-77 withhold turnovers only", () => {
+  for (const season of ["1973-74", "1976-77"]) {
+    const by = eraByCat(ERA_LINE, ERA_LGA[season]);
+    assert.equal(by.Turnovers, null);
+    for (const k of ["Steals", "Blocks", "D Rebounds", "O Rebounds"]) assert.ok(Number.isFinite(by[k]), `${season} ${k}`);
+    assert.ok(Math.abs(eraSum(by) - eraVA(ERA_LINE, ERA_LGA[season])) < 1e-9);
+  }
+});
+
+test("1977-78 on prices all ten", () => {
+  const by = eraByCat(ERA_LINE, ERA_LGA["1977-78"]);
+  assert.ok(Object.values(by).every((v) => Number.isFinite(v)));
+});

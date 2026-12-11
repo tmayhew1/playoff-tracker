@@ -535,11 +535,14 @@ export function valueAddParts(p, lga = LGA) {
   const volume = volumeVA(p, lga);
   const efficiency = 3 * tpAdd + 2 * twoAdd + ftAdd;
   const astVal = playmakingVA(p, lga);
-  const stlVal = ((stl / mp) - lga.laSTLperM) * mp * lga.laPTSperPoss;
-  const blkVal = ((blk / mp) - lga.laBLKperM) * mp * lga.laPTSperPoss * lga.laDRBrate;
-  const tovVal = -((tov / mp) - lga.laTOVperM) * mp * lga.laPTSperPoss;
-  const drbVal = ((drb / mp) - lga.laDRBperM) * reboundGamma(drb, mp, lga, lga.laDRBrate) * mp * lga.laPTSperPoss * lga.laORBrate;
-  const orbVal = ((orb / mp) - lga.laORBperM) * reboundGamma(orb, mp, lga, lga.laORBrate) * mp * lga.laPTSperPoss * lga.laDRBrate;
+  // A category the season could not price (not recorded yet, before
+  // 1977-78) is withheld: it adds nothing, rather than a made-up number.
+  const has = priced(lga);
+  const stlVal = !has("Steals") ? 0 : ((stl / mp) - lga.laSTLperM) * mp * lga.laPTSperPoss;
+  const blkVal = !has("Blocks") ? 0 : ((blk / mp) - lga.laBLKperM) * mp * lga.laPTSperPoss * lga.laDRBrate;
+  const tovVal = !has("Turnovers") ? 0 : -((tov / mp) - lga.laTOVperM) * mp * lga.laPTSperPoss;
+  const drbVal = !has("D Rebounds") ? 0 : ((drb / mp) - lga.laDRBperM) * reboundGamma(drb, mp, lga, lga.laDRBrate) * mp * lga.laPTSperPoss * lga.laORBrate;
+  const orbVal = !has("O Rebounds") ? 0 : ((orb / mp) - lga.laORBperM) * reboundGamma(orb, mp, lga, lga.laORBrate) * mp * lga.laPTSperPoss * lga.laDRBrate;
   return { va: volume + efficiency + astVal + stlVal + blkVal + tovVal + drbVal + orbVal, efficiency };
 }
 
@@ -558,7 +561,8 @@ export const VA_CATEGORY_KEYS = [
 // Per-category VA from a single stat line. Matches `valueAddParts` exactly —
 // including the per-player rebound credit γ (reboundGamma), which is part of
 // the VA formula — so the ten categories always sum to the same VA the
-// leaderboard shows.
+// leaderboard shows. A category the season could not price is null (absent,
+// spec §9.5), never 0; the measured ones still sum to the headline.
 export function valueAddByCategory(p, lga = LGA) {
   const { mp, pts, ast, stl, blk, tov, drb, orb, tpm, tpa, fgm, fga, ftm, fta } = p;
   if (!mp || mp <= 0) {
@@ -568,26 +572,27 @@ export function valueAddByCategory(p, lga = LGA) {
   const tpAdd = ((tpm / (tpa || 1)) - lga.la3P) * tpa;
   const twoAdd = ((twoPm / (twoPa || 1)) - lga.la2P) * twoPa;
   const ftAdd = ((ftm / (fta || 1)) - lga.laFT) * fta;
+  const has = priced(lga);
   return {
     "Points": volumeVA(p, lga),
     "3-Pointers": 3 * tpAdd,
     "2-Pointers": 2 * twoAdd,
     "Free Throws": ftAdd,
     "Assists": playmakingVA(p, lga),
-    "Steals": ((stl / mp) - lga.laSTLperM) * mp * lga.laPTSperPoss,
-    "Blocks": ((blk / mp) - lga.laBLKperM) * mp * lga.laPTSperPoss * lga.laDRBrate,
-    "Turnovers": -((tov / mp) - lga.laTOVperM) * mp * lga.laPTSperPoss,
-    "D Rebounds": ((drb / mp) - lga.laDRBperM) * reboundGamma(drb, mp, lga, lga.laDRBrate) * mp * lga.laPTSperPoss * lga.laORBrate,
-    "O Rebounds": ((orb / mp) - lga.laORBperM) * reboundGamma(orb, mp, lga, lga.laORBrate) * mp * lga.laPTSperPoss * lga.laDRBrate,
+    "Steals": !has("Steals") ? null : ((stl / mp) - lga.laSTLperM) * mp * lga.laPTSperPoss,
+    "Blocks": !has("Blocks") ? null : ((blk / mp) - lga.laBLKperM) * mp * lga.laPTSperPoss * lga.laDRBrate,
+    "Turnovers": !has("Turnovers") ? null : -((tov / mp) - lga.laTOVperM) * mp * lga.laPTSperPoss,
+    "D Rebounds": !has("D Rebounds") ? null : ((drb / mp) - lga.laDRBperM) * reboundGamma(drb, mp, lga, lga.laDRBrate) * mp * lga.laPTSperPoss * lga.laORBrate,
+    "O Rebounds": !has("O Rebounds") ? null : ((orb / mp) - lga.laORBperM) * reboundGamma(orb, mp, lga, lga.laORBrate) * mp * lga.laPTSperPoss * lga.laDRBrate,
   };
 }
 
 // --- Baseline coverage -------------------------------------------------
 // Spec §9.5: a category the source does not carry must be ABSENT, never
 // zero-filled — a missing measurement must not read as below-average
-// performance. That invariant is currently violated in the data itself:
-// league-averages.json carries entries back to 1970-71, but 1970-71 through
-// 1972-73 have laDRBperM = laORBperM = laDRBrate = 0, because the NBA did not
+// performance. That invariant used to be violated in the data itself:
+// league-averages.json carried entries back to 1970-71, and 1970-71 through
+// 1972-73 had laDRBperM = laORBperM = laDRBrate = 0, because the NBA did not
 // split rebounds into offensive and defensive until 1973-74.
 //
 // A zero baseline is not a harmless zero. With λ_DRB = 0 a player is credited
@@ -595,10 +600,18 @@ export function valueAddByCategory(p, lga = LGA) {
 // is multiplied to nothing and the defensive-rebound price ρ_O becomes 1. The
 // season would score, and score badly wrong, in silence.
 //
-// Nothing reads those three seasons today — there is no player data on disk
-// before 1980-81 — so this is a guard for the backfill rather than a live bug.
-// Any consumer scoring an arbitrary season should check coverage first.
+// Fixed at the source (Dec 2026): scrape_common.R::lga_from_players now LEAVES
+// OUT every baseline key a season could not measure instead of writing 0, so
+// an entry carries only what the league recorded (spec §7.4.6):
+//   1951-52 – 1972-73  no steals, blocks, turnovers or rebound split, and so
+//                      no points per possession: Points, the shooting
+//                      categories and Assists only
+//   1973-74 – 1976-77  everything but player turnovers; possessions are
+//                      counted from the league's TEAM turnovers (`tovTeam`)
+//   1977-78 on         all ten
+// valueAddParts and valueAddByCategory withhold whatever a season can't price.
 
+// KEEP IN SYNC with BASELINE_REQUIRES in scripts/R/scrape_common.R.
 const BASELINE_REQUIRES = {
   "Points": ["laPTSperM"],
   "2-Pointers": ["la2P"],
@@ -624,6 +637,19 @@ export function baselineCoverage(lga) {
   }
   if (measured.length === Object.keys(BASELINE_REQUIRES).length) measured.push("3-Pointers");
   return { measured, missing, complete: missing.length === 0 };
+}
+
+// A season's priced-category test, cached per baseline object (the scorers
+// call it once per stat line). Every 1977-78+ season prices all ten.
+const PRICED_CACHE = new WeakMap();
+function priced(lga) {
+  if (!lga || typeof lga !== "object") return () => true;
+  let set = PRICED_CACHE.get(lga);
+  if (!set) {
+    set = new Set(baselineCoverage(lga).missing);
+    PRICED_CACHE.set(lga, set);
+  }
+  return (cat) => !set.has(cat);
 }
 
 export const seasonBaselineComplete = (season) =>
