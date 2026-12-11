@@ -772,21 +772,26 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
         />
       ) : (
         <>
-          {/* On the Look Ahead the whole card turns the chip's gold, so the
+          {/* On the Look Ahead the whole card turns the switch's gold, so the
               projected season reads as a different kind of page at a glance. */}
           <div className={`mb-4 p-3 border ${lookAhead ? "bg-amber-50 border-amber-400" : "bg-white border-stone-300"}`}>
             <div className="flex items-center justify-between gap-2 mb-1">
               <label htmlFor="explore-season" className={`text-[10px] uppercase tracking-widest block ${lookAhead ? "text-amber-800" : "text-stone-500"}`}>Season</label>
-              {/* A small chip, not a banner: off on a real season, on (gold,
-                  with an x) on the Look Ahead, in the same spot both times. */}
+              {/* A small switch, not a banner: off on a real season, on (gold)
+                  on the Look Ahead, in the same spot both times. Turning it
+                  off goes back to the season it was opened from. */}
               <button
                 type="button"
-                aria-pressed={lookAhead}
+                role="switch"
+                aria-checked={lookAhead}
+                aria-label={`${LOOK_AHEAD_SEASON} Look Ahead`}
                 onClick={() => setSeason(lookAhead ? lastRealSeason.current : LOOK_AHEAD)}
-                className={`shrink-0 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${lookAhead ? "bg-amber-400 border-amber-500 text-amber-950 hover:bg-amber-300" : "bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100"}`}
+                className="shrink-0 inline-flex items-center gap-1.5"
               >
-                {LOOK_AHEAD_SEASON} Look Ahead
-                <span aria-hidden="true" className="text-[10px] leading-none">{lookAhead ? "×" : "→"}</span>
+                <span className={`text-[10px] font-bold uppercase tracking-wider ${lookAhead ? "text-amber-900" : "text-stone-500"}`}>Look Ahead</span>
+                <span aria-hidden="true" className={`relative inline-block w-7 h-4 rounded-full transition-colors ${lookAhead ? "bg-amber-500" : "bg-stone-300"}`}>
+                  <span className={`absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-all ${lookAhead ? "left-3.5" : "left-0.5"}`} />
+                </span>
               </button>
             </div>
             <select
