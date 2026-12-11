@@ -149,14 +149,15 @@ function monthsBefore(iso, k) {
 // so only once the season is loaded (seasonMonthly). Each game is
 // { date, va, snap, ctx }.
 //
-// - `recent`: his last ten games — or, when fewer than ten fall inside the
-//   two months before the season's latest night (today, for a season still
-//   being played), the ones that do. The breakdown.
+// - `recent`: his last ten games (or `count`), wherever they fell — a player
+//   back from a long absence reads across it, not just on the games since.
 // - `bars`: each month of the season through his latest game, holding all
 //   his games that month (a month he sat out is empty). Each is { key,
 //   label, year, title, games }; a month's bar drills into that month.
-// - `line`: the game-by-game line: the ten games, or — when `recent` is
-//   short — his last nine, with one empty slot where the two months begin.
+// - `line`: the game-by-game line: the same games, with one empty slot
+//   where the two months before the season's latest night (today, for a
+//   season still being played) begin, when the games span that edge — the
+//   absence shows as a break in the line. `short` says the slot is there.
 //
 // `through` (a month key) reads the season only as far as that month's end —
 // a past month's averages row opens on his last ten as of then. `count` reads
@@ -181,15 +182,13 @@ export function recentGames(season, allMonths, lga, name, { today = new Date().t
   games.sort((a, b) => a.date.localeCompare(b.date));
   const anchor = today && today < lastNight ? today : lastNight;
   const from = monthsBefore(anchor, RECENT_MONTHS);
-  const inWindow = games.filter((g) => g.date >= from).length;
-  // A player who hasn't played in two months (out for the season) reads on
-  // his last ten, wherever they fell.
-  const short = inWindow > 0 && inWindow < count && games.length > inWindow;
-  const n = short ? inWindow : Math.min(count, games.length);
+  const n = Math.min(count, games.length);
   const recent = games.slice(-n);
-  const before = games.slice(0, games.length - n);
-  const older = short && count - 1 - n > 0 ? before.slice(-(count - 1 - n)) : [];
-  const line = older.length ? [...older, null, ...recent] : recent;
+  // Where his games cross into the two months: a break in the line, when
+  // some of them fall before it and some inside.
+  const cut = recent.findIndex((g) => g.date >= from);
+  const short = cut > 0;
+  const line = short ? [...recent.slice(0, cut), null, ...recent.slice(cut)] : recent;
   const lastMonth = games[games.length - 1].date.slice(0, 7);
   const bars = upTo
     .filter((m) => m.key <= lastMonth)
