@@ -418,7 +418,7 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
                         gameContext={shown.gameContext}
                         breakdownTitle={recentCard && !other
                           ? (
-                            // One small chip that names the games and counts
+                            // One tappable label that names the games and counts
                             // them out of his season ("Last 10 of 23"); a tap
                             // steps 10 → 15 → 20. Plain text when there is
                             // nothing to step to.
@@ -432,7 +432,7 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); cycleRecent(); }}
                                 aria-label={`${recentLabel(recent.recent.length)} of ${recent.total}. Tap for more or fewer games`}
-                                className="select-none rounded-full border border-stone-300 px-2 py-0.5 text-[11px] uppercase tracking-widest text-stone-700 hover:border-stone-500 active:bg-stone-100"
+                                className="select-none text-[11px] uppercase tracking-widest text-stone-700 hover:text-stone-900"
                               >
                                 <span className="font-bold">Last {recent.recent.length}</span>
                                 <span className="font-normal text-stone-400"> of {recent.total}</span>
