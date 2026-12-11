@@ -93,3 +93,10 @@ body {
    headers keep their own, and never into the first row of the table. */
 .hit-up { position: relative; }
 .hit-up::after { content: ""; position: absolute; left: 0; right: 0; top: -8px; bottom: -4px; }
+
+/* The Look Ahead's cards get a faint gold edge, so the projected season reads
+   as its own page all the way down (explore.js wraps it in .look-ahead-page).
+   Cards only: buttons and pickers inside keep their own borders. */
+.look-ahead-page div.border-stone-300 {
+  border-color: rgb(251 191 36 / 0.55);
+}
