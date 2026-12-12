@@ -206,7 +206,11 @@ export async function GET(req) {
       ...(scope === "combined" && p._po?.mp > 0 ? {
         gpPo: p._po.gp || 0, stlPo: p._po.stl || 0, blkPo: p._po.blk || 0,
         ...(p._rs?.team && p._rs.team !== p.team ? { rsTeam: p._rs.team } : {}),
+        ...(p._rs?.stints ? { rsStints: p._rs.stints } : {}),
       } : {}),
+      // A traded player's games per team, for the D Rating's games-weighted
+      // team line (lib/defense-math.js::stintTeam). Only on 2TM/3TM rows.
+      ...(p.stints && !p._po ? { stints: p.stints } : {}),
       // A season still being played: a few games in, its per-game rates are
       // samples, not seasons, and the all-time board keeps them off it.
       ...(p.partial ? { partial: true } : {}),

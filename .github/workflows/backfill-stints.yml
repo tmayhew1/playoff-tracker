@@ -1,0 +1,66 @@
+name: Backfill traded-player stints (R)
+
+# One-off: adds `stints` (games per team) to the 2TM/3TM rows of regular-season
+# files baked before the totals scraper kept them, so the D Rating can read a
+# traded player against the teams he actually played for (spec section 6.6).
+# Run manually, once. New seasons get stints from fetch_historical.R itself.
+# Until it runs, multi-team rows keep the plain vs-league D Rating.
+on:
+  workflow_dispatch:
+    inputs:
+      seasons:
+        description: "Seasons to backfill, space-separated (blank = every season on disk)"
+        required: false
+        default: ""
+      force:
+        description: "Re-fetch seasons that already carry stints"
+        required: false
+        type: boolean
+        default: false
+
+# The daily bake writes the same regular-season files. Sharing its concurrency
+# group keeps the two from committing over each other.
+concurrency:
+  group: daily-backfill
+  cancel-in-progress: false
+
+jobs:
+  stints:
+    runs-on: ubuntu-latest
+    # One throttled page per season (~2.5s apart) plus parsing, so a full sweep
+    # of 46 is minutes rather than hours. The ceiling is here for BR's 60s
+    # rate-limit backoffs, which the fetcher retries through.
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "release"
+          use-public-rspm: true
+
+      - name: Install R packages
+        run: Rscript -e 'install.packages(c("httr", "xml2", "jsonlite"))'
+
+      # Both inputs arrive through env rather than being substituted straight
+      # into the run line: a ${{ }} expansion is pasted in as text before the
+      # shell ever sees it, so a season string containing shell syntax would
+      # execute. $SEASONS stays unquoted deliberately -- word-splitting is how
+      # several seasons become several arguments, and a variable expansion
+      # cannot inject the way the template can.
+      - name: Backfill stints
+        env:
+          STINTS_BACKFILL_FORCE: ${{ inputs.force }}
+          SEASONS: ${{ inputs.seasons }}
+        run: Rscript scripts/R/backfill_stints.R $SEASONS
+
+      # Only the regular-season files: the totals page is the only thing this
+      # reads, and every other baked file is left exactly as the daily job
+      # wrote it.
+      - name: Commit baked JSON
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Backfill traded-player stints (R) [skip ci]"
+          file_pattern: "app/data/regular-season-*.json"

@@ -141,6 +141,11 @@ fetch_regular_season_totals <- function(end_year) {
   # Kept as lastTeam on the aggregate row: the draft assistant needs each
   # playoff team's end-of-season roster before any playoff box score exists.
   last_team <- list()
+  # Each traded player's games per team, in the order he played for them.
+  # Kept as `stints` on the aggregate row: the D Rating reads a 2TM season
+  # against the games-weighted line of the teams he actually played for
+  # (app/lib/defense-math.js::stintTeam, spec section 6.6).
+  stints <- list()
   for (tr in xml2::xml_find_all(table, ".//tbody/tr")) {
     cls <- xml2::xml_attr(tr, "class")
     if (!is.na(cls) && grepl("thead", cls)) next
@@ -170,7 +175,12 @@ fetch_regular_season_totals <- function(end_year) {
     )
     key <- if (!is.na(slug)) slug else name
     is_aggregate <- grepl("^(TOT|[0-9]TM)$", team)
-    if (!is_aggregate) last_team[[key]] <- to_nba(team)
+    if (!is_aggregate) {
+      last_team[[key]] <- to_nba(team)
+      st <- if (is.null(stints[[key]])) list() else stints[[key]]
+      st[[to_nba(team)]] <- (if (is.null(st[[to_nba(team)]])) 0 else st[[to_nba(team)]]) + g
+      stints[[key]] <- st
+    }
     if (is.null(by_key[[key]])) { order_keys <- c(order_keys, key); by_key[[key]] <- row }
     else if (is_aggregate) by_key[[key]] <- row
   }
@@ -178,6 +188,7 @@ fetch_regular_season_totals <- function(end_year) {
   for (key in order_keys) {
     r <- by_key[[key]]
     if (grepl("^(TOT|[0-9]TM)$", r$team) && !is.null(last_team[[key]])) by_key[[key]]$lastTeam <- last_team[[key]]
+    if (grepl("^(TOT|[0-9]TM)$", r$team) && length(stints[[key]]) > 1) by_key[[key]]$stints <- stints[[key]]
   }
   unname(by_key[order_keys])
 }

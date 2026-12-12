@@ -110,6 +110,10 @@
       "slug": "wilkido01",
       "name": "Dominique Wilkins",
       "team": "2TM",
+      "stints": {
+        "ATL": 49,
+        "LAC": 25
+      },
       "pos": "SF",
       "g": 74,
       "mp": 2635,
@@ -488,6 +492,10 @@
       "slug": "mannida01",
       "name": "Danny Manning",
       "team": "2TM",
+      "stints": {
+        "LAC": 42,
+        "ATL": 26
+      },
       "pos": "PF",
       "g": 68,
       "mp": 2520,
@@ -866,6 +874,10 @@
       "slug": "hornaje01",
       "name": "Jeff Hornacek",
       "team": "2TM",
+      "stints": {
+        "PHI": 53,
+        "UTA": 27
+      },
       "pos": "SG",
       "g": 80,
       "mp": 2820,
@@ -887,6 +899,10 @@
       "slug": "malonje01",
       "name": "Jeff Malone",
       "team": "2TM",
+      "stints": {
+        "UTA": 50,
+        "PHI": 27
+      },
       "pos": "SG",
       "g": 77,
       "mp": 2560,
@@ -1958,6 +1974,10 @@
       "slug": "brickfr01",
       "name": "Frank Brickowski",
       "team": "2TM",
+      "stints": {
+        "MIL": 43,
+        "CHA": 28
+      },
       "pos": "C",
       "g": 71,
       "mp": 2094,
@@ -2399,6 +2419,10 @@
       "slug": "newmajo01",
       "name": "Johnny Newman",
       "team": "2TM",
+      "stints": {
+        "CHA": 18,
+        "NJN": 63
+      },
       "pos": "SF",
       "g": 81,
       "mp": 1697,
@@ -2546,6 +2570,10 @@
       "slug": "harpede01",
       "name": "Derek Harper",
       "team": "2TM",
+      "stints": {
+        "DAL": 28,
+        "NYK": 54
+      },
       "pos": "PG",
       "g": 82,
       "mp": 2204,
@@ -2567,6 +2595,10 @@
       "slug": "polynol01",
       "name": "Olden Polynice",
       "team": "2TM",
+      "stints": {
+        "DET": 37,
+        "SAC": 31
+      },
       "pos": "C",
       "g": 68,
       "mp": 2402,
@@ -3428,6 +3460,10 @@
       "slug": "knighne01",
       "name": "Negele Knight",
       "team": "2TM",
+      "stints": {
+        "PHX": 1,
+        "SAS": 64
+      },
       "pos": "PG",
       "g": 65,
       "mp": 1438,
@@ -3596,6 +3632,10 @@
       "slug": "campbto01",
       "name": "Tony Campbell",
       "team": "2TM",
+      "stints": {
+        "NYK": 22,
+        "DAL": 41
+      },
       "pos": "SF",
       "g": 63,
       "mp": 1214,
@@ -3722,6 +3762,10 @@
       "slug": "longllu01",
       "name": "Luc Longley",
       "team": "2TM",
+      "stints": {
+        "MIN": 49,
+        "CHI": 27
+      },
       "pos": "C",
       "g": 76,
       "mp": 1502,
@@ -3974,6 +4018,10 @@
       "slug": "wilsotr01",
       "name": "Trevor Wilson",
       "team": "2TM",
+      "stints": {
+        "LAL": 5,
+        "SAC": 52
+      },
       "pos": "PF",
       "g": 57,
       "mp": 1221,
@@ -4079,6 +4127,10 @@
       "slug": "chilcpe01",
       "name": "Pete Chilcutt",
       "team": "2TM",
+      "stints": {
+        "SAC": 46,
+        "DET": 30
+      },
       "pos": "PF",
       "g": 76,
       "mp": 1365,
@@ -4499,6 +4551,10 @@
       "slug": "aventan01",
       "name": "Anthony Avent",
       "team": "2TM",
+      "stints": {
+        "MIL": 33,
+        "ORL": 41
+      },
       "pos": "PF",
       "g": 74,
       "mp": 1371,
@@ -4520,6 +4576,10 @@
       "slug": "kingst01",
       "name": "Stacey King",
       "team": "2TM",
+      "stints": {
+        "CHI": 31,
+        "MIN": 18
+      },
       "pos": "C",
       "g": 49,
       "mp": 1053,
@@ -5003,6 +5063,10 @@
       "slug": "smithla02",
       "name": "LaBradford Smith",
       "team": "2TM",
+      "stints": {
+        "WSB": 7,
+        "SAC": 59
+      },
       "pos": "SG",
       "g": 66,
       "mp": 877,
@@ -5528,6 +5592,10 @@
       "slug": "conloma01",
       "name": "Marty Conlon",
       "team": "2TM",
+      "stints": {
+        "CHA": 16,
+        "WSB": 14
+      },
       "pos": "C",
       "g": 30,
       "mp": 579,
@@ -5948,6 +6016,10 @@
       "slug": "courtjo01",
       "name": "Joe Courtney",
       "team": "2TM",
+      "stints": {
+        "PHX": 33,
+        "MIL": 19
+      },
       "pos": "PF",
       "g": 52,
       "mp": 345,
@@ -5990,6 +6062,10 @@
       "slug": "maconma01",
       "name": "Mark Macon",
       "team": "2TM",
+      "stints": {
+        "DEN": 7,
+        "DET": 35
+      },
       "pos": "SG",
       "g": 42,
       "mp": 496,
@@ -6032,6 +6108,10 @@
       "slug": "spencan01",
       "name": "Andre Spencer",
       "team": "2TM",
+      "stints": {
+        "GSW": 5,
+        "SAC": 23
+      },
       "pos": "SF",
       "g": 28,
       "mp": 349,
@@ -6074,6 +6154,10 @@
       "slug": "greense01",
       "name": "Sean Green",
       "team": "2TM",
+      "stints": {
+        "PHI": 35,
+        "UTA": 1
+      },
       "pos": "SG",
       "g": 36,
       "mp": 334,
@@ -6242,6 +6326,10 @@
       "slug": "robinru01",
       "name": "Rumeal Robinson",
       "team": "2TM",
+      "stints": {
+        "NJN": 17,
+        "CHA": 14
+      },
       "pos": "PG",
       "g": 31,
       "mp": 396,
@@ -6410,6 +6498,11 @@
       "slug": "willilo01",
       "name": "Lorenzo Williams",
       "team": "3TM",
+      "stints": {
+        "ORL": 3,
+        "CHA": 1,
+        "DAL": 34
+      },
       "pos": "PF",
       "g": 38,
       "mp": 716,
@@ -6431,6 +6524,10 @@
       "slug": "liberma01",
       "name": "Marcus Liberty",
       "team": "2TM",
+      "stints": {
+        "DEN": 3,
+        "DET": 35
+      },
       "pos": "SF",
       "g": 38,
       "mp": 285,
@@ -6536,6 +6633,10 @@
       "slug": "mornida01",
       "name": "Darren Morningstar",
       "team": "2TM",
+      "stints": {
+        "DAL": 22,
+        "UTA": 1
+      },
       "pos": "C",
       "g": 23,
       "mp": 367,
@@ -6557,6 +6658,10 @@
       "slug": "anderro01",
       "name": "Ron Anderson",
       "team": "2TM",
+      "stints": {
+        "NJN": 11,
+        "WSB": 10
+      },
       "pos": "SF",
       "g": 21,
       "mp": 356,
@@ -6620,6 +6725,10 @@
       "slug": "gminsmi01",
       "name": "Mike Gminski",
       "team": "2TM",
+      "stints": {
+        "CHA": 21,
+        "MIL": 8
+      },
       "pos": "C",
       "g": 29,
       "mp": 309,
@@ -6683,6 +6792,10 @@
       "slug": "schayda01",
       "name": "Danny Schayes",
       "team": "2TM",
+      "stints": {
+        "MIL": 23,
+        "LAL": 13
+      },
       "pos": "C",
       "g": 36,
       "mp": 363,
@@ -6998,6 +7111,10 @@
       "slug": "cookan01",
       "name": "Anthony Cook",
       "team": "2TM",
+      "stints": {
+        "ORL": 2,
+        "MIL": 23
+      },
       "pos": "PF",
       "g": 25,
       "mp": 203,
@@ -7103,6 +7220,11 @@
       "slug": "lichtto01",
       "name": "Todd Lichti",
       "team": "3TM",
+      "stints": {
+        "ORL": 4,
+        "GSW": 5,
+        "BOS": 4
+      },
       "pos": "SG",
       "g": 13,
       "mp": 126,
@@ -7229,6 +7351,11 @@
       "slug": "paddige01",
       "name": "Gerald Paddio",
       "team": "3TM",
+      "stints": {
+        "IND": 7,
+        "NYK": 3,
+        "WSB": 8
+      },
       "pos": "SF",
       "g": 18,
       "mp": 137,
@@ -7418,6 +7545,10 @@
       "slug": "kemptti01",
       "name": "Tim Kempton",
       "team": "2TM",
+      "stints": {
+        "CHA": 9,
+        "CLE": 4
+      },
       "pos": "PF",
       "g": 13,
       "mp": 136,
@@ -7712,6 +7843,10 @@
       "slug": "wileymo01",
       "name": "Morlon Wiley",
       "team": "2TM",
+      "stints": {
+        "MIA": 4,
+        "DAL": 12
+      },
       "pos": "PG",
       "g": 16,
       "mp": 158,
@@ -7775,6 +7910,10 @@
       "slug": "alexaga01",
       "name": "Gary Alexander",
       "team": "2TM",
+      "stints": {
+        "MIA": 4,
+        "CLE": 7
+      },
       "pos": "PF",
       "g": 11,
       "mp": 55,
@@ -7901,6 +8040,10 @@
       "slug": "murphto01",
       "name": "Tod Murphy",
       "team": "2TM",
+      "stints": {
+        "DET": 7,
+        "GSW": 2
+      },
       "pos": "PF",
       "g": 9,
       "mp": 67,
@@ -8069,6 +8212,11 @@
       "slug": "bolma01",
       "name": "Manute Bol",
       "team": "3TM",
+      "stints": {
+        "MIA": 8,
+        "WSB": 2,
+        "PHI": 4
+      },
       "pos": "C",
       "g": 14,
       "mp": 116,
@@ -8426,6 +8574,10 @@
       "slug": "jamerda01",
       "name": "Dave Jamerson",
       "team": "2TM",
+      "stints": {
+        "UTA": 1,
+        "NJN": 4
+      },
       "pos": "SG",
       "g": 5,
       "mp": 14,
