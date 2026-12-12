@@ -153,6 +153,9 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
   // to date, the same drill-in the season cards open. The edges keep
   // stepping player to player.
   const [seasonCat, setSeasonCat] = useState(null);
+  // The row of that section that was tapped: the season-so-far card opens
+  // focused on it, the same way a By Category row focuses its card.
+  const [seasonFocus, setSeasonFocus] = useState(null);
   const soFar = useSeasonSoFar(pSeries, seasonWant, !!seasonWant);
   const canSelect = rate && Array.isArray(byGame) && byGame.some((b) => b);
   const canDrillToSeries = enableSeriesDrill && Array.isArray(gameContext);
@@ -395,8 +398,14 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
     const box = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - box.left) / box.width;
     if (seasonWant && x >= 0.15 && x <= 0.85) {
-      const group = e.target.closest("[data-va-group]")?.dataset.vaGroup;
-      if (group) setSeasonCat(seasonCat === group ? null : group);
+      const rowEl = e.target.closest("[data-va-group]");
+      const group = rowEl?.dataset.vaGroup;
+      const cat = rowEl?.dataset.vaCat || null;
+      if (!group) return;
+      setSeasonFocus(cat);
+      // Another row of the open section refocuses its card instead of closing it.
+      if (seasonCat === group && seasonFocus !== cat) return;
+      setSeasonCat(seasonCat === group ? null : group);
       return;
     }
     const go = x < 0.5 ? onPrev : onNext;
@@ -673,7 +682,9 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
           const isCatSel = selectedCategory === tapKey || (!!seasonWant && seasonCat === group);
           const sectionEnd = !byGroup || i === activeRows.length - 1 || groupOfCat(activeRows[i + 1].key) !== tapKey;
           const seasonEnd = i === activeRows.length - 1 || groupOfCat(activeRows[i + 1].key) !== group;
-          const isFocused = isCatSel && (!byGroup || focusCat === c.key);
+          const isFocused = !!seasonWant && seasonCat === group
+            ? seasonFocus === c.key
+            : isCatSel && (!byGroup || focusCat === c.key);
           const onCatTap = canSelectCategory && (!c.noDrill || byGroup)
             ? () => {
               setFocusCat(c.key);
@@ -692,6 +703,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
               <div
                 className={`flex items-center gap-2 text-[10px] -mx-1 px-1 ${onCatTap ? "cursor-pointer" : ""} ${isCatSel ? "bg-stone-200" : ""}`}
                 data-va-group={group}
+                data-va-cat={c.key}
                 onClick={onCatTap}
                 role={onCatTap ? "button" : undefined}
                 tabIndex={onCatTap ? 0 : undefined}
@@ -745,7 +757,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
                 <CategoryContext p={pSeries} catKey={tapKey} focusCat={byGroup ? focusCat : null} initial={cardInit?.cat === tapKey ? cardInit : null} lga={lga} rateMode={rateMode} context={context} defs={defs} defActive={dVA != null} defScope={defScope} />
               )}
               {seasonWant && seasonCat === group && seasonEnd && (
-                <SeasonSoFarContext soFar={soFar} catKey={group} scope={seasonWant.scope} defs={defs} defActive={dVA != null} defScope={defScope} />
+                <SeasonSoFarContext soFar={soFar} catKey={group} focusCat={seasonFocus} scope={seasonWant.scope} defs={defs} defActive={dVA != null} defScope={defScope} />
               )}
               {viewMode === "detail" && VA_PARTITIONS_AFTER.has(c.key) && <div className="my-1 border-t border-stone-200" />}
             </React.Fragment>
@@ -766,7 +778,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
 // Under a single game's section (see `seasonSoFar` above): the player's
 // season to date in that section, in the league-context drill-in every
 // season card opens.
-function SeasonSoFarContext({ soFar, catKey, scope, defs, defActive, defScope }) {
+function SeasonSoFarContext({ soFar, catKey, focusCat = null, scope, defs, defActive, defScope }) {
   const note = (text) => <div className="py-2 text-[10px] text-stone-500 italic text-center">{text}</div>;
   const scopeNoun = scope === "playoffs" ? "postseason" : "season";
   let body;
@@ -777,7 +789,7 @@ function SeasonSoFarContext({ soFar, catKey, scope, defs, defActive, defScope })
     body = (
       <>
         <div className="text-[9px] uppercase tracking-widest text-stone-500">So far this {scopeNoun}</div>
-        <CategoryContext p={row} catKey={catKey} lga={lga} rateMode="perG" context={context} defs={defs} defActive={defActive} defScope={defScope} seasonOnly />
+        <CategoryContext p={row} catKey={catKey} focusCat={focusCat} lga={lga} rateMode="perG" context={context} defs={defs} defActive={defActive} defScope={defScope} seasonOnly />
       </>
     );
   }
