@@ -277,6 +277,7 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
       if (p.mp > 0) {
         Object.assign(sum, { mpPo: p.mp, gpPo: p.gp || 0, stlPo: p.stl || 0, blkPo: p.blk || 0 });
         if (r?.team && r.team !== p.team) sum.rsTeam = r.team;
+        if (r?.stints) sum.rsStints = r.stints;
       }
       const parts = valueAddParts(sum, sum.lga);
       sum.va = parts.va;

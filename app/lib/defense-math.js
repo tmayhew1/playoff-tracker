@@ -33,8 +33,9 @@ import { lgaForSeason } from "../scoring";
 //     stock-share split punished activity outright.)
 // Both branches conserve the team pot exactly up to the clamps (mirrored
 // shares also average 1-in-5 across a roster) and the contribution is
-// continuous at edge = 0. Multi-team rows (2TM) and seasons without team
-// maps fall back to the plain vs-league form (w=1 on the whole net). DRtg
+// continuous at edge = 0. Multi-team rows (2TM) read against their stints'
+// games-weighted team (stintTeam); rows with no stints and seasons without
+// team maps fall back to the plain vs-league form (w=1 on the whole net). DRtg
 // is a Bayesian posterior: basketball-reference's box-score-estimated
 // Defensive Rating, CALIBRATED onto the play-by-play scale (DEF_EST_CAL —
 // the raw estimate separates teammates about five times as hard as real
@@ -181,6 +182,65 @@ export function teamCoverageW(games, teamGames) {
   return games / (games + DEF_TEAM_COVERAGE_K * (1 - f));
 }
 
+// --- Traded players: the teams he actually played for ------------------------
+// A multi-team (2TM/3TM) regular season has no single team map entry, and used
+// to fall back to the plain vs-league form: no team line, the league-form
+// calibration, and w = 1 on the whole net. That charges a traded player ALL of
+// a bad team's gap to the league, where a player who stayed carries his
+// earned share of it (about a fifth). P.J. Tucker's 2020-21 (32 games for
+// Houston, 20 for Milwaukee) read -2.00 D/G that way.
+//
+// So the row carries `stints` (games per team, baked from the per-team rows on
+// basketball-reference's totals page) and is read against one synthetic team:
+// every team-map field mixed by the share of his games played for each, the
+// same weights for the on-court team line. Everything downstream (calibration
+// anchor, IND, the earned share, the team edge) then runs exactly as for a
+// one-team season.
+//
+// Coverage carries over too. Each stint's line estimates his window there with
+// variance sigma_g^2 (1/g_i - 1/G_i); the mix, weighted by w_i = g_i/g, has
+// variance sigma_g^2 sum w_i^2 (1/g_i - 1/G_i), and the weight is the same
+// tau^2 / (tau^2 + that). With one stint it is teamCoverageW exactly.
+//
+// Null when the row has no stints, or a stint's team is missing from the map,
+// so that row keeps the vs-league fallback rather than a partial line.
+export function stintTeam(tmap, stints) {
+  if (!tmap || !stints || typeof stints !== "object") return null;
+  const parts = Object.entries(stints).filter(([, g]) => g > 0);
+  const g = parts.reduce((a, [, x]) => a + x, 0);
+  if (parts.length < 1 || !(g > 0)) return null;
+  const out = { drtg: 0, stlpm: 0, blkpm: 0 };
+  let v = 0, known = true;
+  for (const [team, gi] of parts) {
+    const t = tmap[team];
+    if (!(t?.drtg > 0)) return null;
+    const w = gi / g;
+    out.drtg += w * t.drtg;
+    out.stlpm += w * (t.stlpm || 0);
+    out.blkpm += w * (t.blkpm || 0);
+    if (t.g > 0) v += w * w * (1 / gi - 1 / Math.max(gi, t.g));
+    else known = false;
+  }
+  // Read by defVAInfo in place of teamCoverageW: 1 when any stint's team games
+  // are unknown, as teamCoverageW does.
+  out.covW = known ? 1 / (1 + DEF_TEAM_COVERAGE_K * v) : 1;
+  return out;
+}
+
+// The same mix over a plain abbr -> rating map (the on-court team lines).
+export function stintLine(map, stints) {
+  if (!map || !stints) return null;
+  const parts = Object.entries(stints).filter(([, g]) => g > 0);
+  const g = parts.reduce((a, [, x]) => a + x, 0);
+  if (!(g > 0)) return null;
+  let out = 0;
+  for (const [team, gi] of parts) {
+    if (!(map[team] > 0)) return null;
+    out += (gi / g) * map[team];
+  }
+  return out;
+}
+
 // The box-score estimate rescaled onto the play-by-play scale, shrunk toward
 // the player's own team line when there is one and the league line otherwise.
 // teamW slides between the two: the anchor and the slope it is shrunk by are
@@ -295,7 +355,7 @@ export function combinedDefHalves(row) {
   if (!(row?.mpPo > 0) || row.gpPo == null) return null;
   const po = { slug: row.slug, team: row.team, gp: row.gpPo, mp: row.mpPo, stl: row.stlPo || 0, blk: row.blkPo || 0 };
   const rs = {
-    slug: row.slug, team: row.rsTeam ?? row.team, gp: Math.max(0, (row.gp || 0) - row.gpPo),
+    slug: row.slug, team: row.rsTeam ?? row.team, stints: row.rsStints, gp: Math.max(0, (row.gp || 0) - row.gpPo),
     mp: (row.mp || 0) - row.mpPo, stl: (row.stl || 0) - po.stl, blk: (row.blk || 0) - po.blk,
   };
   return rs.mp > 0.05 ? [[rs, "rs"], [po, "po"]] : [[po, "po"]];
@@ -345,7 +405,7 @@ function defVAInfoOne(row, viewMp, lgaX, defs, season, pref = "rs", slopes = nul
   const e = defs?.[season];
   const tmap = pref === "po" ? (e?.teamPo || e?.team) : (e?.team || e?.teamPo);
   const la = leagueDRtgLine(tmap, lgaX);
-  const t = tmap?.[row?.team];
+  const t = (row?.stints ? stintTeam(tmap, row.stints) : null) ?? tmap?.[row?.team];
   // How much of the team's season this player was actually present for — the
   // weight every team term below carries (see teamCoverageW). Rows carry games
   // as `g` (regular-season bakes) or `gp` (leaderboard/normalised rows).
@@ -362,7 +422,7 @@ function defVAInfoOne(row, viewMp, lgaX, defs, season, pref = "rs", slopes = nul
   // team-mates too: the team's deficit was charged twice.)
   const games = row?.g ?? row?.gp;
   const sampleW = pref !== "po" && e?.inProgress ? teamCoverageW(games, DEF_SEASON_GAMES) : 1;
-  const covW = teamCoverageW(games, t?.g);
+  const covW = t?.covW ?? teamCoverageW(games, t?.g);
   const teamW = sampleW * covW;
   // The prior is the CALIBRATED estimate, not the raw one, so the two sides of
   // the blend are on one scale (see DEF_EST_CAL). The team line it shrinks
@@ -386,7 +446,9 @@ function defVAInfoOne(row, viewMp, lgaX, defs, season, pref = "rs", slopes = nul
   // (plain box stats, identical either way). Read off the scope the player's
   // own rating came from, so the two sides of IND are the same sample.
   const pbpTmap = ent.onScope ? e?.[teamOnCourtKey(ent.onScope)] : null;
-  const pbpTeamDrtg = pbpW > 0 ? pbpTmap?.[row?.team] : null;
+  const pbpTeamDrtg = pbpW > 0
+    ? (row?.stints && t?.covW != null ? stintLine(pbpTmap, row.stints) : pbpTmap?.[row?.team])
+    : null;
   // Blocks weigh what VA says they're worth: laDRBrate of a steal.
   const bw = lgaX.laDRBrate > 0 ? lgaX.laDRBrate : 1;
   const teamStockRate = t ? (t.stlpm || 0) + bw * (t.blkpm || 0) : 0;

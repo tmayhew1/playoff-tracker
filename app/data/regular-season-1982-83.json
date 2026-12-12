@@ -215,6 +215,10 @@
       "slug": "freewo01",
       "name": "World B. Free",
       "team": "2TM",
+      "stints": {
+        "GSW": 19,
+        "CLE": 54
+      },
       "pos": "SG",
       "g": 73,
       "mp": 2638,
@@ -1328,6 +1332,11 @@
       "slug": "johnsmi01",
       "name": "Mickey Johnson",
       "team": "3TM",
+      "stints": {
+        "MIL": 6,
+        "NJN": 42,
+        "GSW": 30
+      },
       "pos": "PF",
       "g": 78,
       "mp": 2053,
@@ -1517,6 +1526,10 @@
       "slug": "baileja01",
       "name": "James Bailey",
       "team": "2TM",
+      "stints": {
+        "NJN": 6,
+        "HOU": 69
+      },
       "pos": "PF",
       "g": 75,
       "mp": 1765,
@@ -1769,6 +1782,10 @@
       "slug": "sparrro01",
       "name": "Rory Sparrow",
       "team": "2TM",
+      "stints": {
+        "ATL": 49,
+        "NYK": 32
+      },
       "pos": "PG",
       "g": 81,
       "mp": 2428,
@@ -1874,6 +1891,10 @@
       "slug": "schayda01",
       "name": "Danny Schayes",
       "team": "2TM",
+      "stints": {
+        "UTA": 50,
+        "DEN": 32
+      },
       "pos": "C",
       "g": 82,
       "mp": 2284,
@@ -1979,6 +2000,10 @@
       "slug": "wedmasc01",
       "name": "Scott Wedman",
       "team": "2TM",
+      "stints": {
+        "CLE": 35,
+        "BOS": 40
+      },
       "pos": "SF",
       "g": 75,
       "mp": 1793,
@@ -2021,6 +2046,10 @@
       "slug": "brewero01",
       "name": "Ron Brewer",
       "team": "2TM",
+      "stints": {
+        "CLE": 21,
+        "GSW": 53
+      },
       "pos": "SG",
       "g": 74,
       "mp": 1964,
@@ -2189,6 +2218,10 @@
       "slug": "richami01",
       "name": "Michael Ray Richardson",
       "team": "2TM",
+      "stints": {
+        "GSW": 33,
+        "NJN": 31
+      },
       "pos": "PG",
       "g": 64,
       "mp": 2076,
@@ -2546,6 +2579,10 @@
       "slug": "johnscl01",
       "name": "Clemon Johnson",
       "team": "2TM",
+      "stints": {
+        "IND": 51,
+        "PHI": 32
+      },
       "pos": "C",
       "g": 83,
       "mp": 1914,
@@ -2693,6 +2730,10 @@
       "slug": "jonesed01",
       "name": "Edgar Jones",
       "team": "2TM",
+      "stints": {
+        "DET": 49,
+        "SAS": 28
+      },
       "pos": "PF",
       "g": 77,
       "mp": 1658,
@@ -2840,6 +2881,10 @@
       "slug": "smithra01",
       "name": "Randy Smith",
       "team": "2TM",
+      "stints": {
+        "SDC": 65,
+        "ATL": 15
+      },
       "pos": "SG",
       "g": 80,
       "mp": 1406,
@@ -3071,6 +3116,10 @@
       "slug": "floydsl01",
       "name": "Sleepy Floyd",
       "team": "2TM",
+      "stints": {
+        "NJN": 43,
+        "GSW": 33
+      },
       "pos": "PG",
       "g": 76,
       "mp": 1248,
@@ -3134,6 +3183,10 @@
       "slug": "johnsre01",
       "name": "Reggie Johnson",
       "team": "2TM",
+      "stints": {
+        "KCK": 50,
+        "PHI": 29
+      },
       "pos": "SF",
       "g": 79,
       "mp": 1541,
@@ -3365,6 +3418,10 @@
       "slug": "fordph01",
       "name": "Phil Ford",
       "team": "2TM",
+      "stints": {
+        "NJN": 7,
+        "MIL": 70
+      },
       "pos": "PG",
       "g": 77,
       "mp": 1610,
@@ -3491,6 +3548,10 @@
       "slug": "anderjj01",
       "name": "J.J. Anderson",
       "team": "2TM",
+      "stints": {
+        "PHI": 13,
+        "UTA": 52
+      },
       "pos": "SF",
       "g": 65,
       "mp": 1202,
@@ -3512,6 +3573,10 @@
       "slug": "schoeru01",
       "name": "Russ Schoene",
       "team": "2TM",
+      "stints": {
+        "PHI": 46,
+        "IND": 31
+      },
       "pos": "PF",
       "g": 77,
       "mp": 1222,
@@ -3806,6 +3871,10 @@
       "slug": "kelleri01",
       "name": "Rich Kelley",
       "team": "2TM",
+      "stints": {
+        "DEN": 38,
+        "UTA": 32
+      },
       "pos": "C",
       "g": 70,
       "mp": 1345,
@@ -3848,6 +3917,10 @@
       "slug": "hawesst01",
       "name": "Steve Hawes",
       "team": "2TM",
+      "stints": {
+        "ATL": 46,
+        "SEA": 31
+      },
       "pos": "PF",
       "g": 77,
       "mp": 1416,
@@ -3869,6 +3942,10 @@
       "slug": "brownri01",
       "name": "Rickey Brown",
       "team": "2TM",
+      "stints": {
+        "GSW": 50,
+        "ATL": 26
+      },
       "pos": "C",
       "g": 76,
       "mp": 1048,
@@ -3974,6 +4051,10 @@
       "slug": "jonesdw01",
       "name": "Dwight Jones",
       "team": "2TM",
+      "stints": {
+        "CHI": 49,
+        "LAL": 32
+      },
       "pos": "PF",
       "g": 81,
       "mp": 1164,
@@ -3995,6 +4076,10 @@
       "slug": "cookje01",
       "name": "Jeff Cook",
       "team": "2TM",
+      "stints": {
+        "PHX": 45,
+        "CLE": 30
+      },
       "pos": "PF",
       "g": 75,
       "mp": 1333,
@@ -4058,6 +4143,10 @@
       "slug": "tolbera01",
       "name": "Ray Tolbert",
       "team": "2TM",
+      "stints": {
+        "SEA": 45,
+        "DET": 28
+      },
       "pos": "PF",
       "g": 73,
       "mp": 1107,
@@ -4142,6 +4231,10 @@
       "slug": "mixst01",
       "name": "Steve Mix",
       "team": "2TM",
+      "stints": {
+        "MIL": 57,
+        "LAL": 1
+      },
       "pos": "SF",
       "g": 58,
       "mp": 809,
@@ -4205,6 +4298,10 @@
       "slug": "willobi01",
       "name": "Bill Willoughby",
       "team": "2TM",
+      "stints": {
+        "SAS": 52,
+        "NJN": 10
+      },
       "pos": "SF",
       "g": 62,
       "mp": 1146,
@@ -4331,6 +4428,10 @@
       "slug": "edwarja01",
       "name": "James Edwards",
       "team": "2TM",
+      "stints": {
+        "CLE": 15,
+        "PHX": 16
+      },
       "pos": "C",
       "g": 31,
       "mp": 667,
@@ -4457,6 +4558,10 @@
       "slug": "mokespa01",
       "name": "Paul Mokeski",
       "team": "2TM",
+      "stints": {
+        "CLE": 23,
+        "MIL": 50
+      },
       "pos": "C",
       "g": 73,
       "mp": 1128,
@@ -4541,6 +4646,11 @@
       "slug": "kenonla01",
       "name": "Larry Kenon",
       "team": "3TM",
+      "stints": {
+        "CHI": 5,
+        "GSW": 11,
+        "CLE": 32
+      },
       "pos": "PF",
       "g": 48,
       "mp": 770,
@@ -4856,6 +4966,10 @@
       "slug": "paultbi01",
       "name": "Billy Paultz",
       "team": "2TM",
+      "stints": {
+        "HOU": 57,
+        "SAS": 7
+      },
       "pos": "C",
       "g": 64,
       "mp": 820,
@@ -5255,6 +5369,10 @@
       "slug": "tillida01",
       "name": "Darren Tillis",
       "team": "2TM",
+      "stints": {
+        "BOS": 15,
+        "CLE": 37
+      },
       "pos": "C",
       "g": 52,
       "mp": 526,
@@ -5276,6 +5394,10 @@
       "slug": "mcdowha01",
       "name": "Hank McDowell",
       "team": "2TM",
+      "stints": {
+        "GSW": 14,
+        "POR": 42
+      },
       "pos": "PF",
       "g": 56,
       "mp": 505,
@@ -5423,6 +5545,10 @@
       "slug": "batesbi01",
       "name": "Billy Ray Bates",
       "team": "2TM",
+      "stints": {
+        "WSB": 15,
+        "LAL": 4
+      },
       "pos": "SG",
       "g": 19,
       "mp": 304,
@@ -5675,6 +5801,11 @@
       "slug": "coopejo01",
       "name": "Joe Cooper",
       "team": "3TM",
+      "stints": {
+        "LAL": 2,
+        "WSB": 5,
+        "SDC": 13
+      },
       "pos": "C",
       "g": 20,
       "mp": 333,
@@ -6116,6 +6247,10 @@
       "slug": "hastisc01",
       "name": "Scott Hastings",
       "team": "2TM",
+      "stints": {
+        "NYK": 21,
+        "ATL": 10
+      },
       "pos": "PF",
       "g": 31,
       "mp": 140,
@@ -6179,6 +6314,10 @@
       "slug": "johnsji01",
       "name": "Jim Johnstone",
       "team": "2TM",
+      "stints": {
+        "SAS": 7,
+        "DET": 16
+      },
       "pos": "C",
       "g": 23,
       "mp": 191,
@@ -6263,6 +6402,10 @@
       "slug": "smithro01",
       "name": "Robert Smith",
       "team": "2TM",
+      "stints": {
+        "SDC": 5,
+        "SAS": 7
+      },
       "pos": "PG",
       "g": 12,
       "mp": 68,
@@ -6473,6 +6616,10 @@
       "slug": "pellosa01",
       "name": "Sam Pellom",
       "team": "2TM",
+      "stints": {
+        "ATL": 2,
+        "MIL": 4
+      },
       "pos": "PF",
       "g": 6,
       "mp": 29,

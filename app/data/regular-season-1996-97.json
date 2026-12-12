@@ -845,6 +845,10 @@
       "slug": "finlemi01",
       "name": "Michael Finley",
       "team": "2TM",
+      "stints": {
+        "PHX": 27,
+        "DAL": 56
+      },
       "pos": "SF",
       "g": 83,
       "mp": 2790,
@@ -887,6 +891,10 @@
       "slug": "jacksji01",
       "name": "Jim Jackson",
       "team": "2TM",
+      "stints": {
+        "DAL": 46,
+        "NJN": 31
+      },
       "pos": "SG",
       "g": 77,
       "mp": 2831,
@@ -1811,6 +1819,11 @@
       "slug": "cassesa01",
       "name": "Sam Cassell",
       "team": "3TM",
+      "stints": {
+        "PHX": 22,
+        "DAL": 16,
+        "NJN": 23
+      },
       "pos": "PG",
       "g": 61,
       "mp": 1714,
@@ -1832,6 +1845,10 @@
       "slug": "bradlsh01",
       "name": "Shawn Bradley",
       "team": "2TM",
+      "stints": {
+        "NJN": 40,
+        "DAL": 33
+      },
       "pos": "C",
       "g": 73,
       "mp": 2288,
@@ -2063,6 +2080,10 @@
       "slug": "gatlich01",
       "name": "Chris Gatling",
       "team": "2TM",
+      "stints": {
+        "DAL": 44,
+        "NJN": 3
+      },
       "pos": "PF",
       "g": 47,
       "mp": 1283,
@@ -2420,6 +2441,10 @@
       "slug": "mashbja01",
       "name": "Jamal Mashburn",
       "team": "2TM",
+      "stints": {
+        "DAL": 37,
+        "MIA": 32
+      },
       "pos": "SF",
       "g": 69,
       "mp": 2164,
@@ -2462,6 +2487,10 @@
       "slug": "jacksma01",
       "name": "Mark Jackson",
       "team": "2TM",
+      "stints": {
+        "DEN": 52,
+        "IND": 30
+      },
       "pos": "PG",
       "g": 82,
       "mp": 3054,
@@ -2588,6 +2617,10 @@
       "slug": "packro01",
       "name": "Robert Pack",
       "team": "2TM",
+      "stints": {
+        "NJN": 34,
+        "DAL": 20
+      },
       "pos": "PG",
       "g": 54,
       "mp": 1782,
@@ -2798,6 +2831,10 @@
       "slug": "cebalce01",
       "name": "Cedric Ceballos",
       "team": "2TM",
+      "stints": {
+        "LAL": 8,
+        "PHX": 42
+      },
       "pos": "SF",
       "g": 50,
       "mp": 1426,
@@ -2861,6 +2898,10 @@
       "slug": "danilsa01",
       "name": "Sasha Danilović",
       "team": "2TM",
+      "stints": {
+        "MIA": 43,
+        "DAL": 13
+      },
       "pos": "SG",
       "g": 56,
       "mp": 1789,
@@ -2966,6 +3007,10 @@
       "slug": "piercri01",
       "name": "Ricky Pierce",
       "team": "2TM",
+      "stints": {
+        "DEN": 33,
+        "CHA": 27
+      },
       "pos": "SG",
       "g": 60,
       "mp": 1250,
@@ -2987,6 +3032,10 @@
       "slug": "mccloge01",
       "name": "George McCloud",
       "team": "2TM",
+      "stints": {
+        "DAL": 41,
+        "LAL": 23
+      },
       "pos": "SF",
       "g": 64,
       "mp": 1493,
@@ -3134,6 +3183,10 @@
       "slug": "kiddja01",
       "name": "Jason Kidd",
       "team": "2TM",
+      "stints": {
+        "DAL": 22,
+        "PHX": 33
+      },
       "pos": "PG",
       "g": 55,
       "mp": 1964,
@@ -3176,6 +3229,10 @@
       "slug": "greenac01",
       "name": "A.C. Green",
       "team": "2TM",
+      "stints": {
+        "PHX": 27,
+        "DAL": 56
+      },
       "pos": "PF",
       "g": 83,
       "mp": 2492,
@@ -3743,6 +3800,10 @@
       "slug": "reevekh01",
       "name": "Khalid Reeves",
       "team": "2TM",
+      "stints": {
+        "NJN": 50,
+        "DAL": 13
+      },
       "pos": "PG",
       "g": 63,
       "mp": 1432,
@@ -3974,6 +4035,10 @@
       "slug": "thompbr01",
       "name": "Brooks Thompson",
       "team": "2TM",
+      "stints": {
+        "UTA": 2,
+        "DEN": 65
+      },
       "pos": "PG",
       "g": 67,
       "mp": 1055,
@@ -4079,6 +4144,10 @@
       "slug": "mckieaa01",
       "name": "Aaron McKie",
       "team": "2TM",
+      "stints": {
+        "POR": 41,
+        "DET": 42
+      },
       "pos": "SG",
       "g": 83,
       "mp": 1625,
@@ -4121,6 +4190,10 @@
       "slug": "johnsed03",
       "name": "Eddie Johnson",
       "team": "2TM",
+      "stints": {
+        "IND": 28,
+        "HOU": 24
+      },
       "pos": "SF",
       "g": 52,
       "mp": 913,
@@ -4142,6 +4215,10 @@
       "slug": "horryro01",
       "name": "Robert Horry",
       "team": "2TM",
+      "stints": {
+        "PHX": 32,
+        "LAL": 22
+      },
       "pos": "SF",
       "g": 54,
       "mp": 1395,
@@ -4415,6 +4492,10 @@
       "slug": "goldwan01",
       "name": "Anthony Goldwire",
       "team": "2TM",
+      "stints": {
+        "CHA": 33,
+        "DEN": 27
+      },
       "pos": "PG",
       "g": 60,
       "mp": 1188,
@@ -4541,6 +4622,10 @@
       "slug": "spencfe01",
       "name": "Felton Spencer",
       "team": "2TM",
+      "stints": {
+        "ORL": 1,
+        "GSW": 72
+      },
       "pos": "C",
       "g": 73,
       "mp": 1558,
@@ -4814,6 +4899,10 @@
       "slug": "montrer01",
       "name": "Eric Montross",
       "team": "2TM",
+      "stints": {
+        "DAL": 47,
+        "NJN": 31
+      },
       "pos": "C",
       "g": 78,
       "mp": 1828,
@@ -5234,6 +5323,11 @@
       "slug": "smithke01",
       "name": "Kenny Smith",
       "team": "3TM",
+      "stints": {
+        "DET": 9,
+        "ORL": 6,
+        "DEN": 33
+      },
       "pos": "PG",
       "g": 48,
       "mp": 765,
@@ -5276,6 +5370,10 @@
       "slug": "milleol01",
       "name": "Oliver Miller",
       "team": "2TM",
+      "stints": {
+        "DAL": 42,
+        "TOR": 19
+      },
       "pos": "C",
       "g": 61,
       "mp": 1152,
@@ -5297,6 +5395,10 @@
       "slug": "burresc01",
       "name": "Scott Burrell",
       "team": "2TM",
+      "stints": {
+        "CHA": 28,
+        "GSW": 29
+      },
       "pos": "SF",
       "g": 57,
       "mp": 939,
@@ -5402,6 +5504,10 @@
       "slug": "augmost01",
       "name": "Stacey Augmon",
       "team": "2TM",
+      "stints": {
+        "DET": 20,
+        "POR": 40
+      },
       "pos": "SG",
       "g": 60,
       "mp": 942,
@@ -5486,6 +5592,10 @@
       "slug": "meyerlo01",
       "name": "Loren Meyer",
       "team": "2TM",
+      "stints": {
+        "DAL": 19,
+        "PHX": 35
+      },
       "pos": "PF",
       "g": 54,
       "mp": 708,
@@ -5612,6 +5722,11 @@
       "slug": "askewvi01",
       "name": "Vincent Askew",
       "team": "3TM",
+      "stints": {
+        "NJN": 1,
+        "IND": 41,
+        "DEN": 1
+      },
       "pos": "SG",
       "g": 43,
       "mp": 838,
@@ -5675,6 +5790,10 @@
       "slug": "obanned01",
       "name": "Ed O'Bannon",
       "team": "2TM",
+      "stints": {
+        "NJN": 45,
+        "DAL": 19
+      },
       "pos": "SF",
       "g": 64,
       "mp": 809,
@@ -5717,6 +5836,10 @@
       "slug": "allenje01",
       "name": "Jerome Allen",
       "team": "2TM",
+      "stints": {
+        "IND": 51,
+        "DEN": 25
+      },
       "pos": "SG",
       "g": 76,
       "mp": 943,
@@ -5801,6 +5924,11 @@
       "slug": "royaldo01",
       "name": "Donald Royal",
       "team": "3TM",
+      "stints": {
+        "ORL": 1,
+        "GSW": 36,
+        "CHA": 25
+      },
       "pos": "SF",
       "g": 62,
       "mp": 858,
@@ -5927,6 +6055,10 @@
       "slug": "brownch01",
       "name": "Chucky Brown",
       "team": "2TM",
+      "stints": {
+        "PHX": 10,
+        "MIL": 60
+      },
       "pos": "SF",
       "g": 70,
       "mp": 757,
@@ -5969,6 +6101,10 @@
       "slug": "williaa01",
       "name": "Aaron Williams",
       "team": "2TM",
+      "stints": {
+        "DEN": 1,
+        "VAN": 32
+      },
       "pos": "C",
       "g": 33,
       "mp": 563,
@@ -6053,6 +6189,10 @@
       "slug": "roziecl01",
       "name": "Clifford Rozier",
       "team": "2TM",
+      "stints": {
+        "GSW": 1,
+        "TOR": 41
+      },
       "pos": "C",
       "g": 42,
       "mp": 737,
@@ -6095,6 +6235,10 @@
       "slug": "earlac01",
       "name": "Acie Earl",
       "team": "2TM",
+      "stints": {
+        "TOR": 38,
+        "MIL": 9
+      },
       "pos": "C",
       "g": 47,
       "mp": 500,
@@ -6221,6 +6365,10 @@
       "slug": "howarst01",
       "name": "Stephen Howard",
       "team": "2TM",
+      "stints": {
+        "SAS": 7,
+        "UTA": 42
+      },
       "pos": "SF",
       "g": 49,
       "mp": 418,
@@ -6242,6 +6390,11 @@
       "slug": "robinru01",
       "name": "Rumeal Robinson",
       "team": "3TM",
+      "stints": {
+        "LAL": 15,
+        "PHX": 12,
+        "POR": 27
+      },
       "pos": "PG",
       "g": 54,
       "mp": 508,
@@ -6284,6 +6437,10 @@
       "slug": "respesh01",
       "name": "Shawn Respert",
       "team": "2TM",
+      "stints": {
+        "MIL": 14,
+        "TOR": 27
+      },
       "pos": "SG",
       "g": 41,
       "mp": 495,
@@ -6368,6 +6525,11 @@
       "slug": "kleinjo01",
       "name": "Joe Kleine",
       "team": "3TM",
+      "stints": {
+        "PHX": 23,
+        "LAL": 8,
+        "NJN": 28
+      },
       "pos": "C",
       "g": 59,
       "mp": 848,
@@ -6452,6 +6614,10 @@
       "slug": "muursma01",
       "name": "Martin Müürsepp",
       "team": "2TM",
+      "stints": {
+        "MIA": 10,
+        "DAL": 32
+      },
       "pos": "PF",
       "g": 42,
       "mp": 348,
@@ -6515,6 +6681,10 @@
       "slug": "feickja01",
       "name": "Jamie Feick",
       "team": "2TM",
+      "stints": {
+        "CHA": 3,
+        "SAS": 38
+      },
       "pos": "C",
       "g": 41,
       "mp": 624,
@@ -6599,6 +6769,10 @@
       "slug": "zidekge01",
       "name": "George Zídek",
       "team": "2TM",
+      "stints": {
+        "CHA": 36,
+        "DEN": 16
+      },
       "pos": "C",
       "g": 52,
       "mp": 376,
@@ -6767,6 +6941,10 @@
       "slug": "bookeme01",
       "name": "Melvin Booker",
       "team": "2TM",
+      "stints": {
+        "DEN": 5,
+        "GSW": 16
+      },
       "pos": "PG",
       "g": 21,
       "mp": 430,
@@ -6935,6 +7113,10 @@
       "slug": "caldwad01",
       "name": "Adrian Caldwell",
       "team": "2TM",
+      "stints": {
+        "NJN": 18,
+        "PHI": 27
+      },
       "pos": "PF",
       "g": 45,
       "mp": 569,
@@ -6998,6 +7180,10 @@
       "slug": "daniell01",
       "name": "Lloyd Daniels",
       "team": "2TM",
+      "stints": {
+        "SAC": 5,
+        "NJN": 17
+      },
       "pos": "SG",
       "g": 22,
       "mp": 310,
@@ -7166,6 +7352,10 @@
       "slug": "dumasto01",
       "name": "Tony Dumas",
       "team": "2TM",
+      "stints": {
+        "DAL": 18,
+        "PHX": 6
+      },
       "pos": "SG",
       "g": 24,
       "mp": 278,
@@ -7250,6 +7440,10 @@
       "slug": "hamda01",
       "name": "Darvin Ham",
       "team": "2TM",
+      "stints": {
+        "DEN": 35,
+        "IND": 1
+      },
       "pos": "SF",
       "g": 36,
       "mp": 318,
@@ -7376,6 +7570,10 @@
       "slug": "watsoja01",
       "name": "Jamie Watson",
       "team": "2TM",
+      "stints": {
+        "UTA": 13,
+        "DAL": 10
+      },
       "pos": "SF",
       "g": 23,
       "mp": 340,
@@ -7418,6 +7616,10 @@
       "slug": "willire01",
       "name": "Reggie Williams",
       "team": "2TM",
+      "stints": {
+        "IND": 2,
+        "NJN": 11
+      },
       "pos": "SF",
       "g": 13,
       "mp": 200,
@@ -7460,6 +7662,10 @@
       "slug": "manniri01",
       "name": "Rich Manning",
       "team": "2TM",
+      "stints": {
+        "VAN": 16,
+        "LAC": 10
+      },
       "pos": "PF",
       "g": 26,
       "mp": 201,
@@ -7922,6 +8128,11 @@
       "slug": "hancoda01",
       "name": "Darrin Hancock",
       "team": "3TM",
+      "stints": {
+        "MIL": 9,
+        "ATL": 14,
+        "SAS": 1
+      },
       "pos": "SF",
       "g": 24,
       "mp": 133,
@@ -8006,6 +8217,10 @@
       "slug": "nembhru01",
       "name": "Ruben Nembhard",
       "team": "2TM",
+      "stints": {
+        "UTA": 8,
+        "POR": 2
+      },
       "pos": "SG",
       "g": 10,
       "mp": 113,
@@ -8027,6 +8242,10 @@
       "slug": "jordare01",
       "name": "Reggie Jordan",
       "team": "2TM",
+      "stints": {
+        "POR": 9,
+        "MIN": 10
+      },
       "pos": "SG",
       "g": 19,
       "mp": 130,
@@ -8069,6 +8288,10 @@
       "slug": "childra01",
       "name": "Randolph Childress",
       "team": "2TM",
+      "stints": {
+        "POR": 19,
+        "DET": 4
+      },
       "pos": "PG",
       "g": 23,
       "mp": 155,
@@ -8153,6 +8376,10 @@
       "slug": "leckner01",
       "name": "Eric Leckner",
       "team": "2TM",
+      "stints": {
+        "CHA": 1,
+        "VAN": 19
+      },
       "pos": "C",
       "g": 20,
       "mp": 126,
@@ -8279,6 +8506,10 @@
       "slug": "courtjo01",
       "name": "Joe Courtney",
       "team": "2TM",
+      "stints": {
+        "PHI": 4,
+        "SAS": 5
+      },
       "pos": "PF",
       "g": 9,
       "mp": 100,
@@ -8300,6 +8531,10 @@
       "slug": "kingst01",
       "name": "Stacey King",
       "team": "2TM",
+      "stints": {
+        "BOS": 5,
+        "DAL": 6
+      },
       "pos": "C",
       "g": 11,
       "mp": 103,
@@ -8363,6 +8598,10 @@
       "slug": "benneel01",
       "name": "Elmer Bennett",
       "team": "2TM",
+      "stints": {
+        "HOU": 4,
+        "DEN": 5
+      },
       "pos": "PG",
       "g": 9,
       "mp": 75,
@@ -8531,6 +8770,10 @@
       "slug": "sasseja01",
       "name": "Jason Sasser",
       "team": "2TM",
+      "stints": {
+        "SAS": 6,
+        "DAL": 2
+      },
       "pos": "SF",
       "g": 8,
       "mp": 69,
@@ -8552,6 +8795,10 @@
       "slug": "grayde01",
       "name": "Devin Gray",
       "team": "2TM",
+      "stints": {
+        "SAC": 3,
+        "SAS": 3
+      },
       "pos": "PF",
       "g": 6,
       "mp": 49,
@@ -8636,6 +8883,10 @@
       "slug": "nickega01",
       "name": "Gaylon Nickerson",
       "team": "2TM",
+      "stints": {
+        "SAS": 3,
+        "WSB": 1
+      },
       "pos": "SG",
       "g": 4,
       "mp": 42,
@@ -8825,6 +9076,10 @@
       "slug": "thompla01",
       "name": "LaSalle Thompson",
       "team": "2TM",
+      "stints": {
+        "DEN": 17,
+        "IND": 9
+      },
       "pos": "C",
       "g": 26,
       "mp": 140,
@@ -9119,6 +9374,10 @@
       "slug": "fishma01",
       "name": "Matt Fish",
       "team": "2TM",
+      "stints": {
+        "WSB": 5,
+        "MIA": 1
+      },
       "pos": "C",
       "g": 6,
       "mp": 8,
