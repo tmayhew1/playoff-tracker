@@ -199,6 +199,14 @@ export async function GET(req) {
       // scored against — without it, re-pricing under USG-ADJ would apply the
       // mode's delta at a baseline the row was never measured on (spec §4.8).
       ...(scope === "combined" && p._po?.mp > 0 ? { mpPo: r1(p._po.mp) } : {}),
+      // The rest of the playoff half, and the regular-season half's team, so
+      // the D Rating can score each half on its own board and add them
+      // (lib/defense-math.js::combinedDefHalves). rsTeam differs from team
+      // for a player traded before the playoffs (2TM, or another club).
+      ...(scope === "combined" && p._po?.mp > 0 ? {
+        gpPo: p._po.gp || 0, stlPo: p._po.stl || 0, blkPo: p._po.blk || 0,
+        ...(p._rs?.team && p._rs.team !== p.team ? { rsTeam: p._rs.team } : {}),
+      } : {}),
       // A season still being played: a few games in, its per-game rates are
       // samples, not seasons, and the all-time board keeps them off it.
       ...(p.partial ? { partial: true } : {}),

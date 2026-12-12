@@ -272,6 +272,12 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
       // for every per-minute term is exactly the two halves scored separately
       // and added, while staying one object the category bars can sum against.
       sum.lga = combinedLga(season, r?.mp || 0, p.mp || 0, usgAdj);
+      // The playoff half and the regular-season team, so the D Rating scores
+      // each half on its own board and adds them (combinedDefHalves).
+      if (p.mp > 0) {
+        Object.assign(sum, { mpPo: p.mp, gpPo: p.gp || 0, stlPo: p.stl || 0, blkPo: p.blk || 0 });
+        if (r?.team && r.team !== p.team) sum.rsTeam = r.team;
+      }
       const parts = valueAddParts(sum, sum.lga);
       sum.va = parts.va;
       sum.eff = parts.efficiency;
