@@ -577,7 +577,7 @@
   </span>
 </div>
 
-<p>The bad-defense branch is the earned share mirrored around the 1-in-5 split: contesting shields you from a collective failure, passivity draws more of it. Both branches conserve the team pot up to the clamps and are continuous at <span class="m"><span class="g">E</span> <span class="op">=</span> 0</span>. Multi-team rows fall back to the plain vs-league form (<span class="m"><span class="g">w</span> <span class="op">=</span> 1</span>).</p>
+<p>The bad-defense branch is the earned share mirrored around the 1-in-5 split: contesting shields you from a collective failure, passivity draws more of it. Both branches conserve the team pot up to the clamps and are continuous at <span class="m"><span class="g">E</span> <span class="op">=</span> 0</span>. Multi-team rows read against their stints&rsquo; games-weighted team (§6.6); rows with no stints fall back to the plain vs-league form (<span class="m"><span class="g">w</span> <span class="op">=</span> 1</span>).</p>
 
 <h3><span class="n">6.4</span>Defensive value</h3>
 
@@ -598,7 +598,16 @@
   <span class="s">dVA</span><sub>comb</sub> <span class="op">=</span> <span class="s">dVA</span><sub>rs</sub> <span class="op">+</span> <span class="s">dVA</span><sub>po</sub>
 </div>
 
-<p>The regular-season half is read against its own team (2TM falls back to the vs-league form), the playoff half against the playoff ratings, team map and line. This is the same identity the box-score categories keep through the minutes-mixed baseline (§4.8). Displayed ratings and lines are the halves averaged by defended possessions; the team line is withheld unless both halves have one.</p>
+<p>The regular-season half is read against its own team (a traded player&rsquo;s stints, §6.6), the playoff half against the playoff ratings, team map and line. This is the same identity the box-score categories keep through the minutes-mixed baseline (§4.8). Displayed ratings and lines are the halves averaged by defended possessions; the team line is withheld unless both halves have one.</p>
+
+<h3><span class="n">6.6</span>Traded players</h3>
+<p>A multi-team regular season carries its stints, <span class="m"><span class="g">g</span><sub class="g">i</sub></span> games for team <span class="m g">i</span>, and is read against one team built from them with <span class="m"><span class="g">w</span><sub class="g">i</sub> <span class="op">=</span> <span class="g">g</span><sub class="g">i</sub> / <span class="g">g</span></span>: the team rating, stock rates and on-court team line are each the games-weighted mix. Everything above then runs as for a one-team season. The coverage weight extends stint by stint:</p>
+
+<div class="eq">
+  <span class="g">W</span> <span class="op">=</span> 1 / ( 1 <span class="op">+</span> <span class="g">K</span> · Σ<sub class="g">i</sub> <span class="g">w</span><sub class="g">i</sub><sup>2</sup> ( 1/<span class="g">g</span><sub class="g">i</sub> <span class="op">−</span> 1/<span class="g">G</span><sub class="g">i</sub> ) )
+</div>
+
+<p>which is the one-team weight when there is one stint. Before this a traded player fell back to the vs-league form and carried the whole of a bad team&rsquo;s gap (<span class="m"><span class="g">w</span> <span class="op">=</span> 1</span>), where a player who stayed carries his earned share.</p>
 
 <!-- ================= 7 ================= -->
 <h2><span class="n">7</span>Derived instruments</h2>

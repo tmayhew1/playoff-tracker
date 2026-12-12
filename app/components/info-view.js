@@ -173,11 +173,11 @@ export function InfoView() {
         <p className="mb-2 mt-3 text-xs text-stone-500">The D Rating tab ranks every player-season by defensive value added per game. Each player&apos;s rating starts from a box-score estimate and is updated by the points opponents actually scored with him on the floor, measured against that season&apos;s league line.</p>
         <ColumnGuide title="D Rating" items={[
           ["DRTG", "His defensive rating: points allowed per 100 possessions. Lower is better."],
-          ["TEAM", "His team's defense over the season, weighted by how much of the season he was there for."],
+          ["TEAM", "His team's defense over the season, weighted by how much of the season he was there for. A traded player gets his teams mixed by his games with each."],
           ["IND", "Points per game he saved compared with his own team's defense."],
           ["TM+", "His share of his team's edge over the league line, set by his steal and block rate."],
           ["D/G", "Defensive value added per game. IND + TM+ = D/G."],
-          ["–", "Traded: no single team to measure him against."],
+          ["–", "No team defense on record to measure him against."],
         ]} />
       </Section>
 

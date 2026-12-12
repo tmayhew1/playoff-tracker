@@ -872,7 +872,8 @@ $$
 The bad-defense branch is the earned share mirrored around the 1-in-5 split:
 contesting shields you from a collective failure, passivity draws more of it.
 Both branches conserve the team pot up to the clamps and are continuous at
-$E = 0$. Multi-team rows fall back to the plain vs-league form ($w = 1$).
+$E = 0$. Multi-team rows read against their stints' games-weighted team (§6.6);
+rows with no stints fall back to the plain vs-league form ($w = 1$).
 
 ### 6.4 Defensive value
 
@@ -894,11 +895,34 @@ $$
 \mathrm{dVA}_{\text{comb}} \;=\; \mathrm{dVA}_{\text{rs}} \;+\; \mathrm{dVA}_{\text{po}},
 $$
 
-the regular-season half on its own team (2TM falls back to the vs-league form),
+the regular-season half on its own team (a traded player's stints, §6.6),
 the playoff half on the playoff ratings, team map and line. This is the same
 identity the box-score categories keep through the minutes-mixed baseline
 (§4.8). Displayed ratings and lines are the halves averaged by defended
 possessions; the team line is withheld unless both halves have one.
+
+### 6.6 Traded players
+
+A multi-team regular season carries its stints, $g_i$ games for team $i$
+($g = \sum g_i$), and is read against one team built from them with
+$w_i = g_i / g$:
+
+$$
+T \;=\; \sum_i w_i\,T_i, \qquad s_{\text{team}} \;=\; \sum_i w_i\, s_{\text{team},i},
+$$
+
+the same weights for the on-court team line. Everything above then runs as for
+a one-team season: the $\kappa$ calibration toward $T$, IND, the earned share
+and the team edge. The coverage weight extends stint by stint: each line misses
+his window there with variance $\sigma_g^2(1/g_i - 1/G_i)$, so
+
+$$
+W \;=\; \frac{1}{1 + K \sum_i w_i^2\,(1/g_i - 1/G_i)},
+$$
+
+which is the one-team weight when there is one stint. Before this a traded
+player fell back to the vs-league form and carried the whole of a bad team's
+gap ($w = 1$), where a player who stayed carries his earned share.
 
 ---
 

@@ -16,7 +16,7 @@ import {
   valueAdd, valueAddParts, valueAddByCategory, VA_CATEGORY_KEYS,
   lgaForSeason, baselineCoverage,
 } from "../app/scoring.js";
-import { defVAInfo, leagueDRtgLine } from "../app/lib/defense-math.js";
+import { defVAInfo, leagueDRtgLine, stintTeam, teamCoverageW } from "../app/lib/defense-math.js";
 
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "app", "data");
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DATA, f), "utf8"));
@@ -124,18 +124,46 @@ test("a combined (RS+PO) D Rating is its two halves scored on their own boards a
   assert.equal(rs.team, "2TM");
   assert.equal(po.team, "MIL");
   const row = {
-    slug: rs.slug, team: po.team, rsTeam: rs.team, gp: rs.g + po.gp, mp: rs.mp + po.mp,
+    slug: rs.slug, team: po.team, rsTeam: rs.team, rsStints: rs.stints, gp: rs.g + po.gp, mp: rs.mp + po.mp,
     stl: rs.stl + po.stl, blk: rs.blk + po.blk, mpPo: po.mp, gpPo: po.gp, stlPo: po.stl, blkPo: po.blk,
   };
   const a = defVAInfo({ ...rs, gp: rs.g }, rs.mp, lgaForSeason(season), defs, season, "rs").dva;
   const b = defVAInfo(po, po.mp, lgaForSeason(season, false, "po"), defs, season, "po").dva;
   const c = defVAInfo(row, row.mp, lgaForSeason(season), defs, season, "rs");
   assert.ok(close(c.dva, a + b), JSON.stringify({ a, b, c }));
-  // No Milwaukee line for a season he mostly spent elsewhere.
-  assert.equal(c.teamDrtg, null);
-  // Pinned: -1.15 per game (was -2.31 when the summed row was read as one
-  // regular season against Milwaukee's line).
-  assert.ok(close(c.dva / row.gp, -1.146, 0.005), String(c.dva / row.gp));
+  // The regular-season half is read against Houston and Milwaukee by his
+  // games with each (32 and 20), not against Milwaukee alone.
+  assert.deepEqual(rs.stints, { HOU: 32, MIL: 20 });
+  assert.ok(c.teamDrtg != null);
+  // Pinned: -0.73 per game. Was -2.31 when the summed row was read as one
+  // regular season against Milwaukee's line, then -1.15 with the halves split
+  // but the 2TM half still charged all of the team gap (vs-league fallback).
+  assert.ok(close(c.dva / row.gp, -0.725, 0.005), String(c.dva / row.gp));
+});
+
+test("a traded player is read against the games-weighted line of the teams he played for", () => {
+  const lga = lgaForSeason("2015-16");
+  const team = { BAD: { drtg: 110, stlpm: 0.03, blkpm: 0.02, g: 82 }, GOOD: { drtg: 102, stlpm: 0.03, blkpm: 0.02, g: 82 } };
+  for (let i = 0; i < 8; i++) team[`T${i}`] = { drtg: 105, stlpm: 0.03, blkpm: 0.02, g: 82 };
+  // One stint is exactly the one-team row, coverage weight included.
+  const one = stintTeam(team, { BAD: 40 });
+  assert.ok(close(one.drtg, 110) && close(one.covW, teamCoverageW(40, 82)));
+  const defs = { "2015-16": { rs: { x: 109 }, team } };
+  const base = { slug: "x", g: 40, mp: 1200, stl: 36, blk: 24 };
+  const asTeam = defVAInfo({ ...base, team: "BAD" }, base.mp, lga, defs, "2015-16");
+  const asStint = defVAInfo({ ...base, team: "2TM", stints: { BAD: 40 } }, base.mp, lga, defs, "2015-16");
+  assert.ok(close(asTeam.dva, asStint.dva), JSON.stringify({ asTeam, asStint }));
+  // Two stints: the line is the games-weighted mix, and the row now carries a
+  // team share instead of the whole gap (w = 1) the vs-league fallback charged.
+  const row = { slug: "x", team: "2TM", stints: { BAD: 30, GOOD: 10 }, g: 40, mp: 1200, stl: 36, blk: 24 };
+  const i = defVAInfo(row, row.mp, lga, defs, "2015-16");
+  assert.ok(close(i.teamSeasonDrtg, 0.75 * 110 + 0.25 * 102), JSON.stringify(i));
+  assert.ok(i.w != null && i.w < 1);
+  // Without stints, or with a stint the team map can't place, the fallback stands.
+  const bare = defVAInfo({ ...row, stints: undefined }, row.mp, lga, defs, "2015-16");
+  const lost = defVAInfo({ ...row, stints: { BAD: 30, XXX: 10 } }, row.mp, lga, defs, "2015-16");
+  assert.equal(bare.teamDrtg, null);
+  assert.ok(close(lost.dva, bare.dva));
 });
 
 test("in progress, the team's edge over the league is charged once, not again inside IND", () => {
