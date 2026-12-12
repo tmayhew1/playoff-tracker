@@ -591,6 +591,15 @@
 
 <p><span class="m"><span class="s">VA</span><sup>+</sup></span> is undefined — and hidden — when neither rating source exists.</p>
 
+<h3><span class="n">6.5</span>Combined (RS+PO) rows</h3>
+<p>A combined row sums two samples with two ratings, two league lines and, for a player traded before the playoffs, two teams. Its dVA is therefore the two halves scored exactly as their own boards score them and added:</p>
+
+<div class="eq">
+  <span class="s">dVA</span><sub>comb</sub> <span class="op">=</span> <span class="s">dVA</span><sub>rs</sub> <span class="op">+</span> <span class="s">dVA</span><sub>po</sub>
+</div>
+
+<p>The regular-season half is read against its own team (2TM falls back to the vs-league form), the playoff half against the playoff ratings, team map and line. This is the same identity the box-score categories keep through the minutes-mixed baseline (§4.8). Displayed ratings and lines are the halves averaged by defended possessions; the team line is withheld unless both halves have one.</p>
+
 <!-- ================= 7 ================= -->
 <h2><span class="n">7</span>Derived instruments</h2>
 

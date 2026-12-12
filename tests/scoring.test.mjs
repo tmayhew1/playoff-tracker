@@ -116,6 +116,28 @@ test("the D Rating league line is the average team, so an average team's edge is
   assert.ok(close(info.laDRtg, 105) && close(info.dva, 0), JSON.stringify(info));
 });
 
+test("a combined (RS+PO) D Rating is its two halves scored on their own boards and added", () => {
+  const season = "2020-21", defs = read("def-ratings.json");
+  const rs = read(`regular-season-${season}.json`).players.find((r) => r.slug === "tuckepj01");
+  const po = read(`leaderboard-${season}.json`).players.find((r) => r.slug === "tuckepj01");
+  // Traded before the playoffs: a 2TM regular season, then Milwaukee's run.
+  assert.equal(rs.team, "2TM");
+  assert.equal(po.team, "MIL");
+  const row = {
+    slug: rs.slug, team: po.team, rsTeam: rs.team, gp: rs.g + po.gp, mp: rs.mp + po.mp,
+    stl: rs.stl + po.stl, blk: rs.blk + po.blk, mpPo: po.mp, gpPo: po.gp, stlPo: po.stl, blkPo: po.blk,
+  };
+  const a = defVAInfo({ ...rs, gp: rs.g }, rs.mp, lgaForSeason(season), defs, season, "rs").dva;
+  const b = defVAInfo(po, po.mp, lgaForSeason(season, false, "po"), defs, season, "po").dva;
+  const c = defVAInfo(row, row.mp, lgaForSeason(season), defs, season, "rs");
+  assert.ok(close(c.dva, a + b), JSON.stringify({ a, b, c }));
+  // No Milwaukee line for a season he mostly spent elsewhere.
+  assert.equal(c.teamDrtg, null);
+  // Pinned: -1.15 per game (was -2.31 when the summed row was read as one
+  // regular season against Milwaukee's line).
+  assert.ok(close(c.dva / row.gp, -1.146, 0.005), String(c.dva / row.gp));
+});
+
 test("in progress, the team's edge over the league is charged once, not again inside IND", () => {
   const lga = lgaForSeason("2015-16");
   const team = { BAD: { drtg: 110, stlpm: 0.03, blkpm: 0.02, g: 16 } };

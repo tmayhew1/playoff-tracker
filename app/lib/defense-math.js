@@ -4,6 +4,8 @@
 // scripts/fit-def-calibration.mjs imports it directly to refit the constants
 // below against the baked data.
 
+import { lgaForSeason } from "../scoring";
+
 // --- D Rating: the fifth category behind VA+ ---------------------------------
 // A player's defensive net rating turned into points: how many points his
 // defense saves (or gives up) across the possessions he's actually on the
@@ -268,7 +270,76 @@ export function leagueDRtgFor(defs, season, lgaX, pref = "rs") {
   return leagueDRtgLine(pref === "po" ? (e?.teamPo || e?.team) : (e?.team || e?.teamPo), lgaX);
 }
 
+// --- Combined (RS+PO) rows: score each half on its own terms ----------------
+// A combined row sums a regular season and the playoff run after it. Those are
+// two samples with two ratings (rs/rsOn vs po/poOn), two league lines and, for
+// a player traded mid-season, two different teams. Reading the summed row as
+// one regular-season row prices every playoff minute at the regular-season
+// rating and measures the whole thing against the PLAYOFF team's regular-
+// season line. P.J. Tucker's 2020-21 shows both at once: a 2TM regular season
+// (mostly Houston, 116.2) held to Milwaukee's line, with his 681 playoff
+// minutes at 108 against a 116.7 playoff league line charged as if they were
+// Houston minutes too (-2.31 per game, where the two halves score -2.00 and
+// +0.78 on their own boards).
+//
+// So the row is split back into its halves, each scored exactly as its own
+// board scores it, and the dVA added — the same identity the box-score side
+// already keeps (scoring.js::combinedLga: the two halves scored separately and
+// added). The halves come from the fields the combined join carries beside
+// mpPo: rsTeam (the regular-season row's team, 2TM for a traded player),
+// gpPo, stlPo, blkPo. The regular-season half is the sum minus the playoff one.
+// The display fields (drtg, the lines, w) are the halves averaged by the
+// possessions each one covers, so a rating read against its line still says
+// what the summed dVA says.
+export function combinedDefHalves(row) {
+  if (!(row?.mpPo > 0) || row.gpPo == null) return null;
+  const po = { slug: row.slug, team: row.team, gp: row.gpPo, mp: row.mpPo, stl: row.stlPo || 0, blk: row.blkPo || 0 };
+  const rs = {
+    slug: row.slug, team: row.rsTeam ?? row.team, gp: Math.max(0, (row.gp || 0) - row.gpPo),
+    mp: (row.mp || 0) - row.mpPo, stl: (row.stl || 0) - po.stl, blk: (row.blk || 0) - po.blk,
+  };
+  return rs.mp > 0.05 ? [[rs, "rs"], [po, "po"]] : [[po, "po"]];
+}
+
 export function defVAInfo(row, viewMp, lgaX, defs, season, pref = "rs", slopes = null) {
+  const halves = pref === "rs" ? combinedDefHalves(row) : null;
+  if (halves && lgaX && viewMp > 0) return combinedDefVAInfo(row, viewMp, halves, defs, season, slopes);
+  return defVAInfoOne(row, viewMp, lgaX, defs, season, pref, slopes);
+}
+
+function combinedDefVAInfo(row, viewMp, halves, defs, season, slopes) {
+  const parts = [];
+  for (const [h, scope] of halves) {
+    const lga = lgaForSeason(season, false, scope);
+    const info = defVAInfoOne(h, h.mp, lga, defs, season, scope, slopes);
+    if (info) parts.push({ info, poss: h.mp * lga.laPOSSperM });
+  }
+  if (!parts.length) return null;
+  const P = parts.reduce((a, x) => a + x.poss, 0);
+  const avg = (f) => parts.reduce((a, x) => a + x.poss * f(x.info), 0) / P;
+  const all = (k) => parts.every((x) => x.info[k] != null);
+  const dva = parts.reduce((a, x) => a + x.info.dva, 0) * (viewMp / row.mp);
+  const laDRtg = avg((i) => i.laDRtg);
+  const teamDrtg = all("teamDrtg") ? avg((i) => i.teamDrtg) : null;
+  // The team share that reproduces the halves' combined team term against the
+  // averaged lines, so w × (league − team) still reads as that term.
+  let w = null;
+  if (teamDrtg != null && all("w")) {
+    const edge = laDRtg - teamDrtg;
+    const term = avg((i) => i.w * (i.laDRtg - i.teamDrtg));
+    w = Math.abs(edge) > 1e-6 ? term / edge : avg((i) => i.w);
+  }
+  return {
+    dva,
+    drtg: avg((i) => i.drtg),
+    w, teamDrtg,
+    teamSeasonDrtg: all("teamSeasonDrtg") ? avg((i) => i.teamSeasonDrtg) : null,
+    teamRawDrtg: all("teamRawDrtg") ? avg((i) => i.teamRawDrtg) : null,
+    teamW: avg((i) => i.teamW), laDRtg, pbpW: avg((i) => i.pbpW), sampleW: avg((i) => i.sampleW),
+  };
+}
+
+function defVAInfoOne(row, viewMp, lgaX, defs, season, pref = "rs", slopes = null) {
   const ent = defRtgEntryFor(defs, season, row?.slug, pref);
   if (!ent || !lgaX || !(lgaX.laPOSSperM > 0) || !(lgaX.laPTSperPoss > 0) || !(viewMp > 0)) return null;
   const e = defs?.[season];
