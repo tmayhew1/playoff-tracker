@@ -428,7 +428,7 @@ function ScatterSplit({ scatter, segData, height, xi, yi, selIdx, selectedSeg, o
 // `seasonOnly` keeps the card to the season itself — the rankings and the
 // split row — without the all-time board or the by-season trend (a single
 // game's card, where the season so far is the whole question).
-export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs = null, defActive = false, defScope = "rs", seasonOnly = false }) {
+export function CategoryContext({ p: pProp, catKey, focusCat = null, lga, rateMode, context, defs = null, defActive = false, defScope = "rs", seasonOnly = false }) {
   // The pools below are scored season by season, so they need the same
   // baseline getter the card above them was handed (lib/va-mode.js) — a rank
   // computed against the standard baseline under a USG-ADJ card would be a
@@ -573,6 +573,24 @@ export function CategoryContext({ p: pProp, catKey, lga, rateMode, context, defs
   // shot-location data before 1996-97), which is why the zone split is gated on
   // the season carrying a zoneFG baseline and the player carrying zone attempts.
   const showZones = (catKey === "Scoring" || catKey === "2-Pointers") && !!lga?.zoneFG && hasZoneData(p);
+  // Focus from the breakdown: tapping one row of a section (Blocks under
+  // Defense, 3-Pointers under Scoring) opens the section's card already
+  // reading that stat, as if its bar had been tapped. On the six-distance
+  // Scoring card, 3-Pointers and Free Throws are the 3PT and FT bars, and
+  // 2-Pointers flips the header from Impact to Eff (one 2PT bar against the
+  // league 2P%, the same 2P value added the row shows) and selects that bar.
+  // Points is the whole card. Layout effect, so the card never paints
+  // unfocused first.
+  useLayoutEffect(() => {
+    if (!focusCat) return;
+    if (catKey === "Scoring" && showZones) {
+      setTwoMerged(focusCat === "2-Pointers");
+      setSelectedSeg({ "2-Pointers": "two", "3-Pointers": "tp", "Free Throws": "ft" }[focusCat] || null);
+      return;
+    }
+    const isSeg = VA_GROUP_BY_KEY[catKey]?.cats.includes(focusCat) || (focusCat === "D Rating" && withDef);
+    setSelectedSeg(isSeg ? focusCat : null);
+  }, [focusCat, catKey, showZones, withDef]);
   const ZONES = useMemo(() => {
     if (!showZones) return null;
     // group: "ft" | "2p" | "3p" — drives the section headers and the

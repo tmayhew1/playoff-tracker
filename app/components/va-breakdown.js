@@ -54,6 +54,10 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
   };
   const selectedCategory = toggles.category;
   const setSelectedCategory = (c) => setDisplay({ category: c });
+  // Which row of an open By Category section was tapped (Blocks, 2-Pointers,
+  // ...). The section's context card opens focused on that stat; tapping a
+  // sibling row refocuses it, tapping the focused row again closes it.
+  const [focusCat, setFocusCat] = useState(null);
   // Turning the phone hands Basic / By Category back to the screen.
   const autoView = useAutoView(() => { if (!singleGame) setDisplay({ view: null, category: null }); });
   const viewMode = toggles.view || autoView;
@@ -655,8 +659,14 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
           const isCatSel = selectedCategory === tapKey || (!!seasonWant && seasonCat === group);
           const sectionEnd = !byGroup || i === activeRows.length - 1 || groupOfCat(activeRows[i + 1].key) !== tapKey;
           const seasonEnd = i === activeRows.length - 1 || groupOfCat(activeRows[i + 1].key) !== group;
+          const isFocused = isCatSel && (!byGroup || focusCat === c.key);
           const onCatTap = canSelectCategory && (!c.noDrill || byGroup)
-            ? () => setSelectedCategory(isCatSel ? null : tapKey)
+            ? () => {
+              setFocusCat(c.key);
+              // Another row of the open section: refocus the card, keep it open.
+              if (byGroup && selectedCategory === tapKey && focusCat !== c.key) return;
+              setSelectedCategory(isCatSel ? null : tapKey);
+            }
             : undefined;
           // Explicit "+" prefix for positive VA contributions so a row's
           // sign is unambiguous at a glance (negatives already get "-"
@@ -673,7 +683,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
                 onKeyDown={onCatTap ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onCatTap(); } } : undefined}
                 aria-pressed={onCatTap ? isCatSel : undefined}
               >
-                <span className={`${keyW} text-right truncate ${isCatSel ? "text-stone-900 font-semibold" : "text-stone-600"}`}>{c.key}</span>
+                <span className={`${keyW} text-right truncate ${isFocused ? "text-stone-900 font-semibold" : isCatSel ? "text-stone-900" : "text-stone-600"}`}>{c.key}</span>
                 <div className="flex-1 flex items-center relative h-4">
                   <div className="absolute inset-y-0 left-1/2 w-px bg-stone-300"></div>
                   <div
@@ -717,7 +727,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
                 <span className={`${labelW} text-[9px] text-stone-500 text-right tabular-nums`}>{c.label}</span>
               </div>
               {context && atSeasonLevel && isCatSel && sectionEnd && (
-                <CategoryContext p={pSeries} catKey={tapKey} lga={lga} rateMode={rateMode} context={context} defs={defs} defActive={dVA != null} defScope={defScope} />
+                <CategoryContext p={pSeries} catKey={tapKey} focusCat={byGroup ? focusCat : null} lga={lga} rateMode={rateMode} context={context} defs={defs} defActive={dVA != null} defScope={defScope} />
               )}
               {seasonWant && seasonCat === group && seasonEnd && (
                 <SeasonSoFarContext soFar={soFar} catKey={group} scope={seasonWant.scope} defs={defs} defActive={dVA != null} defScope={defScope} />
@@ -763,6 +773,8 @@ function SeasonSoFarContext({ soFar, catKey, scope, defs, defActive, defScope })
 export function VACategoryBreakdown({ player: p, lga, context = null, baseline = null, season: seasonProp = null, showDRating = true, pendingCompare = null, onCompareHandled = null }) {
   const [rateMode, setRateMode] = useState("perG");
   const [openCat, setOpenCat] = useState(null);
+  // The row of the open section that was tapped — the card focuses on it.
+  const [focusCat, setFocusCat] = useState(null);
   // "basic" folds the ten categories into Scoring/Passing/Rebounding/Defense.
   // Untapped (null) it follows the screen, as VABreakdown's does.
   const [tappedView, setViewMode] = useState(null);
@@ -949,7 +961,15 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
         const sectionEnd = viewMode !== "detail" || i === activeRows.length - 1 || groupOfCat(activeRows[i + 1].key) !== tapKey;
         // Whole row is the tap target (same as the playoff breakdown), with
         // the selected row highlighted.
-        const onCatTap = context && (!c.noDrill || viewMode === "detail") ? () => setOpenCat(catOpen ? null : tapKey) : undefined;
+        const isFocused = catOpen && (viewMode !== "detail" || focusCat === c.key);
+        const onCatTap = context && (!c.noDrill || viewMode === "detail")
+          ? () => {
+            setFocusCat(c.key);
+            // Another row of the open section: refocus the card, keep it open.
+            if (catOpen && !isFocused) return;
+            setOpenCat(catOpen ? null : tapKey);
+          }
+          : undefined;
         return (
           <React.Fragment key={c.key}>
             <div
@@ -960,7 +980,7 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
               onKeyDown={onCatTap ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onCatTap(); } } : undefined}
               aria-pressed={onCatTap ? catOpen : undefined}
             >
-              <span className={`w-[4.5rem] shrink-0 text-right ${catOpen ? "text-stone-900 font-semibold" : "text-stone-600"}`}>{c.key}</span>
+              <span className={`w-[4.5rem] shrink-0 text-right ${isFocused ? "text-stone-900 font-semibold" : catOpen ? "text-stone-900" : "text-stone-600"}`}>{c.key}</span>
               <div className="flex-1 relative h-4">
                 <div className="absolute inset-y-0 left-1/2 w-px bg-stone-300" />
                 <div className="absolute inset-y-0.5" style={{ backgroundColor: isPos ? "#1c1917" : "#a8a29e", left: isPos ? "50%" : `${50 - pct}%`, width: `${pct}%` }} />
@@ -968,7 +988,7 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
               <span className={`w-9 shrink-0 tabular-nums text-right font-semibold ${perG < 0 ? "text-red-600" : "text-stone-700"}`}>{signed(perG, 2)}</span>
               <span className="w-[5.5rem] shrink-0 text-[9px] text-stone-500 text-right tabular-nums">{c.label}</span>
             </div>
-            {catOpen && sectionEnd && <CategoryContext p={p} catKey={tapKey} lga={lga} rateMode={rateMode} context={context} defs={defs} defActive={dVA != null} defScope="rs" />}
+            {catOpen && sectionEnd && <CategoryContext p={p} catKey={tapKey} focusCat={viewMode === "detail" ? focusCat : null} lga={lga} rateMode={rateMode} context={context} defs={defs} defActive={dVA != null} defScope="rs" />}
             {viewMode === "detail" && VA_PARTITIONS_AFTER.has(c.key) && <div className="my-1 border-t border-stone-200" />}
           </React.Fragment>
         );
