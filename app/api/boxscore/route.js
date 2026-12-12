@@ -33,14 +33,61 @@ async function readBaked(name) {
 // (Apr-Jun normally, Aug-Oct for the 2020 bubble), so startYear = YYYY - 1.
 // Returns null when the id isn't BR-shaped or the season isn't baked, so
 // the caller can fall through to the live/ESPN paths.
+// One game's quarter lines from periods-<season>.json (compact arrays in the
+// file's `cols` order) as full box lines, named from the full-game box by
+// slug. Null when the season or game has no quarter split.
+const PERIOD_KEY_RE = /^(q[1-4]|ot\d+)$/;
+export function periodLines(per, gameId, homeTri, fullPlayers) {
+  const g = per?.games?.[gameId];
+  const cols = per?.cols;
+  if (!g || !Array.isArray(cols)) return null;
+  const nameOf = new Map(fullPlayers.filter((p) => p.slug).map((p) => [p.slug, p.name]));
+  const out = {};
+  for (const [key, lines] of Object.entries(g)) {
+    if (!PERIOD_KEY_RE.test(key) || !Array.isArray(lines)) continue;
+    const home = [], away = [];
+    for (const arr of lines) {
+      const r = Object.fromEntries(cols.map((c, i) => [c, arr[i]]));
+      const known = nameOf.has(r.id);
+      const line = {
+        name: known ? nameOf.get(r.id) : r.id,
+        slug: known ? r.id : null,
+        starter: false,
+        oncourt: false,
+        mp: r.mp || 0,
+        pts: r.pts || 0,
+        reb: (r.drb || 0) + (r.orb || 0),
+        drb: r.drb || 0,
+        orb: r.orb || 0,
+        ast: r.ast || 0,
+        stl: r.stl || 0,
+        blk: r.blk || 0,
+        tov: r.tov || 0,
+        fgm: r.fgm || 0,
+        fga: r.fga || 0,
+        tpm: r.tpm || 0,
+        tpa: r.tpa || 0,
+        ftm: r.ftm || 0,
+        fta: r.fta || 0,
+        plusMinus: 0,
+      };
+      if (!(line.mp > 0)) continue;
+      (r.team === homeTri ? home : away).push(line);
+    }
+    out[key] = { home, away };
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 async function bakedBox(gameId) {
   const m = BR_ID_RE.exec(gameId);
   if (!m) return null;
   const startYear = parseInt(m[1], 10) - 1;
   const season = `${startYear}-${String((startYear + 1) % 100).padStart(2, "0")}`;
-  const [hist, lb] = await Promise.all([
+  const [hist, lb, per] = await Promise.all([
     readBaked(`history-${season}.json`),
     readBaked(`leaderboard-${season}.json`),
+    readBaked(`periods-${season}.json`),
   ]);
   if (!hist || !lb) return null;
   let game = null;
@@ -57,6 +104,8 @@ async function bakedBox(gameId) {
     if (!row || !(row.mp > 0)) continue;
     const out = {
       name: p.name,
+      // Ties the game's quarter lines (periodLines) to this name.
+      slug: p.slug || null,
       // The bake carries no starter/on-court info; both only affect
       // styling (bold names, live partitioning) and neither applies to a
       // finished historical game.
@@ -82,12 +131,18 @@ async function bakedBox(gameId) {
     (p.team === homeTri ? home : away).push(out);
   }
   if (!home.length && !away.length) return null;
+  const periods = periodLines(per, gameId, homeTri, [...home, ...away]);
   return {
     gameId,
     status: "Final",
     gameStatus: 3,
     home: { tri: homeTri, score: game.home?.score ?? 0, players: home },
     away: { tri: awayTri, score: game.away?.score ?? 0, players: away },
+    // The game split by quarter (and overtime), when the bake has it
+    // (scripts/R/fetch_period_boxes.R): { q1: { home: [...], away: [...] }, ... }
+    // in the same line shape as the full box. Absent for a game
+    // basketball-reference doesn't split, so no quarter view is offered.
+    ...(periods ? { periods } : {}),
     source: "bake",
     fetchedAt: new Date().toISOString(),
   };

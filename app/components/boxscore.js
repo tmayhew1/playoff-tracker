@@ -10,6 +10,7 @@ import { gameLeader } from "../lib/leader";
 import { PlayerHeader, usePlayerNav } from "../lib/player-nav";
 import { scrollBehavior } from "../lib/motion";
 import { etDate } from "../lib/regular-season-games";
+import { periodName } from "../lib/periods";
 
 
 // A shooting category's columns in the box: its makes and attempts off a
@@ -452,6 +453,20 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
   const outlined = [home.tri, away.tri].filter((t) => t !== ahead);
 
   const sortedPlayers = useMemo(() => getSortedPlayers(box, lga), [box, lga]);
+  // The full box by quarter (ported from the Shiny app's Date Lookup): a
+  // baked game the bake split by quarter carries `box.periods`, and one plain
+  // label over the full box names what it shows ("Full game", "1st quarter",
+  // ...); a tap steps to the next period and back round to the full game.
+  // Only the full box follows it: the score, top five and team boxes stay on
+  // the whole game.
+  const periodKeys = useMemo(() => (box?.periods ? ["game", ...Object.keys(box.periods)] : ["game"]), [box]);
+  const [periodPick, setPeriodPick] = useState("game");
+  const boxPeriod = periodKeys.includes(periodPick) ? periodPick : "game";
+  const fullRows = useMemo(() => {
+    if (boxPeriod === "game") return sortedPlayers;
+    const pb = box.periods[boxPeriod];
+    return getSortedPlayers({ home: { tri: box.home.tri, players: pb.home }, away: { tri: box.away.tri, players: pb.away } }, lga);
+  }, [boxPeriod, box, sortedPlayers, lga]);
   // A final's top five only counts real minutes (short stints can post
   // outsized VA); a live game keeps everyone, since early on nobody has 12.
   const top5 = (isFinal ? sortedPlayers.filter((p) => p.mp > 12) : sortedPlayers).slice(0, 5);
@@ -556,9 +571,24 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
         <div className="px-2 pb-2 border-t border-stone-200">
           {loading && !box && <div className="py-2 text-[10px] text-stone-500 italic text-center">Loading stats…</div>}
           {error && <div className="py-2 text-[10px] text-red-600 text-center">{error}</div>}
-          {box && sortedPlayers.length > 0 && (
+          {box && periodKeys.length > 1 && (
+            <div className="flex justify-center mt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setPeriodPick(periodKeys[(periodKeys.indexOf(boxPeriod) + 1) % periodKeys.length]);
+                  setExpandedPlayer(null);
+                }}
+                aria-label={`Box shows: ${periodName(boxPeriod)}. Tap for ${periodName(periodKeys[(periodKeys.indexOf(boxPeriod) + 1) % periodKeys.length]).toLowerCase()}`}
+                className="select-none text-[9px] uppercase tracking-widest font-semibold text-stone-600 hover:text-stone-900"
+              >
+                {periodName(boxPeriod)}
+              </button>
+            </div>
+          )}
+          {box && fullRows.length > 0 && (
             <div className="mt-2">
-              <BoxscoreTable rows={sortedPlayers} expandedKey={expandedPlayer} setExpandedKey={setExpandedPlayer} dimTeam={dimTeam} outlined={outlined} partitionOnCourt={isLive} lga={lga} teams={teams} gameNumber={gameNumber} gameNumberFor={gameNumberFor} useTeamColor={useTeamColor} singleGame={singleGame} seasonSoFar={seasonSoFar} />
+              <BoxscoreTable rows={fullRows} expandedKey={expandedPlayer} setExpandedKey={setExpandedPlayer} dimTeam={dimTeam} outlined={outlined} partitionOnCourt={isLive} lga={lga} teams={teams} gameNumber={gameNumber} gameNumberFor={gameNumberFor} useTeamColor={useTeamColor} singleGame={singleGame} seasonSoFar={seasonSoFar} />
             </div>
           )}
           {box && sortedPlayers.length === 0 && (
