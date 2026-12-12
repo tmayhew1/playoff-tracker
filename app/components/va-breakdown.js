@@ -15,6 +15,7 @@ import { useLgaFor, usgAdjRows } from "../lib/va-mode";
 import { useCompareReport } from "../lib/share-state";
 import { useSeasonSoFar } from "../lib/season-so-far";
 import { CategoryContext } from "./category-context";
+import { takeCard } from "../lib/card-handoff";
 import { AwardBoxes, useAwardBoxes } from "./award-boxes";
 import { useAutoView } from "../lib/use-wide";
 
@@ -89,6 +90,19 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
     if (sel) { setCompare(sel); setPicking(false); }
     onCompareHandled?.();
   }, [pendingCompare, context, onCompareHandled]);
+  // A context card handed over by a trend bar's "Go →" on another season of
+  // this player (lib/card-handoff.js): open the same category, read the same
+  // way, once the league context it ranks against has loaded.
+  const [cardInit, setCardInit] = useState(null);
+  const [mountedAt] = useState(() => Date.now());
+  useEffect(() => {
+    if (!context || singleGame) return;
+    const card = takeCard(context.self, season || context.season, mountedAt);
+    if (!card) return;
+    setCardInit(card);
+    setFocusCat(null);
+    setDisplay(VA_GROUPS.some((g) => g.key === card.cat) ? { category: card.cat } : { view: "detail", category: card.cat });
+  }, [context]); // eslint-disable-line react-hooks/exhaustive-deps
   // Season baselines under the active USG-ADJ mode (lib/va-mode.js).
   const lgaFor = useLgaFor();
   // The comparison is held in state as it was when it was made, so the tiles
@@ -663,6 +677,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
           const onCatTap = canSelectCategory && (!c.noDrill || byGroup)
             ? () => {
               setFocusCat(c.key);
+              setCardInit(null);
               // Another row of the open section: refocus the card, keep it open.
               if (byGroup && selectedCategory === tapKey && focusCat !== c.key) return;
               setSelectedCategory(isCatSel ? null : tapKey);
@@ -727,7 +742,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
                 <span className={`${labelW} text-[9px] text-stone-500 text-right tabular-nums`}>{c.label}</span>
               </div>
               {context && atSeasonLevel && isCatSel && sectionEnd && (
-                <CategoryContext p={pSeries} catKey={tapKey} focusCat={byGroup ? focusCat : null} lga={lga} rateMode={rateMode} context={context} defs={defs} defActive={dVA != null} defScope={defScope} />
+                <CategoryContext p={pSeries} catKey={tapKey} focusCat={byGroup ? focusCat : null} initial={cardInit?.cat === tapKey ? cardInit : null} lga={lga} rateMode={rateMode} context={context} defs={defs} defActive={dVA != null} defScope={defScope} />
               )}
               {seasonWant && seasonCat === group && seasonEnd && (
                 <SeasonSoFarContext soFar={soFar} catKey={group} scope={seasonWant.scope} defs={defs} defActive={dVA != null} defScope={defScope} />
@@ -805,6 +820,18 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
     if (sel) { setCompare(sel); setPicking(false); }
     onCompareHandled?.();
   }, [pendingCompare, context, onCompareHandled]);
+  // A context card handed over by a trend bar's "Go →" — see VABreakdown.
+  const [cardInit, setCardInit] = useState(null);
+  const [mountedAt] = useState(() => Date.now());
+  useEffect(() => {
+    if (!context) return;
+    const card = takeCard(context.self, p.season || seasonProp || context.season, mountedAt);
+    if (!card) return;
+    setCardInit(card);
+    setFocusCat(null);
+    if (!VA_GROUPS.some((g) => g.key === card.cat)) setViewMode("detail");
+    setOpenCat(card.cat);
+  }, [context]); // eslint-disable-line react-hooks/exhaustive-deps
   // The award row is settled before the card draws, so nothing below it
   // jumps down when the odds arrive (see useAwardBoxes).
   const awards = useAwardBoxes({
@@ -965,6 +992,7 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
         const onCatTap = context && (!c.noDrill || viewMode === "detail")
           ? () => {
             setFocusCat(c.key);
+            setCardInit(null);
             // Another row of the open section: refocus the card, keep it open.
             if (catOpen && !isFocused) return;
             setOpenCat(catOpen ? null : tapKey);
@@ -988,7 +1016,7 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
               <span className={`w-9 shrink-0 tabular-nums text-right font-semibold ${perG < 0 ? "text-red-600" : "text-stone-700"}`}>{signed(perG, 2)}</span>
               <span className="w-[5.5rem] shrink-0 text-[9px] text-stone-500 text-right tabular-nums">{c.label}</span>
             </div>
-            {catOpen && sectionEnd && <CategoryContext p={p} catKey={tapKey} focusCat={viewMode === "detail" ? focusCat : null} lga={lga} rateMode={rateMode} context={context} defs={defs} defActive={dVA != null} defScope="rs" />}
+            {catOpen && sectionEnd && <CategoryContext p={p} catKey={tapKey} focusCat={viewMode === "detail" ? focusCat : null} initial={cardInit?.cat === tapKey ? cardInit : null} lga={lga} rateMode={rateMode} context={context} defs={defs} defActive={dVA != null} defScope="rs" />}
             {viewMode === "detail" && VA_PARTITIONS_AFTER.has(c.key) && <div className="my-1 border-t border-stone-200" />}
           </React.Fragment>
         );

@@ -8,6 +8,7 @@ import { GOLD, GOLD_BG, compName, fmtG, fmtNum, seasonTag, shortName, teamColor,
 import { useGatedGo } from "../lib/gated-go";
 import { PlayerHeader, usePlayerNav } from "../lib/player-nav";
 import { useGamesNav } from "../lib/games-nav";
+import { handOffCard } from "../lib/card-handoff";
 import { CAT_COUNTING, CAT_SHOOTING, CAT_SHORT, SHOT_ATT_PER_G, VA_GROUP_BY_KEY, catRateLabel, catVATotal, samePlayer } from "../lib/va";
 import { useLgaFor } from "../lib/va-mode";
 import { ROLE_LABEL, classifyRole, playerRole, seasonBaseline } from "../lib/role-model";
@@ -428,7 +429,7 @@ function ScatterSplit({ scatter, segData, height, xi, yi, selIdx, selectedSeg, o
 // `seasonOnly` keeps the card to the season itself — the rankings and the
 // split row — without the all-time board or the by-season trend (a single
 // game's card, where the season so far is the whole question).
-export function CategoryContext({ p: pProp, catKey, focusCat = null, lga, rateMode, context, defs = null, defActive = false, defScope = "rs", seasonOnly = false }) {
+export function CategoryContext({ p: pProp, catKey, focusCat = null, initial = null, lga, rateMode, context, defs = null, defActive = false, defScope = "rs", seasonOnly = false }) {
   // The pools below are scored season by season, so they need the same
   // baseline getter the card above them was handed (lib/va-mode.js) — a rank
   // computed against the standard baseline under a USG-ADJ card would be a
@@ -494,26 +495,26 @@ export function CategoryContext({ p: pProp, catKey, focusCat = null, lga, rateMo
   // "/G" toggle. On (default): every rank/percentile/trend/value in this card
   // is PER-GAME category VA. Off: the whole card re-sorts and re-labels on
   // TOTAL category VA instead (a full season outranks a half one at the rate).
-  const [perGame, setPerGame] = useState(true);
+  const [perGame, setPerGame] = useState(initial?.perGame ?? true);
   // SEASONS / CAREERS switch on the all-time board (view 4). SEASONS ranks
   // single player-seasons — the reading the rest of the card is about; CAREERS
   // sums each player's seasons and ranks the careers instead, so the board
   // answers "where does this scorer rank among scorers" rather than "where
   // does this season rank among seasons". The /G toggle still decides whether
   // either one reads as a total or per game.
-  const [boardMode, setBoardMode] = useState("seasons");
+  const [boardMode, setBoardMode] = useState(initial?.boardMode || "seasons");
   const careerBoard = boardMode === "careers";
   // Split filter. Tapping a bar in View 2 scopes the WHOLE card — season
   // leaderboard, all-time board, and the by-season trend — to that single
   // component's value added (one shot distance, or one stat) instead of the
   // rolled-up category. null = the normal rolled-up view.
-  const [selectedSeg, setSelectedSeg] = useState(null);
+  const [selectedSeg, setSelectedSeg] = useState(initial?.seg ?? null);
   // Scoring card's 2-point split. false (default): the four 2-point distances,
   // each against its own zone FG% — they sum, with FT and 3PT, to IMPACT.
   // true: one 2PT bar against the league-wide 2P% — so FT + 2PT + 3PT sum to
   // EFF instead. Tapping the "2-Pointers" header flips it, and the header
   // total follows (Impact ↔ Eff).
-  const [twoMerged, setTwoMerged] = useState(false);
+  const [twoMerged, setTwoMerged] = useState(!!initial?.twoMerged);
   // League-average reference line on the by-season trend of a shot-
   // distribution reading: false = the whole league, true = only the player's
   // role group (Guards / Wings / Bigs, lib/role-model.js). Flipped by tapping
@@ -1312,12 +1313,18 @@ export function CategoryContext({ p: pProp, catKey, focusCat = null, lga, rateMo
   // focused on another player, though, every one of THEIR seasons is elsewhere,
   // current one included.
   const canGoSeason = !!context?.onNavigateToPlayer;
-  const goToSeason = (x) => context.onNavigateToPlayer({
-    season: x.season,
-    team: x.team || (focused ? p.team : null) || null,
-    name: self.name,
-    slug: self.slug || null,
-  });
+  const goToSeason = (x) => {
+    const target = {
+      season: x.season,
+      team: x.team || (focused ? p.team : null) || null,
+      name: self.name,
+      slug: self.slug || null,
+    };
+    // The season it opens lands with this card open as it is now: same
+    // category, same picked stat (or none), same /G and board settings.
+    handOffCard(target, { cat: catKey, seg: selectedSeg, twoMerged, perGame, boardMode });
+    context.onNavigateToPlayer(target);
+  };
   // Never leave a bar armed after the chart underneath it has changed.
   useEffect(() => {
     seasonGo.disarm();
