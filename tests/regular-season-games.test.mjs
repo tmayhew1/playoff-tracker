@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  dayLabel, etDate, groupByDay, groupByMonth, monthlyVA, monthTotals, parseScoreboard, seasonMonths,
+  dayLabel, etDate, groupByDay, groupByMonth, monthMayChange, monthlyVA, monthTotals, parseScoreboard, seasonMonths,
 } from "../app/lib/regular-season-games.js";
 import { GET } from "../app/api/regular-season/games/route.js";
 import { GET as LINES } from "../app/api/regular-season/lines/route.js";
@@ -112,6 +112,27 @@ test("/api/regular-season/games: a lost day is reported, losing all is an error"
   assert.equal((await route("?season=2025-26&month=202512")).status, 502);
   assert.equal((await route("?season=nope&month=202512")).status, 400);
   assert.equal((await route("?season=2025-26&month=202507")).status, 400, "outside the season");
+});
+
+test("the month being played can still gain games; earlier months can't", () => {
+  const at = (iso) => Date.parse(iso);
+  assert.equal(monthMayChange("202612", at("2026-12-13T23:00Z")), true, "this month");
+  assert.equal(monthMayChange("202611", at("2026-12-13T23:00Z")), false, "last month, mid-December");
+  // Just past midnight Eastern on Dec 1: Nov 30's late games are still going final.
+  assert.equal(monthMayChange("202611", at("2026-12-01T06:00Z")), true, "last month, its last night just over");
+  assert.equal(monthMayChange("202611", at("2026-12-02T06:00Z")), false);
+});
+
+test("/api/regular-season/games: tonight's month is asked again within the minute", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => new Response(JSON.stringify({ events: [] }), { status: 200 }));
+  const now = new Date();
+  const season = now.getUTCMonth() >= 6 ? `${now.getUTCFullYear()}-${String((now.getUTCFullYear() + 1) % 100).padStart(2, "0")}` : `${now.getUTCFullYear() - 1}-${String(now.getUTCFullYear() % 100).padStart(2, "0")}`;
+  const month = etDate(now.toISOString()).slice(0, 7).replace("-", "");
+  if (!seasonMonths(season).includes(month)) { t.skip("no regular season this month"); return; }
+  t.mock.method(globalThis, "fetch", async () => new Response(JSON.stringify({ events: [ev("10", now.toISOString(), "OKC", 116, "TOR", 110)] }), { status: 200 }));
+  const res = await route(`?season=${season}&month=${month}`);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("Cache-Control"), /s-maxage=60, stale-while-revalidate=60$/);
 });
 
 // A stat line in the app's shape.

@@ -42,7 +42,11 @@ function lru(limit) {
 const boxPromises = new Map(); // season|month -> Promise<boxes>
 const boxValues = lru(48);     // season|month -> boxes, once loaded in full
 
-const monthId = (season, month) => `${season}|${month.key}`;
+// Keyed by how many games the month holds as well: a month still being
+// played gains games as they go final, and a list that has grown since its
+// boxes were loaded must load (and score) them again, not hand back the
+// table from before tonight's games.
+const monthId = (season, month) => `${season}|${month.key}|${month.games?.length ?? ""}`;
 
 // A month's box scores, loaded once for every caller. A load that comes back
 // short (a live day that failed) is handed out but not kept, so the next open
@@ -96,7 +100,7 @@ export function peekRows(season, month, lga) {
 // the season a second time: { months: [{ key, label }], byName: Map(name ->
 // [{ vapg, gp } | null per month]) }, each month with its short label and year.
 const monthlyCache = lru(12);
-const monthlyKey = (season, allMonths, lga) => `${season}|${allMonths.map((m) => m.key).join(",")}|${lgaKey(lga)}`;
+const monthlyKey = (season, allMonths, lga) => `${season}|${allMonths.map((m) => `${m.key}:${m.games?.length ?? ""}`).join(",")}|${lgaKey(lga)}`;
 
 function buildMonthly(season, allMonths, lga) {
   const byName = new Map();

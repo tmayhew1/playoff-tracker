@@ -3,10 +3,16 @@
 
 // Promise-cached JSON fetch so By Season and By Player share one network hit
 // for the big payloads (player index, per-season leaderboards, rs totals).
+// `maxAge` (ms) is for answers that change during a session (a month of the
+// season still being played gains games as they go final): an answer older
+// than that is asked again rather than handed out for the rest of the visit.
 export const _jsonCache = new Map();
+const _fetchedAt = new Map();
 
-export function fetchJsonCached(url) {
+export function fetchJsonCached(url, { maxAge = Infinity } = {}) {
+  if (_jsonCache.has(url) && Date.now() - (_fetchedAt.get(url) ?? 0) > maxAge) _jsonCache.delete(url);
   if (!_jsonCache.has(url)) {
+    _fetchedAt.set(url, Date.now());
     _jsonCache.set(url, fetch(url)
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));

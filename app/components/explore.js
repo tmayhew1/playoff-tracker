@@ -6,7 +6,7 @@ import { SeriesAverages } from "./history";
 import { PlayoffLeaderboard } from "./leaderboard";
 import { normalizeName, teamColor, teamInk, withAlpha } from "../lib/format";
 import { useSeasonLga } from "../lib/va-mode";
-import { buildScoped, fetchJsonCached } from "../lib/fetch-cache";
+import { buildScoped } from "../lib/fetch-cache";
 import { dayLabel, groupByDay, groupByMonth, playoffsBegun, seasonMonths, seasonOf } from "../lib/regular-season-games";
 import dynamic from "next/dynamic";
 import { useShareReport } from "../lib/share-state";
@@ -374,8 +374,7 @@ export function RegularSeasonMonths({ season, lga, grouped = false, paged = fals
     let cancelled = false;
     setData(null);
     setError(null);
-    seasonGames(season, seasonMonths(season),
-      (m) => fetchJsonCached(`/api/regular-season/games?season=${season}&month=${m}`))
+    seasonGames(season, seasonMonths(season))
       .then(({ games, errors }) => {
         if (cancelled) return;
         if (!games.length && errors.length) setError(errors[0]);
