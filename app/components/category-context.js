@@ -429,6 +429,17 @@ function ScatterSplit({ scatter, segData, height, xi, yi, selIdx, selectedSeg, o
 // `seasonOnly` keeps the card to the season itself — the rankings and the
 // split row — without the all-time board or the by-season trend (a single
 // game's card, where the season so far is the whole question).
+// The breakdown row a jump to "Recent games" should open on: what the card
+// is reading now. A picked bar is that stat (a shot distance is its shot
+// type: 3PT -> 3-Pointers, Rim -> 2-Pointers); a Scoring card opened from
+// Points is Points; otherwise the card's own section or category. D Rating
+// rides with Defense, as it does on the breakdown.
+const ZONE_CAT = { ft: "Free Throws", tp: "3-Pointers", two: "2-Pointers", z03: "2-Pointers", z310: "2-Pointers", z1016: "2-Pointers", z16xp: "2-Pointers" };
+export function recentCat(catKey, seg, focusCat) {
+  const cat = seg ? ZONE_CAT[seg] || seg : catKey === "Scoring" && focusCat === "Points" ? "Points" : catKey;
+  return cat === "D Rating" ? "Defense" : cat || null;
+}
+
 export function CategoryContext({ p: pProp, catKey, focusCat = null, initial = null, lga, rateMode, context, defs = null, defActive = false, defScope = "rs", seasonOnly = false }) {
   // The pools below are scored season by season, so they need the same
   // baseline getter the card above them was handed (lib/va-mode.js) — a rank
@@ -1443,7 +1454,7 @@ export function CategoryContext({ p: pProp, catKey, focusCat = null, initial = n
               <button
                 ref={recentGo.goRef}
                 type="button"
-                onClick={() => recentGo.confirm(() => goToRecentGames({ season: seasonKey, team: p.team, name: self.name, recent: true }))}
+                onClick={() => recentGo.confirm(() => goToRecentGames({ season: seasonKey, team: p.team, name: self.name, recent: true, cat: recentCat(catKey, selectedSeg, focusCat) }))}
                 aria-label={`Open ${self.name}'s recent ${seasonKey} games`}
                 className="text-[9px] font-semibold inline-flex items-center gap-0.5 rounded-sm bg-stone-900 text-white px-1.5 py-[1px] hover:brightness-125 touch-manipulation"
               >

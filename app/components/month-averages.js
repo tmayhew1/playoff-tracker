@@ -7,7 +7,7 @@ import { fetchBakedJson } from "../lib/fetch-cache";
 import { monthBoxes, monthMarks, monthRows, peekBoxes, peekMonthly, nextRecentCount, RECENT_COUNTS, recentGames, seasonMonthly } from "../lib/month-tables";
 import { aggregateSnapshots } from "../lib/players";
 import { fmtNum, normalizeName, teamColor, teamInk, withAlpha } from "../lib/format";
-import { catVATotal } from "../lib/va";
+import { VA_GROUPS, catVATotal } from "../lib/va";
 import { usePlayerArm } from "../lib/player-nav";
 import { scrollBehavior } from "../lib/motion";
 
@@ -27,13 +27,14 @@ import { scrollBehavior } from "../lib/motion";
 const DEFAULT_DISPLAY = { view: null, category: null, rate: "perG" };
 
 // `focusName` (a category card's "Recent games") opens that player's row and
-// brings it to the top of the screen once the month's box scores are in, then
+// brings it to the top of the screen once the month's box scores are in,
+// reading `focusCat` (the card's category, e.g. "3-Pointers") if given, then
 // `onFocusHandled` lets the jump go. Every open row reads the player's last
 // ten games (or 15 or 20, tapping its heading) as of this month's end (lib/month-tables.js recentGames), with
 // his season by month in the bars above to drill into a month. `onOpenGame({ date, team, name })`
 // opens a game from an open row's breakdown (its selected game's label) —
 // this month's, or another month's read from the chart.
-export function MonthAverages({ month, allMonths, lga, season, team = null, onTeam, focusName = null, onFocusHandled = null, onOpenGame = null }) {
+export function MonthAverages({ month, allMonths, lga, season, team = null, onTeam, focusName = null, focusCat = null, onFocusHandled = null, onOpenGame = null }) {
   // Tap Player, then a name, to open that player's season in By Player.
   const arm = usePlayerArm();
   const year = month.key.slice(0, 4);
@@ -286,6 +287,10 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
       if (place >= 10) setShowAll(true);
       setOpen(true);
       openRow(hit.name);
+      // The card's category comes along: its row picked, the chart reading
+      // it game by game. A section (Scoring) is a Basic row, a single stat
+      // (3-Pointers) a By Category one.
+      if (focusCat) setDisplay(VA_GROUPS.some((g) => g.key === focusCat) ? { ...DEFAULT_DISPLAY, view: "basic", category: focusCat } : { ...DEFAULT_DISPLAY, view: "detail", category: focusCat });
       scrollTo.current = hit.name;
     }
     onFocusHandled?.();

@@ -685,6 +685,9 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
           const isFocused = !!seasonWant && seasonCat === group
             ? seasonFocus === c.key
             : isCatSel && (!byGroup || focusCat === c.key);
+          // A whole section highlighted (By Category's card, the box score's
+          // season so far): the tapped row a shade darker than its siblings.
+          const sectionSel = byGroup || (!!seasonWant && seasonCat === group);
           const onCatTap = canSelectCategory && (!c.noDrill || byGroup)
             ? () => {
               setFocusCat(c.key);
@@ -701,7 +704,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
           return (
             <React.Fragment key={i}>
               <div
-                className={`flex items-center gap-2 text-[10px] -mx-1 px-1 ${onCatTap ? "cursor-pointer" : ""} ${isCatSel ? "bg-stone-200" : ""}`}
+                className={`flex items-center gap-2 text-[10px] -mx-1 px-1 ${onCatTap ? "cursor-pointer" : ""} ${isCatSel ? (isFocused && sectionSel ? "bg-stone-300" : "bg-stone-200") : ""}`}
                 data-va-group={group}
                 data-va-cat={c.key}
                 onClick={onCatTap}
@@ -1013,7 +1016,7 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
         return (
           <React.Fragment key={c.key}>
             <div
-              className={`flex items-center gap-2 text-[10px] py-[1px] -mx-1 px-1 ${onCatTap ? "cursor-pointer" : ""} ${catOpen ? "bg-stone-200" : ""}`}
+              className={`flex items-center gap-2 text-[10px] py-[1px] -mx-1 px-1 ${onCatTap ? "cursor-pointer" : ""} ${catOpen ? (isFocused && viewMode === "detail" ? "bg-stone-300" : "bg-stone-200") : ""}`}
               onClick={onCatTap}
               role={onCatTap ? "button" : undefined}
               tabIndex={onCatTap ? 0 : undefined}
