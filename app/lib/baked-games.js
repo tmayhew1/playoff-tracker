@@ -4,7 +4,7 @@
 // season in progress after the last bake, or a season not baked at all.
 
 import { buildScoped, fetchJsonCached } from "./fetch-cache";
-import { BAKED_DIR, bakedThrough, groupByDay, unpackMonth } from "./regular-season-games";
+import { BAKED_DIR, bakedThrough, groupByDay, monthMayChange, unpackMonth } from "./regular-season-games";
 
 // Missing files are remembered as missing (null) for the session, so a season
 // that isn't baked costs one 404, not one per section opened.
@@ -31,8 +31,8 @@ const bakedMonth = (season, key) => bakedFile(season, key, unpackMonth);
 
 // The season's games: the baked index, plus a live read of the months the
 // bake hasn't reached. `liveMonth(yyyymm)` reads one month live and resolves
-// to { games, errors }. Resolves to { games, errors }.
-export async function seasonGames(season, months, liveMonth) {
+// to { games, errors } (fetchSeasonMonth by default). Resolves to { games, errors }.
+export async function seasonGames(season, months, liveMonth = (m) => fetchSeasonMonth(season, m)) {
   const index = await bakedIndex(season);
   const thisMonth = new Date().toISOString().slice(0, 7).replace("-", "");
   let live = months;
@@ -46,6 +46,17 @@ export async function seasonGames(season, months, liveMonth) {
     .catch((e) => { errors.push(e.message || "Load failed"); return []; })));
   return { games: [...(index?.games || []), ...lists.flat()], errors, baked: !!index };
 }
+
+// One month of the season's finished games, read live
+// (/api/regular-season/games). A month that can still gain games (this one,
+// or last month on the first night of a new one, its late games going final
+// after midnight Eastern) is asked again once its answer is a minute old, so
+// a game that goes final while the page is open reaches the averages and a
+// player's recent games on the next visit to the list, rather than only after
+// a reload. Older months keep their answer for the visit.
+export const LIVE_MONTH_MAX_AGE = 60 * 1000;
+export const fetchSeasonMonth = (season, yyyymm) => fetchJsonCached(`/api/regular-season/games?season=${season}&month=${yyyymm}`,
+  monthMayChange(yyyymm) ? { maxAge: LIVE_MONTH_MAX_AGE } : undefined);
 
 // How many live day requests run at once, and the most games each answers
 // (/api/regular-season/lines takes up to 20).

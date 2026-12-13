@@ -173,3 +173,42 @@ test("the recent heading's next count skips counts that show the same games", as
   assert.equal(nextRecentCount(20, has(60)), 10);
   assert.equal(nextRecentCount(10, has(8)), 10);
 });
+
+test("a month that gains games loads them, not the table from before they went final", { skip: !fs.existsSync(path.join(BAKED, SEASON)) }, async () => {
+  const apr = months.find((m) => m.key === "2025-04");
+  const last = apr.games[apr.games.length - 1];
+  // The month as it read before its last night went final, loaded and scored.
+  const before = { ...apr, games: apr.games.filter((g) => g.date < last.date) };
+  const early = await monthBoxes(SEASON, before);
+  assert.equal(early.length, before.games.length);
+  // The same month with that night in: its own boxes, its own table.
+  const now = await monthBoxes(SEASON, apr);
+  assert.equal(now.length, apr.games.length);
+  assert.ok(now.some((b) => b.gameId === last.gameId), "the night's games are in");
+  assert.notEqual(peekBoxes(SEASON, apr), peekBoxes(SEASON, before));
+  const seasonBefore = months.map((m) => (m === apr ? before : m));
+  const name = now.find((b) => b.gameId === last.gameId).home.players[0].name;
+  const chartBefore = await seasonMonthly(SEASON, seasonBefore, lga);
+  const chartNow = await seasonMonthly(SEASON, months, lga);
+  assert.notEqual(chartNow, chartBefore, "the season chart is rebuilt for the longer month");
+  const { recentGames } = await import("../app/lib/month-tables.js");
+  const recent = recentGames(SEASON, months, lga, name, { today: "2025-07-01" });
+  assert.equal(recent.recent.at(-1).date, last.date, "his recent games end on the newest night");
+});
+
+test("a cached answer can be given a shelf life", async () => {
+  const { fetchJsonCached } = await import("../app/lib/fetch-cache.js");
+  let n = 0;
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ n: ++n }), { status: 200 });
+  try {
+    const url = "/api/regular-season/games?season=2030-31&month=203012";
+    assert.equal((await fetchJsonCached(url, { maxAge: 50 })).n, 1);
+    assert.equal((await fetchJsonCached(url, { maxAge: 50 })).n, 1, "fresh: the same answer");
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal((await fetchJsonCached(url, { maxAge: 50 })).n, 2, "a minute old (here 50ms): asked again");
+    assert.equal((await fetchJsonCached(url)).n, 2, "no shelf life: kept");
+  } finally {
+    globalThis.fetch = real;
+  }
+});

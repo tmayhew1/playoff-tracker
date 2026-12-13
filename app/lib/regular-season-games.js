@@ -62,6 +62,15 @@ const ET_DAY = new Intl.DateTimeFormat("en-CA", {
 });
 export const etDate = (iso) => ET_DAY.format(new Date(iso));
 
+// Whether a month (YYYYMM) of the season can still gain finished games: it is
+// this month or later, Eastern, or last month while yesterday (Eastern) was
+// still in it — a month's last night goes final after midnight. Such a month
+// is cached for a minute, not an hour, by the route and the page.
+export function monthMayChange(yyyymm, now = Date.now()) {
+  const yesterday = etDate(new Date(now - 24 * 3600 * 1000).toISOString()).slice(0, 7).replace("-", "");
+  return yyyymm >= yesterday;
+}
+
 // ESPN scoreboard events -> finished regular-season games. ESPN ignores
 // seasontype on a date-range query, so preseason, play-in and playoff games
 // come back too and are filtered here by the event's own season type, with

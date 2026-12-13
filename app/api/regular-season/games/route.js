@@ -1,4 +1,4 @@
-import { parseScoreboard, seasonMonths } from "../../../lib/regular-season-games";
+import { monthMayChange, parseScoreboard, seasonMonths } from "../../../lib/regular-season-games";
 
 export const runtime = "nodejs";
 export const maxDuration = 15;
@@ -99,11 +99,17 @@ export async function GET(req) {
   }
 
   // A finished season never changes, so it caches for a week; one still being
-  // played (or a fetch that lost a day) is asked again within the hour.
+  // played (or a fetch that lost a day) is asked again within the hour. The
+  // month being played tonight gains a game every time one goes final, so it
+  // is asked again within the minute, with no long stale window: an hour (and
+  // four more served stale) left a game that went final missing from the
+  // month and from the players' recent games while the scoreboard showed it.
   const finished = Date.now() >= Date.UTC(Number(season.slice(0, 4)) + 1, 6, 1);
-  const maxAge = errors.length || !finished ? 3600 : 604800;
+  const live = !finished && monthMayChange(month);
+  const maxAge = live ? 60 : errors.length || !finished ? 3600 : 604800;
+  const stale = live ? 60 : maxAge * 4;
   return Response.json(
     { season, month, games, errors, source: "espn", fetchedAt: new Date().toISOString() },
-    { headers: { "Cache-Control": `public, s-maxage=${maxAge}, stale-while-revalidate=${maxAge * 4}` } },
+    { headers: { "Cache-Control": `public, s-maxage=${maxAge}, stale-while-revalidate=${stale}` } },
   );
 }

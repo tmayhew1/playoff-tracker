@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { monthBoxes } from "./month-tables";
-import { fetchJsonCached } from "./fetch-cache";
 import { seasonGames } from "./baked-games";
 import { groupByMonth, seasonMonths } from "./regular-season-games";
 import { playerTotals } from "./season-to-date";
@@ -39,8 +38,7 @@ export function useSeasonContext({ enabled, season, allMonths: given = null, thr
   useEffect(() => {
     if (!enabled || given || !season) return;
     let cancelled = false;
-    seasonGames(season, seasonMonths(season),
-      (m) => fetchJsonCached(`/api/regular-season/games?season=${season}&month=${m}`))
+    seasonGames(season, seasonMonths(season))
       .then(({ games }) => { if (!cancelled) setLoaded(groupByMonth(games)); }, () => {});
     return () => { cancelled = true; };
   }, [enabled, given, season]);
