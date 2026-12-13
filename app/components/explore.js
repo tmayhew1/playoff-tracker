@@ -272,7 +272,7 @@ export function ExploreMonthSection({ month, allMonths, lga, season, focus: oute
         )}
       </h2>
       {open && <MonthAverages month={month} allMonths={allMonths} lga={lga} season={season} team={team} onTeam={setTeam}
-        focusName={focus?.recent && focusGameId ? focus.name : null} onFocusHandled={avgHandled}
+        focusName={focus?.recent && focusGameId ? focus.name : null} focusCat={focus?.recent ? focus.cat || null : null} onFocusHandled={avgHandled}
         onOpenGame={(f) => (f.date?.startsWith(month.key) ? setOwnFocus({ ...f }) : onOpenElsewhere?.(f))} />}
       {open && days.map((d) => (
         <div key={d.date} className="mb-3 p-2 bg-stone-50 border border-stone-200 rounded">
