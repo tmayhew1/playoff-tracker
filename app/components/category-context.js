@@ -1355,6 +1355,14 @@ export function CategoryContext({ p: pProp, catKey, focusCat = null, initial = n
   const allRowGrid = { gridTemplateColumns: `${Math.max(1.4, allRankChars * 0.36 + 0.3).toFixed(2)}rem 1fr 2.9rem` };
   // A made/attempted label puts its FG% on a line of its own, short or not,
   // so every row of the column breaks in the same place.
+  // The stat column's header already names the unit ("DRB/36"), so a cell
+  // that repeats it ("12.6 DRB/36") shows only the number. The repeat made a
+  // three- or four-figure rate wrap onto a second line on a phone.
+  const colUnit = ` ${shareMode ? "Att" : metricLabel}${rateUnit}`;
+  const dropColUnit = (label) =>
+    typeof label === "string" && label.toLowerCase().endsWith(colUnit.toLowerCase()) && label.length > colUnit.length
+      ? label.slice(0, -colUnit.length)
+      : label;
   const twoLine = (label) => {
     const at = typeof label === "string" ? label.lastIndexOf(" (") : -1;
     return at > 0 ? <>{label.slice(0, at)}<br />{label.slice(at + 1)}</> : label;
@@ -1371,7 +1379,7 @@ export function CategoryContext({ p: pProp, catKey, focusCat = null, initial = n
         <span className="text-right text-[9px]">{fmtG(rowGames(r))}</span>
         <span className="text-right text-[9px]">{mpg(r)}</span>
         <span className={`text-right text-[10px] font-semibold ${!isSelf && m < 0 ? "text-red-600" : ""}`}>{fmtM(m)}</span>
-        <span className={`text-right text-[9px] ${isSelf ? "text-stone-200" : "text-stone-500"}`}>{twoLine(selSeg ? segRateLabel(r) : CAT_SHOOTING[catKey] ? maLabel(...CAT_SHOOTING[catKey](r), r) : catRateLabel(r, catKey, rateKind))}</span>
+        <span className={`text-right text-[9px] ${isSelf ? "text-stone-200" : "text-stone-500"}`}>{twoLine(dropColUnit(selSeg ? segRateLabel(r) : CAT_SHOOTING[catKey] ? maLabel(...CAT_SHOOTING[catKey](r), r) : catRateLabel(r, catKey, rateKind)))}</span>
       </>
     );
     // Armed by the Player header: every row, the card's own included, opens
