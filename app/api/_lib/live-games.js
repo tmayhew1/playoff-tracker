@@ -11,6 +11,13 @@
 const ESPN_TO_NBA = { GS: "GSW", NJ: "NJN", NO: "NOP", NY: "NYK", SA: "SAS", UTAH: "UTA", WSH: "WAS" };
 const toNba = (a) => ESPN_TO_NBA[a] || a;
 
+// NBC's games air on NBC, NBCSN and Peacock at once, and the feeds name
+// whichever one they like ("NBCSN" on ESPN for a Peacock night). One label
+// for all of them, so a fan knows where to look.
+const NBC_RE = /^(nbc( sports)?|nbcsn|peacock|nbc\s*\/\s*peacock)$/i;
+export const tvName = (name) => (NBC_RE.test(String(name).trim()) ? "NBC/Peacock" : name);
+export const tvList = (names) => [...new Set(names.filter(Boolean).map(tvName))];
+
 // The NBA's game id prefix names the stage: 001 preseason, 002 regular season
 // (NBA Cup included), 003 All-Star, 004 playoffs, 005 play-in. ESPN's season
 // type: 1 preseason, 2 regular, 3 postseason, 5 play-in.
@@ -76,10 +83,10 @@ export function parseEspnScoreboard(data) {
     // National TV when there is any, the way /api/scores reads the NBA
     // schedule; a game on local channels only reads "League Pass", which
     // carries every out-of-market game, so each line stays short.
-    const national = (comp.geoBroadcasts || [])
+    const nationalRaw = (comp.geoBroadcasts || [])
       .filter((b) => b.market?.type === "National" && !/radio/i.test(b.type?.shortName || ""))
-      .map((b) => b.media?.shortName)
-      .filter(Boolean);
+      .map((b) => b.media?.shortName);
+    const national = tvList(nationalRaw);
     const broadcasters = national.length ? national : ["League Pass"];
     const halftime = st.type?.name === "STATUS_HALFTIME";
     const endOfPeriod = st.type?.name === "STATUS_END_PERIOD";
@@ -94,7 +101,7 @@ export function parseEspnScoreboard(data) {
       gameDateTimeUTC: ev.date || comp.date || null,
       home: side("home"),
       away: side("away"),
-      broadcasters: [...new Set(broadcasters)],
+      broadcasters,
       boxSrc: "espn",
     });
   }
@@ -123,8 +130,8 @@ export function parseNbaSchedule(data, after) {
         const [home, away] = [g.homeTeam?.teamTricode, g.awayTeam?.teamTricode];
         if (kind === "preseason" || !home || !away) return null;
         const bc = g.broadcasters || {};
-        const national = [...(bc.nationalBroadcasters || []), ...(bc.nationalOttBroadcasters || [])]
-          .map((b) => b.broadcasterDisplay).filter(Boolean);
+        const national = tvList([...(bc.nationalBroadcasters || []), ...(bc.nationalOttBroadcasters || [])]
+          .map((b) => b.broadcasterDisplay));
         return {
           gameId: g.gameId,
           gameCode: g.gameCode || null,
@@ -136,7 +143,7 @@ export function parseNbaSchedule(data, after) {
           gameDateTimeUTC: g.gameDateTimeUTC || null,
           home: { tri: home, score: 0, record: null },
           away: { tri: away, score: 0, record: null },
-          broadcasters: national.length ? [...new Set(national)] : ["League Pass"],
+          broadcasters: national.length ? national : ["League Pass"],
           boxSrc: null,
         };
       })

@@ -5,7 +5,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, aheadSlates, espnCalendarDays, isoClock, parseNbaSchedule, seasonAhead, mergeSlates, parseEspnScoreboard, parseNbaScoreboard, seasonOf, upNextNeeds } from "../app/api/_lib/live-games.js";
+import { addDays, aheadSlates, tvList, espnCalendarDays, isoClock, parseNbaSchedule, seasonAhead, mergeSlates, parseEspnScoreboard, parseNbaScoreboard, seasonOf, upNextNeeds } from "../app/api/_lib/live-games.js";
 
 const nbaGame = (gameId, status, away, home, extra = {}) => ({
   gameId, gameCode: `20261021/${away}${home}`, gameStatus: status, gameStatusText: extra.text || "",
@@ -183,4 +183,16 @@ test("the ESPN scoreboard: a game on local channels only reads League Pass", () 
   ev.competitions[0].broadcasts = [{ market: "home", names: ["FanDuel SN DET"] }];
   const { games } = parseEspnScoreboard({ day: { date: "2026-11-29" }, events: [ev] });
   assert.deepEqual(games[0].broadcasters, ["League Pass"]);
+});
+
+test("NBC's games read NBC/Peacock, whichever of its channels the feed names", () => {
+  const ev = espnEvent("401800021", "pre", "PHI", "ORL", { tip: "2026-12-14T21:00Z" });
+  ev.competitions[0].geoBroadcasts = [
+    { type: { shortName: "TV" }, market: { type: "National" }, media: { shortName: "NBCSN" } },
+    { type: { shortName: "Streaming" }, market: { type: "National" }, media: { shortName: "Peacock" } },
+  ];
+  const { games } = parseEspnScoreboard({ day: { date: "2026-12-14" }, events: [ev] });
+  assert.deepEqual(games[0].broadcasters, ["NBC/Peacock"]);
+  assert.deepEqual(tvList(["NBC", "Peacock", "NBA TV"]), ["NBC/Peacock", "NBA TV"]);
+  assert.deepEqual(tvList(["ESPN", "Prime Video"]), ["ESPN", "Prime Video"]);
 });
