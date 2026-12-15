@@ -1,4 +1,5 @@
 import { BRACKET } from "../../teams";
+import { tvList } from "../_lib/live-games";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -146,7 +147,7 @@ export async function GET() {
         const bc = g.broadcasters || {};
         const natTv = (bc.nationalBroadcasters || []).map((b) => b.broadcasterDisplay).filter(Boolean);
         const natOtt = (bc.nationalOttBroadcasters || []).map((b) => b.broadcasterDisplay).filter(Boolean);
-        const broadcasters = [...new Set([...natTv, ...natOtt])];
+        const broadcasters = tvList([...natTv, ...natOtt]);
 
         rawPlayoffGames.push({
           gameId: g.gameId,
