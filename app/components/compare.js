@@ -287,7 +287,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
   const clearPick = useCallback(() => setPick(null), []);
   const chipIsUpstairs = typeof onPickChange === "function";
   useEffect(() => {
-    onPickChange?.(pick ? { label: careerYearLabel(pick.years), clear: clearPick } : null);
+    onPickChange?.(pick ? { label: pick.label, clear: clearPick } : null);
   }, [pick, onPickChange, clearPick]);
   // Leaving the card behind (the comparison cleared, the row collapsed) takes
   // the caller's chip label with it.
@@ -622,7 +622,41 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
   // Identity off the CALLER's rows, like the chart itself: a career-year
   // selection changes which seasons are compared, never whose.
   const samePlayer = comparePlayerKey(aProp) === comparePlayerKey(bProp);
-  const slots = Math.max(aSeasons.length, bAll.length);
+  // How the two careers share the x-axis, switched by tapping the chart's
+  // title: "career" lines them up by career year (each one's 1st season over
+  // slot 1), "season" puts them on the calendar, one slot per season from the
+  // first either played to the last, so seasons they played against each
+  // other stand side by side and a year neither played is an empty slot. The
+  // same player has one career and one calendar, so he stays on career years.
+  const [alignPref, setAlignPref] = useState("career");
+  const align = samePlayer ? "career" : alignPref;
+  const startYr = (s) => parseInt(String(s.season).slice(0, 4), 10);
+  const seasonAxis = useMemo(() => {
+    if (align !== "season") return null;
+    const yrs = [...aSeasons, ...bAll].map(startYr).filter(Number.isFinite);
+    if (!yrs.length) return null;
+    const lo = Math.min(...yrs), hi = Math.max(...yrs);
+    const at = (rows) => {
+      const by = new Map(rows.map((r) => [startYr(r), r]));
+      return Array.from({ length: hi - lo + 1 }, (_, i) => by.get(lo + i) || null);
+    };
+    const name = (y) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
+    return { a: at(aSeasons), b: at(bAll), names: Array.from({ length: hi - lo + 1 }, (_, i) => name(lo + i)) };
+    // aSeasons/bAll are rebuilt every render; their seasons are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [align, aSeasons.map((r) => r.season).join("|"), bAll.map((r) => r.season).join("|")]);
+  // The rows under each slot, on whichever axis is showing. Career years have
+  // no holes; the calendar does (null where that player didn't play).
+  const aSlots = seasonAxis ? seasonAxis.a : aSeasons;
+  const bSlots = seasonAxis ? seasonAxis.b : bAll;
+  const slots = seasonAxis ? seasonAxis.names.length : Math.max(aSeasons.length, bAll.length);
+  // What a slot is called on screen: "Career year 4", or "2015-16".
+  const slotName = (i) => (seasonAxis ? seasonAxis.names[i] : `Career year ${i + 1}`);
+  // The tick under a slot. The calendar can run to twenty-odd seasons, so
+  // past 16 slots only every second (third…) one is labeled, to stay legible
+  // on a phone.
+  const tickEvery = seasonAxis ? Math.ceil(slots / 16) : 1;
+  const slotTick = (i) => (i % tickEvery ? "" : seasonAxis ? seasonTag(seasonAxis.names[i]) : String(i + 1));
   // Slots split the row evenly, so a one- or two-year chart would blow its bars
   // up into slabs the width of the card. Cap a slot at the width it would have
   // in a four-year career and centre what's left: a short career then reads as
@@ -659,7 +693,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
   // is a VA+ bar under the D-Rating layer; a selected category is always plain
   // category VA.
   const careerUnit = `${!activeKey && withDef ? "VA+" : "VA"}`;
-  const careerLabel = `${activeKey ? `${CAT_SHORT[activeKey] || activeKey} ` : ""}${perGame ? `${careerUnit}/G` : `Total ${careerUnit}`} by career year`;
+  const careerLabel = `${activeKey ? `${CAT_SHORT[activeKey] || activeKey} ` : ""}${perGame ? `${careerUnit}/G` : `Total ${careerUnit}`} by`;
 
   // Which side of the comparison a season belongs to, or null for one that is
   // neither — only ever asked of the same-player chart, where the two sides
@@ -706,7 +740,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
   // above is for.
   const [picked, setPicked] = useState(null); // Set of slot indices, or null when not picking
   const picking = !!picked;
-  const isPair = (i) => !samePlayer && !!(aSeasons[i] && bAll[i]);
+  const isPair = (i) => !samePlayer && !!(aSlots[i] && bSlots[i]);
   const anyPair = Array.from({ length: slots }, (_, i) => isPair(i)).some(Boolean);
   // Where a selection STARTS when the first tick opens the picker. Normally
   // nothing — but with a career-year selection already being read (`pick`), the
@@ -718,7 +752,10 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
   // CALLER's rows, which a selection never changes — so the saved years still
   // point at the same pairs. (Untick them and the picker empties back out; the
   // way to drop the whole selection is still the chip's ✕.)
-  const seedPicked = () => (pick ? pick.years.filter(isPair) : []);
+  // Slot indices only mean the same thing on the axis they were ticked on, so
+  // a selection made by career year seeds nothing on the calendar (and back).
+  const pickHere = pick && pick.align === align ? pick.years : [];
+  const seedPicked = () => pickHere.filter(isPair);
   const toggleSlot = (i) => {
     if (!isPair(i)) return;
     setPicked((prev) => {
@@ -728,7 +765,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
     });
   };
   const pickedIdxs = picked ? [...picked].sort((x, y) => x - y) : [];
-  const pickedRows = (arr) => pickedIdxs.map((i) => arr[i]);
+  const pickedRows = (arr) => pickedIdxs.map((i) => arr[i]).filter(Boolean);
   // One row per side from the ticked years: the season itself when there's one,
   // an aggregate measured against its own seasons' blended baseline when there
   // are several (the same row shape the By Player run picker hands over).
@@ -737,10 +774,17 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
     const side = (rows, src) => (rows.length === 1
       ? { ...rows[0], name: src.name, slug: src.slug || null }
       : aggregateSeasons(rows, { name: src.name, slug: src.slug || null }, lgaOf));
+    const aRows = pickedRows(aSlots);
     setPick({
-      a: side(pickedRows(aSeasons), aProp),
-      b: side(pickedRows(bAll), bProp),
+      a: side(aRows, aProp),
+      b: side(pickedRows(bSlots), bProp),
       years: pickedIdxs,
+      align,
+      // The chip names the selection the way it was made: career years when
+      // ticked by career year, the seasons themselves when ticked on the
+      // calendar (both players' are the same ones there).
+      label: align === "season" ? `Season${aRows.length === 1 ? "" : "s"} ${seasonSpanLabel(aRows)}` : careerYearLabel(pickedIdxs),
+      aSeasons: aRows.map((r) => r.season),
     });
     setPicked(null);
   };
@@ -756,9 +800,8 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
   // idea which career year each fell in. A key string carries them through the
   // effect so a re-render with the same ticks doesn't call the caller again.
   const yearTickKey = (() => {
-    const idxs = picked ? [...picked].sort((x, y) => x - y) : pick ? pick.years : null;
-    if (!idxs?.length) return "";
-    return idxs.map((i) => aSeasons[i]?.season).filter(Boolean).join("|");
+    if (picked) return [...picked].sort((x, y) => x - y).map((i) => aSlots[i]?.season).filter(Boolean).join("|");
+    return pick ? pick.aSeasons.join("|") : "";
   })();
   useEffect(() => {
     onYearTicks?.(yearTickKey ? yearTickKey.split("|") : null);
@@ -1119,7 +1162,22 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
           {/* Extra bottom margin keeps a constant gap under the button, so a
               full-height bar never crowds it. */}
           <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="uppercase tracking-wider text-[9px] text-stone-400 min-w-0 truncate">{careerLabel}</span>
+            <span className="uppercase tracking-wider text-[9px] text-stone-400 min-w-0 truncate">
+              {careerLabel}{" "}
+              {samePlayer ? "career year" : (
+                // Tapping the axis name flips it: career year ⇄ season. The
+                // underline says it can be tapped without needing a hover.
+                <button
+                  type="button"
+                  onClick={() => { setPicked(null); setAlignPref((v) => (v === "career" ? "season" : "career")); }}
+                  className="uppercase tracking-wider font-semibold text-stone-600 underline decoration-dotted underline-offset-2 hover:text-stone-900"
+                  title={align === "career" ? "Tap to line the two careers up by season instead" : "Tap to line the two careers up by career year instead"}
+                  aria-label={`Lined up by ${align === "career" ? "career year" : "season"}. Tap to switch to ${align === "career" ? "season" : "career year"}`}
+                >
+                  {align === "career" ? "career year" : "season"}
+                </button>
+              )}
+            </span>
             {/* What the panel above is currently reading, when that came from a
                 selection made in this chart rather than from the caller. Clears
                 back to the comparison the card opened on. Hidden when the
@@ -1131,9 +1189,9 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
                 className="shrink-0 text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-sm border font-semibold inline-flex items-center gap-1 text-amber-900"
                 style={{ backgroundColor: GOLD_BG, borderColor: withAlpha(GOLD, 0.5) }}
                 title={`Back to ${aProp.name} ${rowSeasonLabel(aProp)} vs ${bProp.name} ${rowSeasonLabel(bProp)}`}
-                aria-label="Clear the career-year selection"
+                aria-label="Clear the chart selection"
               >
-                {careerYearLabel(pick.years)} <span className="opacity-60">✕</span>
+                {pick.label} <span className="opacity-60">✕</span>
               </button>
             )}
             {gToggle}
@@ -1142,7 +1200,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
           </div>
           <div className="flex items-stretch justify-center gap-[2px] h-16 px-1">
             {Array.from({ length: slots }, (_, i) => {
-              const as = aSeasons[i], bs = bAll[i];
+              const as = aSlots[i], bs = bSlots[i];
               const bar = (s, color, side) => {
                 if (!s) return null;
                 const v = careerVal(s);
@@ -1173,7 +1231,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
               // state; before the picker opens it's the carried-over selection
               // (see seedPicked), so a year already inside the current one
               // offers to come OUT rather than promising to go in.
-              const wouldUntick = picked ? ticked : !!pick?.years.includes(i);
+              const wouldUntick = picked ? ticked : pickHere.includes(i);
               return (
                 <div
                   key={i}
@@ -1181,7 +1239,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
                   style={{ maxWidth: SLOT_MAX }}
                   title={samePlayer
                     ? `Career year ${i + 1}${solo ? ` · ${seasonTag(solo.season)} ${sgn(careerVal(solo))}` : ""}${solo && soloSideOf(solo) === "a" ? " · the season this card is reading" : solo && soloSideOf(solo) === "b" ? " · the season it is compared against" : ""}`
-                    : `Career year ${i + 1}${as ? ` · ${seasonTag(as.season)} ${sgn(careerVal(as))}` : ""}${bs ? ` · ${seasonTag(bs.season)} ${sgn(careerVal(bs))}` : ""}${pair ? ` · tap to ${wouldUntick ? "untick" : "tick"} this year` : " · only one of them played this year"}`}
+                    : `${slotName(i)}${as ? ` · ${seasonTag(as.season)} ${sgn(careerVal(as))}` : ""}${bs ? ` · ${seasonTag(bs.season)} ${sgn(careerVal(bs))}` : ""}${pair ? ` · tap to ${wouldUntick ? "untick" : "tick"} this year` : as || bs ? " · only one of them played this year" : " · neither played this season"}`}
                 >
                   <div className="absolute inset-x-0 h-px bg-stone-200" style={{ top: `${cZeroPct}%` }} />
                   {samePlayer ? soloBar(solo) : <>{bar(as, ca, "a")}{bar(bs, cb, "b")}</>}
@@ -1194,7 +1252,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
                       onClick={() => toggleSlot(i)}
                       role="checkbox"
                       aria-checked={ticked}
-                      aria-label={`Career year ${i + 1} — ${aProp.name} ${as.season} and ${bProp.name} ${bs.season}`}
+                      aria-label={`${slotName(i)} — ${aProp.name} ${as.season} and ${bProp.name} ${bs.season}`}
                       className={`absolute inset-0 rounded-sm cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-stone-500 ${ticked ? "" : "hover:bg-stone-900/5"}`}
                       style={ticked ? { backgroundColor: GOLD_BG } : undefined}
                     />
@@ -1215,7 +1273,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
                       type="button"
                       role="checkbox"
                       aria-checked={picked.has(i)}
-                      aria-label={`${picked.has(i) ? "Remove" : "Add"} career year ${i + 1}`}
+                      aria-label={`${picked.has(i) ? "Remove" : "Add"} ${slotName(i)}`}
                       onClick={() => toggleSlot(i)}
                       className="p-[3px] -m-[3px]"
                     >
@@ -1240,7 +1298,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
                 key={i}
                 className={`flex-1 min-w-0 text-center text-[7px] tabular-nums ${picked?.has(i) ? "text-stone-900 font-bold" : "text-stone-400"}`}
                 style={{ maxWidth: SLOT_MAX }}
-              >{i + 1}</span>
+              >{slotTick(i)}</span>
             ))}
           </div>
           {picking ? (
@@ -1249,12 +1307,12 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
             <div className="mt-1.5 flex items-center justify-between gap-1.5 border-t border-stone-100 pt-1.5">
               <span className="text-[9px] text-stone-500 tabular-nums min-w-0 truncate">
                 {pickedIdxs.length === 0
-                  ? "Tick career years to compare"
+                  ? (seasonAxis ? "Tick seasons to compare" : "Tick career years to compare")
                   : <>
                       {pickedIdxs.length} year{pickedIdxs.length === 1 ? "" : "s"} ·{" "}
-                      <span className="font-semibold" style={{ color: ca }}>{seasonSpanLabel(pickedRows(aSeasons))}</span>
+                      <span className="font-semibold" style={{ color: ca }}>{seasonSpanLabel(pickedRows(aSlots))}</span>
                       {" vs "}
-                      <span className="font-semibold" style={{ color: cbInk }}>{seasonSpanLabel(pickedRows(bAll))}</span>
+                      <span className="font-semibold" style={{ color: cbInk }}>{seasonSpanLabel(pickedRows(bSlots))}</span>
                     </>}
               </span>
               <button
@@ -1285,7 +1343,7 @@ export function ComparePanel({ a: aProp, b: bProp, bSeasons, context, rateMode, 
                 <>One bar per season of his own career · the two compared seasons in color, the rest neutral</>
               ) : (
                 <>
-                  Seasons aligned by career year · {isMulti ? "selected seasons at full strength" : "compared seasons at full strength"}
+                  {seasonAxis ? "Seasons lined up on the calendar" : "Seasons aligned by career year"} · {isMulti ? "selected seasons at full strength" : "compared seasons at full strength"}
                   {anyPair ? (pick
                     ? <> · tap a pair to add it to the selected years or drop it, then <span className="font-semibold not-italic">Compare →</span> to re-read the comparison</>
                     : <> · tap a pair to tick that year, then <span className="font-semibold not-italic">Compare →</span> to read the ticked years as the comparison</>) : null}

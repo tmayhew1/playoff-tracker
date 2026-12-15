@@ -1207,7 +1207,7 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
           // each tap goes from here: Compare → down there reads the years, a
           // season tapped up here takes them as the pool instead.
           ? yearTicks
-            ? `${boxPicks.size} career year${boxPicks.size === 1 ? "" : "s"} ticked below · ${fmtG(boxGames)} G${boxHidden ? ` · ${boxHidden} hidden by the current filter` : ""} — Compare → reads them, or tap a season here to pool exactly these.`
+            ? `${boxPicks.size} season${boxPicks.size === 1 ? "" : "s"} ticked below · ${fmtG(boxGames)} G${boxHidden ? ` · ${boxHidden} hidden by the current filter` : ""} — Compare → reads them, or tap a season here to pool exactly these.`
             : picked.size === 0
             // Said once, at the moment the mode is armed and nothing is ticked
             // yet: the rows tick now, and the ✕ is what hands them back.
