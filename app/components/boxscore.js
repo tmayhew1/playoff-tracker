@@ -293,7 +293,7 @@ export function LiveGameBanner(props) {
   return <GameBanner {...props} />;
 }
 
-function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LGA, teams = TEAMS, useTeamColor, boxSrc, boxLoader, hideScore, teamFilter, onTeamClear, onBox, singleGame, gameNumberFor, focusPlayer, focusScroll = true, focusToken = null, onFocusHandled, finalTop5, teamCat, seasonSoFar }) {
+function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LGA, teams = TEAMS, useTeamColor, boxSrc, boxLoader, hideScore, teamFilter, onTeamClear, onBox, singleGame, gameNumberFor, focusPlayer, focusScroll = true, focusToken = null, onFocusHandled, finalTop5, teamCat, seasonSoFar, openToken = null }) {
   const gameNumber = gameLabel ? Number((gameLabel.match(/\d+/) || [])[0]) || null : null;
   const [expanded, setExpanded] = useState(false);
   const [expandedPlayer, setExpandedPlayer] = useState(null);
@@ -466,6 +466,23 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
 
   const rootRef = useRef(null);
   const scrollTo = useRef(null);
+  // `openToken` (a playoff game's label tapped on Explore's board): open the
+  // full box and bring the game to the top of the screen. A new token each
+  // tap, so tapping the same game again scrolls back to it.
+  // The box loads after the tap and grows the page, so the scroll runs again
+  // once it's in.
+  const openScroll = useRef(false);
+  useEffect(() => {
+    if (openToken == null) return;
+    setExpanded(true);
+    openScroll.current = true;
+    rootRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  }, [openToken]);
+  useEffect(() => {
+    if (!box || !openScroll.current) return;
+    openScroll.current = false;
+    rootRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  }, [box]);
   // Bumped by each focus that scrolls, so the scroll runs again even when the
   // player's card is already the one open (a second tap on the same game).
   const [scrollTick, setScrollTick] = useState(0);
@@ -493,7 +510,7 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
   const showFull = expanded && !teamFilter;
 
   return (
-    <div ref={rootRef} style={isFinal ? finalStyle : undefined} className={`mt-1 border ${isLive ? "bg-red-50 border-red-300" : isFinal ? finalClasses : "bg-stone-50 border-stone-200"}`}>
+    <div ref={rootRef} style={isFinal ? finalStyle : undefined} className={`mt-1 scroll-mt-3 border ${isLive ? "bg-red-50 border-red-300" : isFinal ? finalClasses : "bg-stone-50 border-stone-200"}`}>
       <button
         onClick={() => (teamFilter ? onTeamClear?.() : canExpand && setExpanded(!expanded))}
         disabled={!canExpand && !teamFilter}
