@@ -636,9 +636,11 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
             onClear={() => { setCompare(null); setPicking(false); }}
           />
         )}
-        {/* ml-auto: with no Basic / By Category beside it, it still sits right. */}
+        {/* ml-auto only with no Basic / By Category beside it, so it still
+            sits right; with the toggle there, justify-between keeps Compare
+            in the middle. */}
         {effectiveRate && (
-          <div className="ml-auto shrink-0 inline-flex items-center border border-stone-300 rounded-sm overflow-hidden text-[9px]">
+          <div className={`${fixedList ? "ml-auto " : ""}shrink-0 inline-flex items-center border border-stone-300 rounded-sm overflow-hidden text-[9px]`}>
             <button
               type="button"
               onClick={() => setRateMode("per36")}
