@@ -294,7 +294,7 @@ export function LiveGameBanner(props) {
   return <GameBanner {...props} />;
 }
 
-function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LGA, teams = TEAMS, useTeamColor, boxSrc, boxLoader, hideScore, teamFilter, onTeamClear, onBox, singleGame, gameNumberFor, focusPlayer, focusScroll = true, focusToken = null, onFocusHandled, finalTop5, teamCat, seasonSoFar, openToken = null }) {
+function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LGA, teams = TEAMS, useTeamColor, boxSrc, boxLoader, hideScore, teamFilter, onTeamClear, onBox, singleGame, gameNumberFor, focusPlayer, focusScroll = true, focusToken = null, onFocusHandled, finalTop5, teamCat, seasonSoFar, openToken = null, openPlayer = null }) {
   const gameNumber = gameLabel ? Number((gameLabel.match(/\d+/) || [])[0]) || null : null;
   const [expanded, setExpanded] = useState(false);
   const [expandedPlayer, setExpandedPlayer] = useState(null);
@@ -467,26 +467,45 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
 
   const rootRef = useRef(null);
   const scrollTo = useRef(null);
+  // Bumped by each focus that scrolls, so the scroll runs again even when the
+  // player's card is already the one open (a second tap on the same game).
+  const [scrollTick, setScrollTick] = useState(0);
   // `openToken` (a playoff game's label tapped on Explore's board): open the
   // full box and bring the game to the top of the screen. A new token each
   // tap, so tapping the same game again scrolls back to it.
   // The box loads after the tap and grows the page, so the scroll runs again
   // once it's in.
+  // With `openPlayer` (the name whose breakdown the tap came from), that
+  // player's card opens in the full box and scrolls up in place of the game.
   const openScroll = useRef(false);
+  const openName = useRef(null);
+  const openPlayerCard = (players) => {
+    const name = openName.current;
+    if (!name) return false;
+    openName.current = null;
+    const i = players.findIndex((p) => normalizeName(p.name) === normalizeName(name));
+    if (i < 0) return false;
+    const key = rowKeyOf(players[i], i);
+    setExpandedPlayer(key);
+    scrollTo.current = key;
+    setScrollTick((t) => t + 1);
+    return true;
+  };
   useEffect(() => {
     if (openToken == null) return;
     setExpanded(true);
-    openScroll.current = true;
+    openName.current = openPlayer;
+    if (box) {
+      if (openPlayerCard(sortedPlayers)) return;
+    } else openScroll.current = true;
     rootRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
-  }, [openToken]);
+  }, [openToken]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!box || !openScroll.current) return;
     openScroll.current = false;
+    if (openPlayerCard(sortedPlayers)) return;
     rootRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
-  }, [box]);
-  // Bumped by each focus that scrolls, so the scroll runs again even when the
-  // player's card is already the one open (a second tap on the same game).
-  const [scrollTick, setScrollTick] = useState(0);
+  }, [box]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!focusPlayer || !box || !teamPlayers) return;
     const i = teamPlayers.findIndex((p) => normalizeName(p.name) === normalizeName(focusPlayer));

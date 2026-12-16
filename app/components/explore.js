@@ -51,13 +51,15 @@ export const ROUND_LABELS = { r1: "First Round", r2: "Conference Semifinals", r3
 // The teams of a series, as one key that doesn't care who was home.
 const pairKey = (a, b) => [a, b].sort().join("-");
 
-// `jump` ({ game, token }, a series or game label tapped on the playoff
+// `jump` ({ game, name, token }, a series or game label tapped on the playoff
 // board's breakdown) brings this series to the top of the screen, or, with a
-// game number, opens that game's box and brings it up instead.
+// game number, opens that game's box and brings it up instead. With a name,
+// that player's card opens too: in the game's box, or in Series Averages.
 export function ExploreSeriesRow({ s, lga, season, jump = null }) {
   const rootRef = useRef(null);
   useEffect(() => {
-    if (!jump || jump.game) return;
+    // A named player's jump is scrolled by Series Averages, to his card.
+    if (!jump || jump.game || jump.name) return;
     rootRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   }, [jump]);
   const teamCell = (code, isWinner) => {
@@ -87,7 +89,8 @@ export function ExploreSeriesRow({ s, lga, season, jump = null }) {
       </div>
       {s.games.length > 0 ? (
         <>
-          <SeriesAverages games={s.games} teamsMap={{}} lga={lga} boxSrc="espn" useTeamColor season={season} />
+          <SeriesAverages games={s.games} teamsMap={{}} lga={lga} boxSrc="espn" useTeamColor season={season}
+            focus={jump && !jump.game && jump.name ? jump : null} />
           {s.games.map((g, i) => {
             const liveGame = {
               gameId: g.gameId,
@@ -107,6 +110,7 @@ export function ExploreSeriesRow({ s, lga, season, jump = null }) {
                 teams={{}}
                 useTeamColor
                 openToken={jump?.game === i + 1 ? jump.token : null}
+                openPlayer={jump?.game === i + 1 ? jump.name : null}
               />
             );
           })}
@@ -760,9 +764,9 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
   // tap, so the same label tapped twice scrolls twice.
   const [playoffJump, setPlayoffJump] = useState(null);
   useEffect(() => { setPlayoffJump(null); }, [season, scope]);
-  const openPlayoffGame = useCallback(({ team: t, opp, game }) => {
+  const openPlayoffGame = useCallback(({ team: t, opp, game, name }) => {
     if (!t || !opp) return;
-    setPlayoffJump({ pair: pairKey(t, opp), game: game || null, token: Date.now() });
+    setPlayoffJump({ pair: pairKey(t, opp), game: game || null, name: name || null, token: Date.now() });
   }, []);
   const board = (sc) => (
     <PlayoffLeaderboard team={team} onTeam={setTeam} season={season} lga={lga} scope={sc} pendingNav={seasonNav} onNavigateToPlayer={navigateSeasonToPlayer} onNavHandled={clearSeasonNav} onOpenPlayerSeason={navigatePlayerToSeason} onOpenPlayerRun={navigatePlayerToRun} onOpenInLive={onOpenInLive} onOpenPlayoffGame={sc === "playoffs" ? openPlayoffGame : null} />
