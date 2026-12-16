@@ -1440,7 +1440,10 @@ export function CompareButton({ compare, picking, onOpen, onClear, careerPick = 
   return (
     <button
       onClick={onOpen}
-      className={`text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-sm border font-semibold ${picking ? "border-amber-500 bg-amber-100 text-amber-700" : "border-amber-500 bg-amber-400 text-stone-900 hover:bg-amber-300"}`}
+      // Set like the Basic / By Category and Per 36 / Per G toggles beside it
+      // (same size, weight, case and box), so the row reads as one line of
+      // controls. Only the light gold tint marks it as the comparison control.
+      className={`text-[9px] tracking-wider px-1.5 py-0.5 rounded-sm border border-amber-400 text-amber-900 ${picking ? "bg-amber-200" : "bg-amber-50 hover:bg-amber-100"}`}
       aria-pressed={picking}
     >
       Compare
