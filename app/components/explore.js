@@ -762,12 +762,23 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
   // A series or game label tapped in a playoff breakdown on the board jumps
   // down to that series (or game) in the rounds below it. A fresh token per
   // tap, so the same label tapped twice scrolls twice.
+  // The same label in By Player's playoff breakdown crosses over first: By
+  // Season, Playoffs, that season. The jump names its season, and is let go
+  // once the page shows any other season, scope or mode, so it can't fire
+  // again on a later visit.
   const [playoffJump, setPlayoffJump] = useState(null);
-  useEffect(() => { setPlayoffJump(null); }, [season, scope]);
-  const openPlayoffGame = useCallback(({ team: t, opp, game, name }) => {
+  const jumpLive = playoffJump && playoffJump.season === season && scope === "playoffs" && mode === "season";
+  useEffect(() => { if (playoffJump && !jumpLive) setPlayoffJump(null); }, [playoffJump, jumpLive]);
+  const openPlayoffGame = useCallback(({ season: s, team: t, opp, game, name }) => {
     if (!t || !opp) return;
-    setPlayoffJump({ pair: pairKey(t, opp), game: game || null, name: name || null, token: Date.now() });
-  }, []);
+    if (s) {
+      setMode("season");
+      setScope("playoffs");
+      setSeasons((prev) => (prev.includes(s) ? prev : [...prev, s].sort((a, b) => b.localeCompare(a))));
+      setSeason(s);
+    }
+    setPlayoffJump({ season: s || season, pair: pairKey(t, opp), game: game || null, name: name || null, token: Date.now() });
+  }, [season]);
   const board = (sc) => (
     <PlayoffLeaderboard team={team} onTeam={setTeam} season={season} lga={lga} scope={sc} pendingNav={seasonNav} onNavigateToPlayer={navigateSeasonToPlayer} onNavHandled={clearSeasonNav} onOpenPlayerSeason={navigatePlayerToSeason} onOpenPlayerRun={navigatePlayerToRun} onOpenInLive={onOpenInLive} onOpenPlayoffGame={sc === "playoffs" ? openPlayoffGame : null} />
   );
@@ -826,6 +837,7 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
         <PlayerExplorer
           scope={scope}
           onOpenTeamSeason={navigateSeasonToTeam}
+          onOpenPlayoffGame={openPlayoffGame}
           pendingPlayer={playerNav}
           onPlayerNavHandled={clearPlayerNav}
         />
@@ -906,7 +918,7 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
                 <>
                   {scope === "playoffs" && board(scope)}
                   {(["r1", "r2", "r3", "r4"]).map((rk) => (
-                    <ExploreRoundSection key={rk} roundKey={rk} series={byRound[rk]} lga={poLga} season={season} jump={playoffJump} />
+                    <ExploreRoundSection key={rk} roundKey={rk} series={byRound[rk]} lga={poLga} season={season} jump={jumpLive ? playoffJump : null} />
                   ))}
                   {data.series && data.series.length === 0 && (
                     <div className="text-[10px] text-stone-400 italic py-4 text-center">No playoff games found for {season}</div>

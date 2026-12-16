@@ -444,7 +444,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
                     type="button"
                     onClick={() => onOpenGame(ctx)}
                     aria-label={`Open the ${label} game`}
-                    className="italic uppercase tracking-widest underline decoration-dotted decoration-stone-400 underline-offset-2 hover:text-stone-900"
+                    className="italic uppercase tracking-widest hover:text-stone-900"
                   >
                     {label} <span aria-hidden className="not-italic">→</span>
                   </button>
@@ -476,7 +476,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
                     type="button"
                     onClick={() => onOpenSeries(ctx)}
                     aria-label={`Go to the ${name || "series"}${opp ? ` vs ${opp}` : ""} games`}
-                    className="uppercase tracking-widest underline decoration-dotted decoration-stone-400 underline-offset-2 hover:text-stone-900 text-left"
+                    className="uppercase tracking-widest hover:text-stone-900 text-left"
                   >
                     {label} <span aria-hidden>→</span>
                   </button>

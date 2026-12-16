@@ -23,7 +23,7 @@ import { useIndexWithLiveLines } from "../lib/season-so-far";
 
 // "By Player" mode: search the cross-season index from /api/players and show a
 // single player's playoff seasons ranked by Value Added.
-export function PlayerExplorer({ scope = "playoffs", onOpenTeamSeason = null, pendingPlayer = null, onPlayerNavHandled = null }) {
+export function PlayerExplorer({ scope = "playoffs", onOpenTeamSeason = null, onOpenPlayoffGame = null, pendingPlayer = null, onPlayerNavHandled = null }) {
   // One index per scope, cached so flipping the selector doesn't refetch.
   // fetchBakedJson also shares the payload with the By Season context fetch.
   const [cache, setCache] = useState({});
@@ -194,6 +194,7 @@ export function PlayerExplorer({ scope = "playoffs", onOpenTeamSeason = null, pe
         onNavigateToPlayer={navigateToPlayer}
         onNavigateToRun={navigateToRun}
         onOpenTeamSeason={onOpenTeamSeason}
+        onOpenPlayoffGame={onOpenPlayoffGame}
         pendingSeason={navSeason}
         onNavHandled={clearNavSeason}
         pendingCompare={navCompare}
@@ -264,7 +265,7 @@ export function PlayerExplorer({ scope = "playoffs", onOpenTeamSeason = null, pe
 // tappable TOT VA / VA/G column headers, team-color badges that filter, a
 // min-games filter on the G column, team-tinted VA bars behind rows, and the
 // landscape-only per-game stat columns. Rows expand to the same drill-ins.
-export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToPlayer = null, onNavigateToRun = null, onOpenTeamSeason = null, pendingSeason = null, onNavHandled = null, pendingCompare = null, onCompareHandled = null, pendingRun = null, pendingRunCompare = null, onRunHandled = null }) {
+export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToPlayer = null, onNavigateToRun = null, onOpenTeamSeason = null, onOpenPlayoffGame = null, pendingSeason = null, onNavHandled = null, pendingCompare = null, onCompareHandled = null, pendingRun = null, pendingRunCompare = null, onRunHandled = null }) {
   // Season baselines under the active USG-ADJ mode (lib/va-mode.js). The rows
   // themselves arrive already re-priced from the index; this is what scores
   // everything derived from them here — per-season efficiency, the pooled
@@ -1115,6 +1116,7 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
                 showDRating={metric === "vaPlus"}
                 pendingCompare={rowCompare?.season === s.season ? rowCompare.compare : null}
                 onCompareHandled={clearRowCompare}
+                onOpenPlayoffGame={onOpenPlayoffGame}
                 {...navFor(i)}
               />
             ) : (
@@ -1266,7 +1268,9 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
 // carries the per-game logs and series list) plus the rs totals, then render
 // the exact game-chart VABreakdown the By Season leaderboard uses. Falls back
 // to the season-totals category breakdown when no game log exists.
-export function PlayerSeasonDrill({ s, indexPlayer, context, showDRating = true, onPrev, onNext, pendingCompare = null, onCompareHandled = null }) {
+// `onOpenPlayoffGame` ({ season, team, opp, game, name, slug }): the
+// breakdown's series or game label crosses over to By Season's rounds.
+export function PlayerSeasonDrill({ s, indexPlayer, context, showDRating = true, onPrev, onNext, pendingCompare = null, onCompareHandled = null, onOpenPlayoffGame = null }) {
   const season = s.season;
   // A playoff run, so the blended playoff baseline — and the regular-season one
   // alongside it for VABreakdown's "what he normally produces" ticks, which are
@@ -1366,6 +1370,8 @@ export function PlayerSeasonDrill({ s, indexPlayer, context, showDRating = true,
       onCompareHandled={onCompareHandled}
       onPrev={onPrev}
       onNext={onNext}
+      onOpenSeries={onOpenPlayoffGame ? (ctx) => onOpenPlayoffGame({ season, team: row.team, opp: ctx.opp, game: null, name: row.name, slug: row.slug || null }) : null}
+      onOpenGame={onOpenPlayoffGame ? (ctx) => onOpenPlayoffGame({ season, team: row.team, opp: ctx.opp, game: ctx.seriesGameNumber || null, name: row.name, slug: row.slug || null }) : null}
     />
   );
 }
