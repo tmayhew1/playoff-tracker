@@ -63,17 +63,39 @@ export function splitByStint(seasons, sizeOf, valueOf) {
     const team = s.team || "—";
     let cur = stints[stints.length - 1];
     if (!cur || cur.team !== team) {
-      cur = { key: `${team}:${s.season}`, team, first: s.season, value: 0, va: 0, seasons: 0 };
+      cur = { key: `${team}:${s.season}`, team, first: s.season, value: 0, va: 0, seasons: 0, list: [] };
       stints.push(cur);
     }
     cur.value += sizeOf(s) || 0;
     cur.va += valueOf(s) || 0;
     cur.seasons += 1;
+    cur.list.push(s.season);
   }
   const pos = stints.filter((t) => t.value > 0);
   const sum = pos.reduce((a, t) => a + t.value, 0);
   if (!(sum > 0)) return [];
   return pos.map((t) => ({ ...t, share: t.value / sum, vaPerG: t.va / t.value }));
+}
+
+
+// A tap on a stint of the career bar, as a filter: { team, off }, where `team`
+// is the team the table is narrowed to (null for none) and `off` the keys of
+// that team's stints the fan has switched back off.
+//   - A stint of another team (or with no filter on) selects every stint of
+//     its team, so one tap still means "this franchise".
+//   - A stint of the selected team that is on switches off, leaving the
+//     team's other stints selected (Nash: tap PHX, then the second PHX, and
+//     only the first Suns run is left). If it was the last one on, the filter
+//     clears, the same as tapping a one-stint team again.
+//   - A stint of the selected team that is off switches back on.
+export function pickStint(filter, segments, team, key) {
+  const cur = filter?.team ?? null;
+  const off = filter?.off ?? [];
+  if (cur !== team) return { team, off: [] };
+  if (off.includes(key)) return { team, off: off.filter((k) => k !== key) };
+  const on = segments.filter((t) => t.team === team && !off.includes(t.key ?? t.team));
+  if (on.length <= 1) return { team: null, off: [] };
+  return { team, off: [...off, key] };
 }
 
 

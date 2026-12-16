@@ -24,10 +24,12 @@ const LEAD_H = 9;
 // (barStrength); without it, at full strength.
 //
 // With `onPick`, each segment and each code is a button: it calls onPick with
-// its team. With `active` set, every other team's segment, line and code are
-// dimmed, so the bar itself shows which team the page is filtered to.
+// its team and its stint's key. With `active` set, every other team's segment,
+// line and code are dimmed, so the bar itself shows which team the page is
+// filtered to; stints whose keys are in `off` dim as well, so a team that came
+// back twice can show just one of its runs.
 const DIM = 0.25;
-export function CareerTeamBar({ segments, active = null, onPick = null, className = "" }) {
+export function CareerTeamBar({ segments, active = null, off = [], onPick = null, className = "" }) {
   const ref = useRef(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
@@ -42,7 +44,8 @@ export function CareerTeamBar({ segments, active = null, onPick = null, classNam
   }, []);
 
   const { below, above } = placeTwoSided(segments, width, LABEL_W);
-  const dim = (t) => (active && t !== active ? DIM : 1);
+  const dim = (t, key) => (active && (t !== active || off.includes(key)) ? DIM : 1);
+  const isOn = (t, key) => active === t && !off.includes(key);
   // Lines run from the bar's edge (y 0) to the codes' edge (y LEAD_H); the
   // strip above the bar is the same drawing flipped.
   const leaders = (row, up) => (
@@ -53,7 +56,7 @@ export function CareerTeamBar({ segments, active = null, onPick = null, classNam
           x1={l.anchor} y1={0} x2={l.x} y2={LEAD_H}
           stroke={barColor(l.team)}
           strokeWidth={1}
-          style={{ opacity: dim(l.team), transition: "opacity 120ms" }}
+          style={{ opacity: dim(l.team, l.key), transition: "opacity 120ms" }}
         />
       ))}
     </svg>
@@ -63,7 +66,7 @@ export function CareerTeamBar({ segments, active = null, onPick = null, classNam
       {row.map((l) => {
         const style = {
           left: l.x - LABEL_W / 2, width: LABEL_W, color: barInk(l.team),
-          opacity: dim(l.team), transition: "opacity 120ms",
+          opacity: dim(l.team, l.key), transition: "opacity 120ms",
         };
         const cls = `absolute ${row === above ? "bottom-0" : "top-0"} text-[9px] font-bold tracking-wider leading-none text-center`;
         if (!onPick) return <span key={l.key} className={cls} style={style} aria-hidden>{l.team}</span>;
@@ -71,11 +74,11 @@ export function CareerTeamBar({ segments, active = null, onPick = null, classNam
           <button
             key={l.key}
             type="button"
-            onClick={() => onPick(l.team)}
+            onClick={() => onPick(l.team, l.key)}
             className={`${cls} cursor-pointer h-3.5`}
             style={style}
-            aria-pressed={active === l.team}
-            aria-label={active === l.team ? `Show every team, not just ${l.team}` : `Show only ${l.team} seasons`}
+            aria-pressed={isOn(l.team, l.key)}
+            aria-label={isOn(l.team, l.key) ? `Drop this ${l.team} stint from the table` : `Show only ${l.team} seasons`}
           >{l.team}</button>
         );
       })}
@@ -98,7 +101,7 @@ export function CareerTeamBar({ segments, active = null, onPick = null, classNam
             className="h-full"
             style={{
               width: `${t.share * 100}%`, backgroundColor: barColor(t.team),
-              opacity: dim(t.team) * (t.vaPerG == null ? 1 : barStrength(t.vaPerG)), transition: "opacity 120ms",
+              opacity: dim(t.team, t.key ?? t.team) * (t.vaPerG == null ? 1 : barStrength(t.vaPerG)), transition: "opacity 120ms",
             }}
             title={`${t.team} · ${t.seasons} season${t.seasons === 1 ? "" : "s"}${t.vaPerG == null ? "" : ` · ${fmtNum(t.vaPerG, 2)} value added per game`}`}
           />
@@ -114,10 +117,10 @@ export function CareerTeamBar({ segments, active = null, onPick = null, classNam
               type="button"
               tabIndex={-1}
               aria-hidden
-              onClick={() => onPick(t.team)}
+              onClick={() => onPick(t.team, t.key ?? t.team)}
               className="h-full cursor-pointer"
               style={{ width: `${t.share * 100}%` }}
-              title={active === t.team ? `Tap to show every team again` : `Tap to show only ${t.team} seasons`}
+              title={isOn(t.team, t.key ?? t.team) ? `Tap to drop this ${t.team} stint` : `Tap to show only ${t.team} seasons`}
             />
           ))}
         </div>

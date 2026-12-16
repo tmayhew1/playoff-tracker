@@ -16,7 +16,7 @@ import { buildScopePools } from "../lib/players";
 import { lgaScopeFor, useRowLga, useSeasonLga, usgAdjRows, useUsgAdjIndex, useVAMode } from "../lib/va-mode";
 import { AdvancedSettingsButton } from "./advanced-settings";
 import { CareerTeamBar } from "./ui/career-team-bar";
-import { splitByStint } from "../lib/team-segments";
+import { pickStint, splitByStint } from "../lib/team-segments";
 import { scrollBehavior } from "../lib/motion";
 import { useIndexWithLiveLines } from "../lib/season-so-far";
 
@@ -279,7 +279,12 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
   const rowLga = useRowLga(scope);
   const [openSeason, setOpenSeason] = useState(null);
   const [sortMode, setSortMode] = useState("composite");
-  const [teamFilter, setTeamFilter] = useState(null);
+  const [teamFilter, setTeamFilterOnly] = useState(null);
+  // Stints of the filtered team switched back off on the career bar (their
+  // keys), so a player who came back to a team can be narrowed to one run.
+  // Any other way of setting the team filter starts with all its stints on.
+  const [offStints, setOffStints] = useState([]);
+  const setTeamFilter = useCallback((t) => { setTeamFilterOnly(t); setOffStints([]); }, []);
   // Min-games filter is a two-step tap (arm on the G header, then a row's G)
   // so a stray tap on a G value opens the row instead of filtering. Matches
   // the By Season leaderboard.
@@ -490,7 +495,7 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
     }
     onNavHandled?.();
     onCompareHandled?.();
-  }, [pendingSeason, pendingCompare, seasons, onNavHandled, onCompareHandled]);
+  }, [pendingSeason, pendingCompare, seasons, onNavHandled, onCompareHandled, setTeamFilter]);
 
   // Apply an incoming "tick this run" navigation (a compare panel's chip
   // pointing at a pooled side). Same shape as the season jump one level up —
@@ -567,6 +572,13 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
   // included, a return to an old team shows where it happened, and the good
   // years still stand out.
   const teamSplit = { segments: splitByStint(seasons, (x) => x.gp || 0, vaOf) };
+  // Seasons in a stint that is switched off, hidden from the table.
+  const offSeasons = useMemo(() => {
+    const out = new Set();
+    if (!offStints.length) return out;
+    for (const t of splitByStint(seasons, (x) => x.gp || 0, () => 0)) if (offStints.includes(t.key)) for (const x of t.list) out.add(x);
+    return out;
+  }, [seasons, offStints]);
   const chipTeam = teamFilter && !teamSplit.segments.some((t) => t.team === teamFilter) ? teamFilter : null;
 
   // Same composite scoring as the By Season leaderboard: each axis as a
@@ -598,8 +610,8 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
   // by the selection pruning below so the two can never disagree about what
   // "shown" means.
   const isVisible = useCallback(
-    (x) => (!teamFilter || x.team === teamFilter) && (minGames == null || x.gp >= minGames),
-    [teamFilter, minGames]
+    (x) => (!teamFilter || (x.team === teamFilter && !offSeasons.has(x.season))) && (minGames == null || x.gp >= minGames),
+    [teamFilter, offSeasons, minGames]
   );
   const shown = sortedAll.filter(isVisible);
   // Bars follow the active sort: ranked by VA/G, the bar lengths switch to the
@@ -777,15 +789,23 @@ export function PlayerDetail({ player, scope, contextData, onBack, onNavigateToP
               color strength by VA (or VA+ when that is on) per game. It
               replaces the subtitle that used to list seasons, teams and the
               career total: the table below already shows each season. */}
-          {/* Tapping a segment filters the table to that team, and tapping it
-              again clears it, the same toggle as a row's team badge. While a
+          {/* Tapping a segment filters the table to that team (every stint of
+              it). With the team on, tapping one of its stints drops just that
+              stint, so a player who came back can be narrowed to one run;
+              tapping the last stint left clears the filter (pickStint). While a
               team is on, the other segments dim: the bar is the filter's
               indicator, so it needs no chip of its own. */}
           {teamSplit.segments.length > 0 && (
             <CareerTeamBar
               segments={teamSplit.segments}
               active={teamFilter}
-              onPick={(t) => { setTeamArmed(false); setTeamFilter(teamFilter === t ? null : t); }}
+              off={offStints}
+              onPick={(t, key) => {
+                setTeamArmed(false);
+                const next = pickStint({ team: teamFilter, off: offStints }, teamSplit.segments, t, key);
+                setTeamFilterOnly(next.team);
+                setOffStints(next.off);
+              }}
               className="mt-2"
             />
           )}
