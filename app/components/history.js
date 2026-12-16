@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { scoreHistory, historyRounds } from "../historical";
 import { valueAddParts, potentialPoints } from "../scoring";
 import { LiveGameBanner } from "./boxscore";
@@ -48,7 +48,9 @@ export function HistoryGameList({ games, teamsMap, lga, dimTeam }) {
 }
 
 
-export function SeriesAverages({ games, teamsMap, lga, dimTeam, boxSrc, useTeamColor, season }) {
+// `focus` ({ name, token }, a series label tapped on a player's playoff
+// breakdown) opens the averages with that player's card open, scrolled up.
+export function SeriesAverages({ games, teamsMap, lga, dimTeam, boxSrc, useTeamColor, season, focus = null }) {
   // Tap Player, then a name, to open that player's playoff run in By Player.
   const arm = usePlayerArm();
   const [open, setOpen] = useState(false);
@@ -64,6 +66,31 @@ export function SeriesAverages({ games, teamsMap, lga, dimTeam, boxSrc, useTeamC
   const [minGames, setMinGames] = useState(null);
   const [gArmed, setGArmed] = useState(false);
   const [pendingScrollName, setPendingScrollName] = useState(null);
+  const rootRef = useRef(null);
+  const focusName = useRef(null);
+  const [focusScroll, setFocusScroll] = useState(null);
+  useEffect(() => {
+    if (!focus?.name) return;
+    focusName.current = focus.name;
+    setMinGames(null);
+    setOpen(true);
+    // Up to the averages while they load; the card scrolls up once they're in.
+    rootRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  }, [focus]);
+  useEffect(() => {
+    if (!rows || !focusName.current) return;
+    const nn = normalizeName(focusName.current);
+    focusName.current = null;
+    const hit = rows.find((p) => normalizeName(p.name) === nn);
+    if (!hit) return;
+    setExpanded(`${hit.team}:${hit.name}`);
+    setFocusScroll({ name: hit.name });
+  }, [rows, focus]);
+  useEffect(() => {
+    if (!focusScroll) return;
+    const el = rootRef.current?.querySelector(`[data-player-row="${CSS.escape(focusScroll.name)}"]`);
+    el?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  }, [focusScroll]);
 
   useEffect(() => {
     if (!pendingScrollName) return;
@@ -187,7 +214,7 @@ export function SeriesAverages({ games, teamsMap, lga, dimTeam, boxSrc, useTeamC
   if (finalGames.length === 0) return null;
 
   return (
-    <div className="mt-1 border border-stone-300 bg-white">
+    <div ref={rootRef} className="mt-1 scroll-mt-3 border border-stone-300 bg-white">
       <button
         onClick={() => setOpen((o) => !o)}
         className="w-full px-2 py-1.5 text-[10px] uppercase tracking-widest text-stone-600 font-semibold flex items-center gap-1"
@@ -261,7 +288,7 @@ export function SeriesAverages({ games, teamsMap, lga, dimTeam, boxSrc, useTeamC
                   : withAlpha("#dc2626", 0.10);
                 const barPct = (Math.abs(p.va || 0) / maxAbsVa) * 100;
                 return (
-                  <div key={rowKey} data-player-row={p.name} className="border-b border-stone-100 last:border-0">
+                  <div key={rowKey} data-player-row={p.name} className="scroll-mt-3 border-b border-stone-100 last:border-0">
                     {/* Bar wraps just the click row, not the expanded
                         breakdown — otherwise the team-color tint bleeds
                         through behind the whole VABreakdown panel. */}
@@ -320,6 +347,7 @@ export function SeriesAverages({ games, teamsMap, lga, dimTeam, boxSrc, useTeamC
                         lga={lga}
                         teams={teamsMap}
                         rate
+                        fullList
                         season={season}
                         defScope="po"
                         gameSeries={p.games}
