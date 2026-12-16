@@ -1,7 +1,7 @@
 {
   "ftaWeight": 0.475,
   "fit": "minutes-weighted OLS of PTS/MP on (FGA + 0.475*FTA)/MP, per season, over that season's regular-season player-seasons",
-  "generatedAt": "2026-12-16T05:10:33.703Z",
+  "generatedAt": "2026-12-16T20:25:40.738Z",
   "seasons": {
     "1980-81": {
       "a": -0.02459897,
@@ -418,13 +418,13 @@
       "atMuUsg": 0.464679
     },
     "2026-27": {
-      "a": -0.01055867,
-      "b": 1.16474166,
-      "r2": 0.9087,
+      "a": -0.01070607,
+      "b": 1.16529378,
+      "r2": 0.9096,
       "n": 498,
-      "mp": 183251,
+      "mp": 184211,
       "muUsg": 0.393454,
-      "atMuUsg": 0.447713,
+      "atMuUsg": 0.447783,
       "inSeason": true
     }
   }
