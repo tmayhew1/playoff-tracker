@@ -5,7 +5,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FAINT, STRONG_VA_PER_G, barStrength, placeAllLabels, placeTwoSided, splitByStint, splitByTeam } from "../app/lib/team-segments.js";
+import { FAINT, STRONG_VA_PER_G, barStrength, placeAllLabels, pickStint, placeTwoSided, splitByStint, splitByTeam } from "../app/lib/team-segments.js";
 
 // Blake Griffin's regular seasons, VA per season (as on the By Player table).
 const BLAKE = [
@@ -105,4 +105,19 @@ test("a return to an old team is its own stint, in the order it was played", () 
   assert.ok(Math.abs(segs[0].vaPerG - (216.8 - 5.6) / 141) < 1e-12);
   assert.ok(Math.abs(segs.reduce((a, t) => a + t.share, 0) - 1) < 1e-12);
   assert.deepEqual(splitByStint([], (s) => s.gp, (s) => s.va), []);
+  assert.deepEqual(segs[0].list, ["1996-97", "1997-98"]);
+
+  // Tapping the bar: PHX selects both Suns runs; tapping the second drops it,
+  // leaving only the first; tapping it again brings it back; tapping the last
+  // run left clears; another team switches over with all its runs on.
+  const [phx1, dal, phx2] = segs.map((t) => t.key);
+  const none = { team: null, off: [] };
+  const both = pickStint(none, segs, "PHX", phx1);
+  assert.deepEqual(both, { team: "PHX", off: [] });
+  const first = pickStint(both, segs, "PHX", phx2);
+  assert.deepEqual(first, { team: "PHX", off: [phx2] });
+  assert.deepEqual(pickStint(first, segs, "PHX", phx2), both);
+  assert.deepEqual(pickStint(first, segs, "PHX", phx1), none);
+  assert.deepEqual(pickStint(first, segs, "DAL", dal), { team: "DAL", off: [] });
+  assert.deepEqual(pickStint({ team: "DAL", off: [] }, segs, "DAL", dal), none);
 });
