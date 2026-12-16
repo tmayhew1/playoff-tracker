@@ -18,7 +18,7 @@ import { scrollBehavior } from "../lib/motion";
 import { usePlayerNav } from "../lib/player-nav";
 
 
-export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav = null, onNavigateToPlayer = null, onNavHandled = null, onOpenPlayerSeason = null, onOpenPlayerRun = null, onOpenInLive = null, team = null, onTeam = null }) {
+export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav = null, onNavigateToPlayer = null, onNavHandled = null, onOpenPlayerSeason = null, onOpenPlayerRun = null, onOpenInLive = null, onOpenPlayoffGame = null, team = null, onTeam = null }) {
   // `lga` is the REGULAR-SEASON baseline for this season; the playoff one is
   // derived here rather than passed, because this board scores both sides of
   // the season and each scope needs its own (spec §4.8). The rs scope keeps
@@ -872,6 +872,8 @@ export function PlayoffLeaderboard({ season, lga, scope = "playoffs", pendingNav
                 showDRating={metric === "vaPlus"}
                 pendingCompare={navCompare?.rowKey === rowKey ? navCompare.compare : null}
                 onCompareHandled={clearNavCompare}
+                onOpenSeries={onOpenPlayoffGame ? (ctx) => onOpenPlayoffGame({ team: p.team, opp: ctx.opp, game: null, name: p.name }) : null}
+                onOpenGame={onOpenPlayoffGame ? (ctx) => onOpenPlayoffGame({ team: p.team, opp: ctx.opp, game: ctx.seriesGameNumber || null, name: p.name }) : null}
               />
             ) : (
               // No per-game logs outside the playoffs — show the season-total

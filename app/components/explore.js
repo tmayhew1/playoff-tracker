@@ -48,7 +48,18 @@ const CURRENT_SEASON = seasonOf();
 export const ROUND_LABELS = { r1: "First Round", r2: "Conference Semifinals", r3: "Conference Finals", r4: "Finals" };
 
 
-export function ExploreSeriesRow({ s, lga, season }) {
+// The teams of a series, as one key that doesn't care who was home.
+const pairKey = (a, b) => [a, b].sort().join("-");
+
+// `jump` ({ game, token }, a series or game label tapped on the playoff
+// board's breakdown) brings this series to the top of the screen, or, with a
+// game number, opens that game's box and brings it up instead.
+export function ExploreSeriesRow({ s, lga, season, jump = null }) {
+  const rootRef = useRef(null);
+  useEffect(() => {
+    if (!jump || jump.game) return;
+    rootRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  }, [jump]);
   const teamCell = (code, isWinner) => {
     const c = teamColor(code);
     const style = isWinner
@@ -68,7 +79,7 @@ export function ExploreSeriesRow({ s, lga, season }) {
     );
   };
   return (
-    <div className="mb-3 p-2 bg-stone-50 border border-stone-200 rounded">
+    <div ref={rootRef} className="mb-3 p-2 bg-stone-50 border border-stone-200 rounded scroll-mt-3">
       <div className="flex gap-1.5 items-stretch">
         {teamCell(s.teams[0], s.winner === s.teams[0])}
         <div className="flex items-center justify-center px-1 text-[10px] font-bold text-stone-400 tracking-widest">VS</div>
@@ -95,6 +106,7 @@ export function ExploreSeriesRow({ s, lga, season }) {
                 lga={lga}
                 teams={{}}
                 useTeamColor
+                openToken={jump?.game === i + 1 ? jump.token : null}
               />
             );
           })}
@@ -107,8 +119,13 @@ export function ExploreSeriesRow({ s, lga, season }) {
 }
 
 
-export function ExploreRoundSection({ roundKey, series, lga, season }) {
+export function ExploreRoundSection({ roundKey, series, lga, season, jump = null }) {
   const [open, setOpen] = useState(false);
+  // A jump to one of this round's series opens the round first.
+  const jumpIdx = jump ? series.findIndex((s) => pairKey(s.teams[0], s.teams[1]) === jump.pair) : -1;
+  useEffect(() => {
+    if (jumpIdx >= 0) setOpen(true);
+  }, [jump, jumpIdx]);
   if (series.length === 0) return null;
   return (
     <div className="mb-3">
@@ -129,7 +146,7 @@ export function ExploreRoundSection({ roundKey, series, lga, season }) {
         </button>
       </h2>
       {open && series.map((s, i) => (
-        <ExploreSeriesRow key={i} s={s} lga={lga} season={season} />
+        <ExploreSeriesRow key={i} s={s} lga={lga} season={season} jump={i === jumpIdx ? jump : null} />
       ))}
     </div>
   );
@@ -738,8 +755,17 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
   // One team filter for the board and the months beside it, so setting or
   // clearing it in either does both.
   const [team, setTeam] = useState(null);
+  // A series or game label tapped in a playoff breakdown on the board jumps
+  // down to that series (or game) in the rounds below it. A fresh token per
+  // tap, so the same label tapped twice scrolls twice.
+  const [playoffJump, setPlayoffJump] = useState(null);
+  useEffect(() => { setPlayoffJump(null); }, [season, scope]);
+  const openPlayoffGame = useCallback(({ team: t, opp, game }) => {
+    if (!t || !opp) return;
+    setPlayoffJump({ pair: pairKey(t, opp), game: game || null, token: Date.now() });
+  }, []);
   const board = (sc) => (
-    <PlayoffLeaderboard team={team} onTeam={setTeam} season={season} lga={lga} scope={sc} pendingNav={seasonNav} onNavigateToPlayer={navigateSeasonToPlayer} onNavHandled={clearSeasonNav} onOpenPlayerSeason={navigatePlayerToSeason} onOpenPlayerRun={navigatePlayerToRun} onOpenInLive={onOpenInLive} />
+    <PlayoffLeaderboard team={team} onTeam={setTeam} season={season} lga={lga} scope={sc} pendingNav={seasonNav} onNavigateToPlayer={navigateSeasonToPlayer} onNavHandled={clearSeasonNav} onOpenPlayerSeason={navigatePlayerToSeason} onOpenPlayerRun={navigatePlayerToRun} onOpenInLive={onOpenInLive} onOpenPlayoffGame={sc === "playoffs" ? openPlayoffGame : null} />
   );
 
   const tabCls = (active) =>
@@ -876,7 +902,7 @@ export function ExploreView({ jump = null, onJumpHandled = null, playerJump = nu
                 <>
                   {scope === "playoffs" && board(scope)}
                   {(["r1", "r2", "r3", "r4"]).map((rk) => (
-                    <ExploreRoundSection key={rk} roundKey={rk} series={byRound[rk]} lga={poLga} season={season} />
+                    <ExploreRoundSection key={rk} roundKey={rk} series={byRound[rk]} lga={poLga} season={season} jump={playoffJump} />
                   ))}
                   {data.series && data.series.length === 0 && (
                     <div className="text-[10px] text-stone-400 italic py-4 text-center">No playoff games found for {season}</div>

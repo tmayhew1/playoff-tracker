@@ -20,7 +20,7 @@ import { AwardBoxes, useAwardBoxes } from "./award-boxes";
 import { useAutoView } from "../lib/use-wide";
 
 
-export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS, rate = false, gameNumber, gameSeries, byGame, gameContext, partitions, onPrev, onNext, useTeamColor = false, breakdownTitle, gameTileLabel = "Game", enableSeriesDrill = false, regularSeasonTotals = null, playerConf = null, context = null, season = null, defScope = "rs", showDRating = true, pendingCompare = null, onCompareHandled = null, leadChart = null, singleGame = false, display = null, onDisplayChange = null, seasonSoFar: seasonWant = null, rates = false, onOpenGame = null, monthMarks = null, hideGamesTile = false, fullList = false }) {
+export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS, rate = false, gameNumber, gameSeries, byGame, gameContext, partitions, onPrev, onNext, useTeamColor = false, breakdownTitle, gameTileLabel = "Game", enableSeriesDrill = false, regularSeasonTotals = null, playerConf = null, context = null, season = null, defScope = "rs", showDRating = true, pendingCompare = null, onCompareHandled = null, leadChart = null, singleGame = false, display = null, onDisplayChange = null, seasonSoFar: seasonWant = null, rates = false, onOpenGame = null, onOpenSeries = null, monthMarks = null, hideGamesTile = false, fullList = false }) {
   // Tap a game on the chart to swap in that game's stats. When the chart
   // spans multiple series (playoff leaderboard), tapping is a two-step
   // drill: first tap selects the series the game belongs to (series
@@ -436,9 +436,9 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
               const num = ctx?.seriesGameNumber || selectedGame;
               const opp = ctx?.opp;
               const label = `${ctx?.dateLabel || `Game ${num}`}${opp ? ` vs ${opp}` : ""}`;
-              // Where the game itself is on the page (a month's day cards),
-              // the label opens it.
-              if (onOpenGame && ctx?.date) {
+              // Where the game itself is on the page (a month's day cards, a
+              // playoff round's series), the label opens it.
+              if (onOpenGame && (ctx?.date || ctx?.seriesIdx != null)) {
                 return (
                   <button
                     type="button"
@@ -462,11 +462,27 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
               const round = ctx?.round;
               const conf = playerConf === "W" ? "Western" : playerConf === "E" ? "Eastern" : null;
               const oppEm = opp ? <span className="italic">{` vs. ${opp}`}</span> : null;
-              if (round === 1) return <>First Round{oppEm}</>;
-              if (round === 2 && conf) return <>{conf} Semifinals{oppEm}</>;
-              if (round === 3 && conf) return <>{conf} Finals{oppEm}</>;
-              if (round === 4) return <>NBA Finals{oppEm}</>;
-              return <>Series{opp ? <span className="italic">{` vs ${opp}`}</span> : null}</>;
+              const name = round === 1 ? "First Round"
+                : round === 2 && conf ? `${conf} Semifinals`
+                : round === 3 && conf ? `${conf} Finals`
+                : round === 4 ? "NBA Finals"
+                : null;
+              const label = name ? <>{name}{oppEm}</> : <>Series{opp ? <span className="italic">{` vs ${opp}`}</span> : null}</>;
+              // Where the series itself is on the page (Explore's rounds
+              // below the board), the label jumps down to it.
+              if (onOpenSeries && ctx) {
+                return (
+                  <button
+                    type="button"
+                    onClick={() => onOpenSeries(ctx)}
+                    aria-label={`Go to the ${name || "series"}${opp ? ` vs ${opp}` : ""} games`}
+                    className="uppercase tracking-widest underline decoration-dotted decoration-stone-400 underline-offset-2 hover:text-stone-900 text-left"
+                  >
+                    {label} <span aria-hidden>→</span>
+                  </button>
+                );
+              }
+              return label;
             }
             return breakdownTitle || "Series Breakdown";
           })()}</span>
