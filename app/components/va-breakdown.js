@@ -20,7 +20,7 @@ import { AwardBoxes, useAwardBoxes } from "./award-boxes";
 import { useAutoView } from "../lib/use-wide";
 
 
-export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS, rate = false, gameNumber, gameSeries, byGame, gameContext, partitions, onPrev, onNext, useTeamColor = false, breakdownTitle, gameTileLabel = "Game", enableSeriesDrill = false, regularSeasonTotals = null, playerConf = null, context = null, season = null, defScope = "rs", showDRating = true, pendingCompare = null, onCompareHandled = null, leadChart = null, singleGame = false, display = null, onDisplayChange = null, seasonSoFar: seasonWant = null, rates = false, onOpenGame = null, monthMarks = null, hideGamesTile = false }) {
+export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS, rate = false, gameNumber, gameSeries, byGame, gameContext, partitions, onPrev, onNext, useTeamColor = false, breakdownTitle, gameTileLabel = "Game", enableSeriesDrill = false, regularSeasonTotals = null, playerConf = null, context = null, season = null, defScope = "rs", showDRating = true, pendingCompare = null, onCompareHandled = null, leadChart = null, singleGame = false, display = null, onDisplayChange = null, seasonSoFar: seasonWant = null, rates = false, onOpenGame = null, monthMarks = null, hideGamesTile = false, fullList = false }) {
   // Tap a game on the chart to swap in that game's stats. When the chart
   // spans multiple series (playoff leaderboard), tapping is a two-step
   // drill: first tap selects the series the game belongs to (series
@@ -36,8 +36,11 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
   // Untapped (null) it follows the screen: Basic on a narrow one, By Category
   // on a wide one, so turning a phone sideways opens the full list. A
   // `singleGame` card (the Live tab's) is always the full list, headed by
-  // its game number and minutes.
-  const [ownView, setOwnView] = useState(singleGame ? "detail" : null);
+  // its game number and minutes. A `fullList` card (a game's box score, a
+  // series' averages) is the full list too, with no toggle, but keeps its
+  // tiles.
+  const fixedList = singleGame || fullList;
+  const [ownView, setOwnView] = useState(fixedList ? "detail" : null);
   // Per-36 vs per-game normalization for the counting-stat labels (PTS,
   // AST, DRB, etc.). Only meaningful in multi-game series/playoff views;
   // hidden in the single-game drill-in where raw counts are shown.
@@ -60,7 +63,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
   // sibling row refocuses it, tapping the focused row again closes it.
   const [focusCat, setFocusCat] = useState(null);
   // Turning the phone hands Basic / By Category back to the screen.
-  const autoView = useAutoView(() => { if (!singleGame) setDisplay({ view: null, category: null }); });
+  const autoView = useAutoView(() => { if (!fixedList) setDisplay({ view: null, category: null }); });
   const viewMode = toggles.view || autoView;
   const switchView = (m) => setDisplay({ view: m, category: null });
   const rateMode = toggles.rate;
@@ -591,7 +594,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
         </div>
       ) : (
       <div className="flex justify-between items-center mb-1">
-        {!singleGame && <div className="shrink-0 inline-flex items-center border border-stone-300 rounded-sm overflow-hidden text-[9px]">
+        {!fixedList && <div className="shrink-0 inline-flex items-center border border-stone-300 rounded-sm overflow-hidden text-[9px]">
           <button
             type="button"
             onClick={() => switchView("basic")}
@@ -617,8 +620,9 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
             onClear={() => { setCompare(null); setPicking(false); }}
           />
         )}
+        {/* ml-auto: with no Basic / By Category beside it, it still sits right. */}
         {effectiveRate && (
-          <div className="shrink-0 inline-flex items-center border border-stone-300 rounded-sm overflow-hidden text-[9px]">
+          <div className="ml-auto shrink-0 inline-flex items-center border border-stone-300 rounded-sm overflow-hidden text-[9px]">
             <button
               type="button"
               onClick={() => setRateMode("per36")}

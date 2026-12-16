@@ -320,6 +320,7 @@ export function SeriesAverages({ games, teamsMap, lga, dimTeam, boxSrc, useTeamC
                         lga={lga}
                         teams={teamsMap}
                         rate
+                        fullList
                         season={season}
                         defScope="po"
                         gameSeries={p.games}

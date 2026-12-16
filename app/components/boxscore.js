@@ -94,8 +94,9 @@ export function PlayerRow({ p, rowKey, isExpanded, onToggle, dimTeam, outlined, 
       </button>
       </div>
       {/* A per-game row's card is his season's, even in a game's box (a
-          final's Out). */}
-      {isExpanded && <VABreakdown p={p.totals || p} rates={!!p.totals} lga={lga} teams={teams} gameNumber={p.totals ? undefined : gameNumber} onPrev={onPrev} onNext={onNext} useTeamColor={useTeamColor} singleGame={singleGame && !p.totals} seasonSoFar={seasonSoFar} />}
+          final's Out). A game's own card is always the full By Category
+          list, with no Basic toggle. */}
+      {isExpanded && <VABreakdown p={p.totals || p} rates={!!p.totals} lga={lga} teams={teams} gameNumber={p.totals ? undefined : gameNumber} onPrev={onPrev} onNext={onNext} useTeamColor={useTeamColor} singleGame={singleGame && !p.totals} fullList={!p.totals} seasonSoFar={seasonSoFar} />}
     </div>
   );
 }

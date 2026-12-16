@@ -18,7 +18,7 @@ Status key: **FIXED** (in this change) · **OPEN** (real, not fixed here) ·
 | T2 | **Add defense** switch in Advanced settings (was the VA / VA+ chip on each board; the sliders button reads `VA+` while it's on) | `advanced-settings.js`, `lib/va-mode.js` | whether the defensive-rating layer is folded in, on both Explore boards at once | `metric` (context) |
 | T3 | **Combined / Regular Season / Playoffs** | `explore.js` | which pool every board and drill-in ranks against | `scope` |
 | T4 | **By Season / By Player** | `explore.js:277` | which board is showing | `mode` |
-| T5 | **Basic / By Category** | `va-breakdown.js:531`, `:2005` | ten rows vs. four grouped rows | `viewMode` |
+| T5 | **Basic / By Category** | `va-breakdown.js:531`, `:2005` | ten rows vs. four grouped rows. Not shown on a game's box-score card or a series' averages card, which are always By Category | `viewMode` |
 | T6 | **Per 36 / Per G** | `va-breakdown.js:558`, `:2017` | the normalization of every **raw box-score rate label** | `rateMode` |
 | T7 | **/G ON · OFF** | `compare.js:2049` (`PerGameToggle`); mounted at `va-breakdown.js:1870` and `compare.js:1577` | whether **value added** reads per game or as a season total | `perGame` |
 | T8 | **Values / Percentiles** | `va-breakdown.js:510`, `:1998` | what the compare rows plot | `compareMode` |
