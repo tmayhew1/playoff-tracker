@@ -1,27 +1,90 @@
 {
   "season": "2026-27",
   "source": "basketball-reference",
-  "fetchedAt": "2026-12-15T08:52:37.511Z",
+  "fetchedAt": "2026-12-16T05:10:30.330Z",
   "rs": {
     "leagueAvg": {
       "z03": {
-        "fgm": 10309,
-        "fga": 15028
+        "fgm": 10592,
+        "fga": 15412
       },
       "z310": {
-        "fgm": 5760,
-        "fga": 12760
+        "fgm": 5955,
+        "fga": 13169
       },
       "z1016": {
-        "fgm": 2730,
-        "fga": 6201
+        "fgm": 2807,
+        "fga": 6368
       },
       "z16xp": {
-        "fgm": 1145,
-        "fga": 2935
+        "fgm": 1179,
+        "fga": 3012
       }
     },
     "players": [
+      {
+        "slug": "maxeyty01",
+        "name": "Tyrese Maxey",
+        "team": "PHI",
+        "z03": {
+          "fgm": 79,
+          "fga": 115
+        },
+        "z310": {
+          "fgm": 40,
+          "fga": 76
+        },
+        "z1016": {
+          "fgm": 18,
+          "fga": 50
+        },
+        "z16xp": {
+          "fgm": 17,
+          "fga": 36
+        }
+      },
+      {
+        "slug": "brunsja01",
+        "name": "Jalen Brunson",
+        "team": "NYK",
+        "z03": {
+          "fgm": 42,
+          "fga": 73
+        },
+        "z310": {
+          "fgm": 44,
+          "fga": 114
+        },
+        "z1016": {
+          "fgm": 53,
+          "fga": 114
+        },
+        "z16xp": {
+          "fgm": 30,
+          "fga": 69
+        }
+      },
+      {
+        "slug": "georgke01",
+        "name": "Keyonte George",
+        "team": "UTA",
+        "z03": {
+          "fgm": 27,
+          "fga": 40
+        },
+        "z310": {
+          "fgm": 50,
+          "fga": 90
+        },
+        "z1016": {
+          "fgm": 25,
+          "fga": 59
+        },
+        "z16xp": {
+          "fgm": 15,
+          "fga": 31
+        }
+      },
       {
         "slug": "acuffda01",
         "name": "Darius Acuff Jr.",
@@ -44,90 +107,6 @@
         }
       },
       {
-        "slug": "maxeyty01",
-        "name": "Tyrese Maxey",
-        "team": "PHI",
-        "z03": {
-          "fgm": 78,
-          "fga": 114
-        },
-        "z310": {
-          "fgm": 36,
-          "fga": 71
-        },
-        "z1016": {
-          "fgm": 18,
-          "fga": 50
-        },
-        "z16xp": {
-          "fgm": 17,
-          "fga": 35
-        }
-      },
-      {
-        "slug": "brunsja01",
-        "name": "Jalen Brunson",
-        "team": "NYK",
-        "z03": {
-          "fgm": 41,
-          "fga": 71
-        },
-        "z310": {
-          "fgm": 44,
-          "fga": 112
-        },
-        "z1016": {
-          "fgm": 49,
-          "fga": 106
-        },
-        "z16xp": {
-          "fgm": 30,
-          "fga": 68
-        }
-      },
-      {
-        "slug": "georgke01",
-        "name": "Keyonte George",
-        "team": "UTA",
-        "z03": {
-          "fgm": 24,
-          "fga": 36
-        },
-        "z310": {
-          "fgm": 46,
-          "fga": 84
-        },
-        "z1016": {
-          "fgm": 25,
-          "fga": 59
-        },
-        "z16xp": {
-          "fgm": 15,
-          "fga": 29
-        }
-      },
-      {
-        "slug": "youngtr01",
-        "name": "Trae Young",
-        "team": "WAS",
-        "z03": {
-          "fgm": 15,
-          "fga": 21
-        },
-        "z310": {
-          "fgm": 18,
-          "fga": 58
-        },
-        "z1016": {
-          "fgm": 22,
-          "fga": 42
-        },
-        "z16xp": {
-          "fgm": 8,
-          "fga": 25
-        }
-      },
-      {
         "slug": "edgecvj01",
         "name": "VJ Edgecombe",
         "team": "PHI",
@@ -136,12 +115,12 @@
           "fga": 90
         },
         "z310": {
-          "fgm": 13,
-          "fga": 38
+          "fgm": 14,
+          "fga": 41
         },
         "z1016": {
           "fgm": 12,
-          "fga": 33
+          "fga": 35
         },
         "z16xp": {
           "fgm": 3,
@@ -149,12 +128,33 @@
         }
       },
       {
+        "slug": "dosunay01",
+        "name": "Ayo Dosunmu",
+        "team": "MIN",
+        "z03": {
+          "fgm": 85,
+          "fga": 118
+        },
+        "z310": {
+          "fgm": 36,
+          "fga": 95
+        },
+        "z1016": {
+          "fgm": 5,
+          "fga": 19
+        },
+        "z16xp": {
+          "fgm": 4,
+          "fga": 7
+        }
+      },
+      {
         "slug": "mitchda01",
         "name": "Davion Mitchell",
         "team": "MIA",
         "z03": {
-          "fgm": 46,
-          "fga": 75
+          "fgm": 48,
+          "fga": 82
         },
         "z310": {
           "fgm": 33,
@@ -170,24 +170,45 @@
         }
       },
       {
-        "slug": "dosunay01",
-        "name": "Ayo Dosunmu",
-        "team": "MIN",
+        "slug": "youngtr01",
+        "name": "Trae Young",
+        "team": "WAS",
         "z03": {
-          "fgm": 82,
-          "fga": 113
+          "fgm": 15,
+          "fga": 21
         },
         "z310": {
-          "fgm": 34,
-          "fga": 91
+          "fgm": 21,
+          "fga": 61
         },
         "z1016": {
-          "fgm": 5,
-          "fga": 17
+          "fgm": 23,
+          "fga": 44
         },
         "z16xp": {
-          "fgm": 4,
-          "fga": 7
+          "fgm": 8,
+          "fga": 27
+        }
+      },
+      {
+        "slug": "mcdanja02",
+        "name": "Jaden McDaniels",
+        "team": "MIN",
+        "z03": {
+          "fgm": 60,
+          "fga": 81
+        },
+        "z310": {
+          "fgm": 51,
+          "fga": 94
+        },
+        "z1016": {
+          "fgm": 24,
+          "fga": 45
+        },
+        "z16xp": {
+          "fgm": 6,
+          "fga": 13
         }
       },
       {
@@ -195,8 +216,8 @@
         "name": "Kyshawn George",
         "team": "WAS",
         "z03": {
-          "fgm": 46,
-          "fga": 69
+          "fgm": 47,
+          "fga": 70
         },
         "z310": {
           "fgm": 33,
@@ -207,29 +228,8 @@
           "fga": 42
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 9
-        }
-      },
-      {
-        "slug": "mcdanja02",
-        "name": "Jaden McDaniels",
-        "team": "MIN",
-        "z03": {
-          "fgm": 58,
-          "fga": 79
-        },
-        "z310": {
-          "fgm": 49,
-          "fga": 90
-        },
-        "z1016": {
-          "fgm": 22,
-          "fga": 43
-        },
-        "z16xp": {
-          "fgm": 6,
-          "fga": 13
+          "fgm": 2,
+          "fga": 11
         }
       },
       {
@@ -237,20 +237,83 @@
         "name": "Devin Booker",
         "team": "PHX",
         "z03": {
-          "fgm": 31,
-          "fga": 40
+          "fgm": 33,
+          "fga": 42
         },
         "z310": {
           "fgm": 36,
-          "fga": 66
+          "fga": 67
         },
         "z1016": {
-          "fgm": 46,
-          "fga": 101
+          "fgm": 48,
+          "fga": 105
         },
         "z16xp": {
-          "fgm": 35,
-          "fga": 77
+          "fgm": 39,
+          "fga": 81
+        }
+      },
+      {
+        "slug": "duranke01",
+        "name": "Kevin Durant",
+        "team": "HOU",
+        "z03": {
+          "fgm": 33,
+          "fga": 37
+        },
+        "z310": {
+          "fgm": 20,
+          "fga": 53
+        },
+        "z1016": {
+          "fgm": 54,
+          "fga": 108
+        },
+        "z16xp": {
+          "fgm": 33,
+          "fga": 55
+        }
+      },
+      {
+        "slug": "smithja05",
+        "name": "Jabari Smith Jr.",
+        "team": "HOU",
+        "z03": {
+          "fgm": 40,
+          "fga": 59
+        },
+        "z310": {
+          "fgm": 13,
+          "fga": 33
+        },
+        "z1016": {
+          "fgm": 17,
+          "fga": 39
+        },
+        "z16xp": {
+          "fgm": 11,
+          "fga": 18
+        }
+      },
+      {
+        "slug": "randlju01",
+        "name": "Julius Randle",
+        "team": "BKN",
+        "z03": {
+          "fgm": 74,
+          "fga": 105
+        },
+        "z310": {
+          "fgm": 42,
+          "fga": 96
+        },
+        "z1016": {
+          "fgm": 31,
+          "fga": 58
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 9
         }
       },
       {
@@ -275,66 +338,87 @@
         }
       },
       {
-        "slug": "duranke01",
-        "name": "Kevin Durant",
+        "slug": "kuminjo01",
+        "name": "Jonathan Kuminga",
+        "team": "MIN",
+        "z03": {
+          "fgm": 64,
+          "fga": 99
+        },
+        "z310": {
+          "fgm": 13,
+          "fga": 58
+        },
+        "z1016": {
+          "fgm": 8,
+          "fga": 25
+        },
+        "z16xp": {
+          "fgm": 3,
+          "fga": 4
+        }
+      },
+      {
+        "slug": "adebaba01",
+        "name": "Bam Adebayo",
+        "team": "MIA",
+        "z03": {
+          "fgm": 55,
+          "fga": 73
+        },
+        "z310": {
+          "fgm": 55,
+          "fga": 89
+        },
+        "z1016": {
+          "fgm": 24,
+          "fga": 50
+        },
+        "z16xp": {
+          "fgm": 7,
+          "fga": 22
+        }
+      },
+      {
+        "slug": "thompam01",
+        "name": "Amen Thompson",
         "team": "HOU",
         "z03": {
-          "fgm": 31,
-          "fga": 35
+          "fgm": 112,
+          "fga": 148
         },
         "z310": {
-          "fgm": 19,
-          "fga": 44
+          "fgm": 40,
+          "fga": 86
         },
         "z1016": {
-          "fgm": 52,
-          "fga": 101
-        },
-        "z16xp": {
-          "fgm": 31,
-          "fga": 50
-        }
-      },
-      {
-        "slug": "gilgesh01",
-        "name": "Shai Gilgeous-Alexander",
-        "team": "OKC",
-        "z03": {
-          "fgm": 68,
-          "fga": 96
-        },
-        "z310": {
-          "fgm": 35,
-          "fga": 84
-        },
-        "z1016": {
-          "fgm": 82,
-          "fga": 168
-        },
-        "z16xp": {
-          "fgm": 31,
-          "fga": 75
-        }
-      },
-      {
-        "slug": "wagnefr01",
-        "name": "Franz Wagner",
-        "team": "ORL",
-        "z03": {
-          "fgm": 73,
-          "fga": 95
-        },
-        "z310": {
-          "fgm": 80,
-          "fga": 175
-        },
-        "z1016": {
-          "fgm": 29,
-          "fga": 57
-        },
-        "z16xp": {
           "fgm": 5,
-          "fga": 15
+          "fga": 19
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 8
+        }
+      },
+      {
+        "slug": "baileac01",
+        "name": "Ace Bailey",
+        "team": "UTA",
+        "z03": {
+          "fgm": 39,
+          "fga": 58
+        },
+        "z310": {
+          "fgm": 34,
+          "fga": 50
+        },
+        "z1016": {
+          "fgm": 28,
+          "fga": 50
+        },
+        "z16xp": {
+          "fgm": 7,
+          "fga": 19
         }
       },
       {
@@ -359,45 +443,87 @@
         }
       },
       {
-        "slug": "randlju01",
-        "name": "Julius Randle",
-        "team": "BKN",
+        "slug": "gilgesh01",
+        "name": "Shai Gilgeous-Alexander",
+        "team": "OKC",
         "z03": {
-          "fgm": 74,
-          "fga": 104
+          "fgm": 68,
+          "fga": 96
         },
         "z310": {
-          "fgm": 37,
-          "fga": 86
+          "fgm": 35,
+          "fga": 84
         },
         "z1016": {
-          "fgm": 30,
-          "fga": 56
+          "fgm": 82,
+          "fga": 168
         },
         "z16xp": {
-          "fgm": 2,
-          "fga": 9
+          "fgm": 31,
+          "fga": 75
         }
       },
       {
-        "slug": "smithja05",
-        "name": "Jabari Smith Jr.",
-        "team": "HOU",
+        "slug": "fearsje01",
+        "name": "Jeremiah Fears",
+        "team": "NOP",
         "z03": {
-          "fgm": 37,
-          "fga": 56
+          "fgm": 65,
+          "fga": 111
         },
         "z310": {
-          "fgm": 13,
-          "fga": 33
+          "fgm": 37,
+          "fga": 92
         },
         "z1016": {
-          "fgm": 16,
-          "fga": 37
+          "fgm": 14,
+          "fga": 40
         },
         "z16xp": {
-          "fgm": 11,
-          "fga": 18
+          "fgm": 6,
+          "fga": 21
+        }
+      },
+      {
+        "slug": "wagnefr01",
+        "name": "Franz Wagner",
+        "team": "ORL",
+        "z03": {
+          "fgm": 73,
+          "fga": 95
+        },
+        "z310": {
+          "fgm": 80,
+          "fga": 175
+        },
+        "z1016": {
+          "fgm": 29,
+          "fga": 57
+        },
+        "z16xp": {
+          "fgm": 5,
+          "fga": 15
+        }
+      },
+      {
+        "slug": "portemi01",
+        "name": "Michael Porter Jr.",
+        "team": "2TM",
+        "z03": {
+          "fgm": 45,
+          "fga": 57
+        },
+        "z310": {
+          "fgm": 18,
+          "fga": 48
+        },
+        "z1016": {
+          "fgm": 7,
+          "fga": 14
+        },
+        "z16xp": {
+          "fgm": 15,
+          "fga": 31
         }
       },
       {
@@ -422,6 +548,27 @@
         }
       },
       {
+        "slug": "daniedy01",
+        "name": "Dyson Daniels",
+        "team": "ATL",
+        "z03": {
+          "fgm": 48,
+          "fga": 78
+        },
+        "z310": {
+          "fgm": 36,
+          "fga": 70
+        },
+        "z1016": {
+          "fgm": 8,
+          "fga": 18
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 1
+        }
+      },
+      {
         "slug": "tatumja01",
         "name": "Jayson Tatum",
         "team": "BOS",
@@ -443,24 +590,45 @@
         }
       },
       {
-        "slug": "kuminjo01",
-        "name": "Jonathan Kuminga",
-        "team": "MIN",
+        "slug": "lendeya01",
+        "name": "Yaxel Lendeborg",
+        "team": "GSW",
         "z03": {
-          "fgm": 62,
-          "fga": 96
+          "fgm": 57,
+          "fga": 81
         },
         "z310": {
-          "fgm": 13,
-          "fga": 55
+          "fgm": 57,
+          "fga": 110
         },
         "z1016": {
           "fgm": 8,
-          "fga": 25
+          "fga": 28
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 14
+        }
+      },
+      {
+        "slug": "willizi01",
+        "name": "Zion Williamson",
+        "team": "NOP",
+        "z03": {
+          "fgm": 118,
+          "fga": 188
+        },
+        "z310": {
+          "fgm": 71,
+          "fga": 120
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 5
         },
         "z16xp": {
           "fgm": 3,
-          "fga": 4
+          "fga": 3
         }
       },
       {
@@ -485,87 +653,150 @@
         }
       },
       {
-        "slug": "fearsje01",
-        "name": "Jeremiah Fears",
+        "slug": "beysa01",
+        "name": "Saddiq Bey",
         "team": "NOP",
         "z03": {
-          "fgm": 64,
-          "fga": 110
+          "fgm": 25,
+          "fga": 41
         },
         "z310": {
-          "fgm": 37,
-          "fga": 91
+          "fgm": 24,
+          "fga": 61
         },
         "z1016": {
-          "fgm": 12,
-          "fga": 37
+          "fgm": 19,
+          "fga": 41
         },
         "z16xp": {
-          "fgm": 6,
-          "fga": 20
+          "fgm": 5,
+          "fga": 14
         }
       },
       {
-        "slug": "baileac01",
-        "name": "Ace Bailey",
-        "team": "UTA",
+        "slug": "flaggco01",
+        "name": "Cooper Flagg",
+        "team": "DAL",
         "z03": {
-          "fgm": 37,
-          "fga": 56
+          "fgm": 75,
+          "fga": 94
         },
         "z310": {
-          "fgm": 33,
-          "fga": 49
+          "fgm": 41,
+          "fga": 100
         },
         "z1016": {
-          "fgm": 28,
-          "fga": 49
+          "fgm": 34,
+          "fga": 66
+        },
+        "z16xp": {
+          "fgm": 15,
+          "fga": 41
+        }
+      },
+      {
+        "slug": "alexani01",
+        "name": "Nickeil Alexander-Walker",
+        "team": "ATL",
+        "z03": {
+          "fgm": 50,
+          "fga": 82
+        },
+        "z310": {
+          "fgm": 15,
+          "fga": 38
+        },
+        "z1016": {
+          "fgm": 15,
+          "fga": 42
         },
         "z16xp": {
           "fgm": 7,
-          "fga": 19
+          "fga": 15
         }
       },
       {
-        "slug": "adebaba01",
-        "name": "Bam Adebayo",
-        "team": "MIA",
+        "slug": "herroty01",
+        "name": "Tyler Herro",
+        "team": "MIL",
         "z03": {
-          "fgm": 49,
+          "fgm": 41,
           "fga": 67
         },
         "z310": {
-          "fgm": 54,
-          "fga": 87
+          "fgm": 46,
+          "fga": 98
         },
         "z1016": {
-          "fgm": 22,
-          "fga": 48
+          "fgm": 19,
+          "fga": 46
         },
         "z16xp": {
-          "fgm": 6,
+          "fgm": 3,
+          "fga": 12
+        }
+      },
+      {
+        "slug": "davisan02",
+        "name": "Anthony Davis",
+        "team": "WAS",
+        "z03": {
+          "fgm": 100,
+          "fga": 121
+        },
+        "z310": {
+          "fgm": 49,
+          "fga": 117
+        },
+        "z1016": {
+          "fgm": 33,
+          "fga": 73
+        },
+        "z16xp": {
+          "fgm": 18,
+          "fga": 52
+        }
+      },
+      {
+        "slug": "banede01",
+        "name": "Desmond Bane",
+        "team": "ORL",
+        "z03": {
+          "fgm": 18,
+          "fga": 29
+        },
+        "z310": {
+          "fgm": 13,
+          "fga": 36
+        },
+        "z1016": {
+          "fgm": 9,
+          "fga": 23
+        },
+        "z16xp": {
+          "fgm": 7,
           "fga": 20
         }
       },
       {
-        "slug": "thompam01",
-        "name": "Amen Thompson",
-        "team": "HOU",
+        "slug": "jenkida01",
+        "name": "Daniss Jenkins",
+        "team": "DET",
         "z03": {
-          "fgm": 108,
-          "fga": 143
+          "fgm": 23,
+          "fga": 42
         },
         "z310": {
-          "fgm": 36,
-          "fga": 81
+          "fgm": 23,
+          "fga": 53
         },
         "z1016": {
-          "fgm": 5,
-          "fga": 19
+          "fgm": 12,
+          "fga": 35
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 8
+          "fgm": 15,
+          "fga": 26
         }
       },
       {
@@ -611,6 +842,27 @@
         }
       },
       {
+        "slug": "townska01",
+        "name": "Karl-Anthony Towns",
+        "team": "NYK",
+        "z03": {
+          "fgm": 97,
+          "fga": 137
+        },
+        "z310": {
+          "fgm": 32,
+          "fga": 59
+        },
+        "z1016": {
+          "fgm": 6,
+          "fga": 15
+        },
+        "z16xp": {
+          "fgm": 7,
+          "fga": 15
+        }
+      },
+      {
         "slug": "camarto01",
         "name": "Toumani Camara",
         "team": "POR",
@@ -632,66 +884,45 @@
         }
       },
       {
-        "slug": "portemi01",
-        "name": "Michael Porter Jr.",
-        "team": "2TM",
+        "slug": "walteja01",
+        "name": "Ja'Kobe Walter",
+        "team": "TOR",
         "z03": {
-          "fgm": 45,
-          "fga": 57
+          "fgm": 22,
+          "fga": 32
         },
         "z310": {
-          "fgm": 17,
-          "fga": 45
+          "fgm": 7,
+          "fga": 24
         },
         "z1016": {
-          "fgm": 7,
-          "fga": 14
+          "fgm": 6,
+          "fga": 15
         },
         "z16xp": {
-          "fgm": 14,
-          "fga": 29
+          "fgm": 2,
+          "fga": 5
         }
       },
       {
-        "slug": "daniedy01",
-        "name": "Dyson Daniels",
-        "team": "ATL",
+        "slug": "reidna01",
+        "name": "Naz Reid",
+        "team": "CHA",
         "z03": {
-          "fgm": 47,
-          "fga": 77
+          "fgm": 44,
+          "fga": 64
         },
         "z310": {
-          "fgm": 36,
-          "fga": 67
+          "fgm": 31,
+          "fga": 110
         },
         "z1016": {
-          "fgm": 7,
-          "fga": 17
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 1
-        }
-      },
-      {
-        "slug": "beysa01",
-        "name": "Saddiq Bey",
-        "team": "NOP",
-        "z03": {
-          "fgm": 25,
-          "fga": 41
-        },
-        "z310": {
-          "fgm": 23,
-          "fga": 59
-        },
-        "z1016": {
-          "fgm": 19,
-          "fga": 41
+          "fgm": 12,
+          "fga": 34
         },
         "z16xp": {
           "fgm": 5,
-          "fga": 13
+          "fga": 15
         }
       },
       {
@@ -716,45 +947,24 @@
         }
       },
       {
-        "slug": "lendeya01",
-        "name": "Yaxel Lendeborg",
-        "team": "GSW",
+        "slug": "okongon01",
+        "name": "Onyeka Okongwu",
+        "team": "ATL",
         "z03": {
-          "fgm": 56,
-          "fga": 80
+          "fgm": 53,
+          "fga": 67
         },
         "z310": {
-          "fgm": 56,
-          "fga": 108
+          "fgm": 29,
+          "fga": 54
         },
         "z1016": {
-          "fgm": 8,
-          "fga": 27
+          "fgm": 6,
+          "fga": 11
         },
         "z16xp": {
           "fgm": 2,
-          "fga": 14
-        }
-      },
-      {
-        "slug": "willizi01",
-        "name": "Zion Williamson",
-        "team": "NOP",
-        "z03": {
-          "fgm": 115,
-          "fga": 181
-        },
-        "z310": {
-          "fgm": 68,
-          "fga": 116
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 5
-        },
-        "z16xp": {
-          "fgm": 3,
-          "fga": 3
+          "fga": 2
         }
       },
       {
@@ -779,24 +989,45 @@
         }
       },
       {
-        "slug": "herroty01",
-        "name": "Tyler Herro",
-        "team": "MIL",
+        "slug": "cartewe01",
+        "name": "Wendell Carter Jr.",
+        "team": "ORL",
         "z03": {
-          "fgm": 40,
-          "fga": 66
+          "fgm": 55,
+          "fga": 64
         },
         "z310": {
-          "fgm": 46,
-          "fga": 96
+          "fgm": 22,
+          "fga": 44
         },
         "z1016": {
-          "fgm": 19,
-          "fga": 43
+          "fgm": 5,
+          "fga": 17
         },
         "z16xp": {
-          "fgm": 3,
-          "fga": 12
+          "fgm": 2,
+          "fga": 3
+        }
+      },
+      {
+        "slug": "kesslwa01",
+        "name": "Walker Kessler",
+        "team": "LAL",
+        "z03": {
+          "fgm": 95,
+          "fga": 133
+        },
+        "z310": {
+          "fgm": 32,
+          "fga": 56
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 3
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
         }
       },
       {
@@ -821,24 +1052,45 @@
         }
       },
       {
-        "slug": "alexani01",
-        "name": "Nickeil Alexander-Walker",
-        "team": "ATL",
+        "slug": "cowarce01",
+        "name": "Cedric Coward",
+        "team": "MEM",
         "z03": {
-          "fgm": 50,
-          "fga": 82
+          "fgm": 38,
+          "fga": 55
         },
         "z310": {
-          "fgm": 15,
-          "fga": 37
+          "fgm": 46,
+          "fga": 91
         },
         "z1016": {
-          "fgm": 13,
-          "fga": 39
+          "fgm": 9,
+          "fga": 26
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 6
+        }
+      },
+      {
+        "slug": "bridgmi01",
+        "name": "Mikal Bridges",
+        "team": "NYK",
+        "z03": {
+          "fgm": 36,
+          "fga": 48
+        },
+        "z310": {
+          "fgm": 12,
+          "fga": 24
+        },
+        "z1016": {
+          "fgm": 24,
+          "fga": 51
         },
         "z16xp": {
           "fgm": 7,
-          "fga": 15
+          "fga": 18
         }
       },
       {
@@ -863,66 +1115,87 @@
         }
       },
       {
-        "slug": "banede01",
-        "name": "Desmond Bane",
-        "team": "ORL",
-        "z03": {
-          "fgm": 17,
-          "fga": 28
-        },
-        "z310": {
-          "fgm": 12,
-          "fga": 33
-        },
-        "z1016": {
-          "fgm": 9,
-          "fga": 22
-        },
-        "z16xp": {
-          "fgm": 7,
-          "fga": 20
-        }
-      },
-      {
-        "slug": "davisan02",
-        "name": "Anthony Davis",
+        "slug": "dybanaj01",
+        "name": "AJ Dybantsa",
         "team": "WAS",
         "z03": {
-          "fgm": 96,
-          "fga": 116
+          "fgm": 57,
+          "fga": 88
         },
         "z310": {
-          "fgm": 47,
-          "fga": 113
+          "fgm": 35,
+          "fga": 95
         },
         "z1016": {
-          "fgm": 32,
-          "fga": 68
+          "fgm": 13,
+          "fga": 35
         },
         "z16xp": {
-          "fgm": 18,
-          "fga": 52
+          "fgm": 8,
+          "fga": 23
         }
       },
       {
-        "slug": "flaggco01",
-        "name": "Cooper Flagg",
-        "team": "DAL",
+        "slug": "goberru01",
+        "name": "Rudy Gobert",
+        "team": "MIN",
         "z03": {
-          "fgm": 67,
-          "fga": 85
+          "fgm": 70,
+          "fga": 114
         },
         "z310": {
-          "fgm": 40,
-          "fga": 98
+          "fgm": 9,
+          "fga": 35
         },
         "z1016": {
-          "fgm": 34,
-          "fga": 65
+          "fgm": 2,
+          "fga": 4
         },
         "z16xp": {
-          "fgm": 14,
-          "fga": 39
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "podzibr01",
+        "name": "Brandin Podziemski",
+        "team": "GSW",
+        "z03": {
+          "fgm": 16,
+          "fga": 23
+        },
+        "z310": {
+          "fgm": 30,
+          "fga": 50
+        },
+        "z1016": {
+          "fgm": 15,
+          "fga": 27
+        },
+        "z16xp": {
+          "fgm": 6,
+          "fga": 16
+        }
+      },
+      {
+        "slug": "whitede01",
+        "name": "Derrick White",
+        "team": "BOS",
+        "z03": {
+          "fgm": 21,
+          "fga": 32
+        },
+        "z310": {
+          "fgm": 29,
+          "fga": 65
+        },
+        "z1016": {
+          "fgm": 22,
+          "fga": 41
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 7
         }
       },
       {
@@ -968,48 +1241,6 @@
         }
       },
       {
-        "slug": "townska01",
-        "name": "Karl-Anthony Towns",
-        "team": "NYK",
-        "z03": {
-          "fgm": 95,
-          "fga": 135
-        },
-        "z310": {
-          "fgm": 28,
-          "fga": 54
-        },
-        "z1016": {
-          "fgm": 6,
-          "fga": 15
-        },
-        "z16xp": {
-          "fgm": 7,
-          "fga": 15
-        }
-      },
-      {
-        "slug": "jenkida01",
-        "name": "Daniss Jenkins",
-        "team": "DET",
-        "z03": {
-          "fgm": 23,
-          "fga": 42
-        },
-        "z310": {
-          "fgm": 21,
-          "fga": 50
-        },
-        "z1016": {
-          "fgm": 11,
-          "fga": 32
-        },
-        "z16xp": {
-          "fgm": 15,
-          "fga": 26
-        }
-      },
-      {
         "slug": "vassede01",
         "name": "Devin Vassell",
         "team": "SAS",
@@ -1028,27 +1259,6 @@
         "z16xp": {
           "fgm": 3,
           "fga": 12
-        }
-      },
-      {
-        "slug": "walteja01",
-        "name": "Ja'Kobe Walter",
-        "team": "TOR",
-        "z03": {
-          "fgm": 22,
-          "fga": 32
-        },
-        "z310": {
-          "fgm": 7,
-          "fga": 23
-        },
-        "z1016": {
-          "fgm": 6,
-          "fga": 15
-        },
-        "z16xp": {
-          "fgm": 2,
-          "fga": 5
         }
       },
       {
@@ -1073,108 +1283,66 @@
         }
       },
       {
-        "slug": "reidna01",
-        "name": "Naz Reid",
-        "team": "CHA",
+        "slug": "brookdi01",
+        "name": "Dillon Brooks",
+        "team": "PHX",
         "z03": {
-          "fgm": 42,
-          "fga": 62
+          "fgm": 30,
+          "fga": 39
         },
         "z310": {
           "fgm": 31,
-          "fga": 110
+          "fga": 75
         },
         "z1016": {
-          "fgm": 12,
-          "fga": 34
+          "fgm": 36,
+          "fga": 70
         },
         "z16xp": {
-          "fgm": 5,
-          "fga": 15
+          "fgm": 18,
+          "fga": 39
         }
       },
       {
-        "slug": "okongon01",
-        "name": "Onyeka Okongwu",
-        "team": "ATL",
+        "slug": "antetgi01",
+        "name": "Giannis Antetokounmpo",
+        "team": "MIA",
         "z03": {
-          "fgm": 51,
-          "fga": 64
+          "fgm": 152,
+          "fga": 203
         },
         "z310": {
-          "fgm": 28,
-          "fga": 53
+          "fgm": 57,
+          "fga": 94
         },
         "z1016": {
-          "fgm": 6,
-          "fga": 10
+          "fgm": 14,
+          "fga": 37
         },
         "z16xp": {
-          "fgm": 2,
-          "fga": 2
+          "fgm": 14,
+          "fga": 31
         }
       },
       {
-        "slug": "cartewe01",
-        "name": "Wendell Carter Jr.",
-        "team": "ORL",
+        "slug": "shamela01",
+        "name": "Landry Shamet",
+        "team": "NYK",
         "z03": {
-          "fgm": 54,
-          "fga": 63
+          "fgm": 21,
+          "fga": 37
         },
         "z310": {
-          "fgm": 22,
-          "fga": 43
+          "fgm": 3,
+          "fga": 7
         },
         "z1016": {
-          "fgm": 4,
-          "fga": 16
+          "fgm": 7,
+          "fga": 12
         },
         "z16xp": {
-          "fgm": 2,
-          "fga": 3
-        }
-      },
-      {
-        "slug": "kesslwa01",
-        "name": "Walker Kessler",
-        "team": "LAL",
-        "z03": {
-          "fgm": 91,
-          "fga": 128
-        },
-        "z310": {
-          "fgm": 31,
-          "fga": 55
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 3
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "cowarce01",
-        "name": "Cedric Coward",
-        "team": "MEM",
-        "z03": {
-          "fgm": 33,
-          "fga": 50
-        },
-        "z310": {
-          "fgm": 42,
-          "fga": 85
-        },
-        "z1016": {
-          "fgm": 8,
-          "fga": 24
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 3
+          "fgm": 3,
+          "fga": 7
         }
       },
       {
@@ -1199,24 +1367,24 @@
         }
       },
       {
-        "slug": "podzibr01",
-        "name": "Brandin Podziemski",
-        "team": "GSW",
+        "slug": "bridgmi02",
+        "name": "Miles Bridges",
+        "team": "PHX",
         "z03": {
-          "fgm": 16,
-          "fga": 23
+          "fgm": 48,
+          "fga": 65
         },
         "z310": {
-          "fgm": 30,
-          "fga": 49
+          "fgm": 40,
+          "fga": 76
         },
         "z1016": {
-          "fgm": 15,
-          "fga": 25
+          "fgm": 10,
+          "fga": 18
         },
         "z16xp": {
-          "fgm": 6,
-          "fga": 16
+          "fgm": 1,
+          "fga": 2
         }
       },
       {
@@ -1241,48 +1409,6 @@
         }
       },
       {
-        "slug": "whitede01",
-        "name": "Derrick White",
-        "team": "BOS",
-        "z03": {
-          "fgm": 19,
-          "fga": 29
-        },
-        "z310": {
-          "fgm": 28,
-          "fga": 62
-        },
-        "z1016": {
-          "fgm": 20,
-          "fga": 38
-        },
-        "z16xp": {
-          "fgm": 2,
-          "fga": 6
-        }
-      },
-      {
-        "slug": "dybanaj01",
-        "name": "AJ Dybantsa",
-        "team": "WAS",
-        "z03": {
-          "fgm": 56,
-          "fga": 85
-        },
-        "z310": {
-          "fgm": 35,
-          "fga": 93
-        },
-        "z1016": {
-          "fgm": 13,
-          "fga": 34
-        },
-        "z16xp": {
-          "fgm": 7,
-          "fga": 21
-        }
-      },
-      {
         "slug": "champju02",
         "name": "Julian Champagnie",
         "team": "SAS",
@@ -1304,66 +1430,66 @@
         }
       },
       {
-        "slug": "bridgmi01",
-        "name": "Mikal Bridges",
-        "team": "NYK",
+        "slug": "thompau01",
+        "name": "Ausar Thompson",
+        "team": "DET",
         "z03": {
-          "fgm": 32,
-          "fga": 44
+          "fgm": 75,
+          "fga": 108
         },
         "z310": {
-          "fgm": 11,
-          "fga": 22
+          "fgm": 35,
+          "fga": 72
         },
         "z1016": {
-          "fgm": 23,
-          "fga": 48
+          "fgm": 1,
+          "fga": 12
         },
         "z16xp": {
-          "fgm": 7,
+          "fgm": 2,
+          "fga": 9
+        }
+      },
+      {
+        "slug": "quickim01",
+        "name": "Immanuel Quickley",
+        "team": "TOR",
+        "z03": {
+          "fgm": 9,
+          "fga": 19
+        },
+        "z310": {
+          "fgm": 28,
+          "fga": 52
+        },
+        "z1016": {
+          "fgm": 25,
+          "fga": 59
+        },
+        "z16xp": {
+          "fgm": 9,
           "fga": 17
         }
       },
       {
-        "slug": "goberru01",
-        "name": "Rudy Gobert",
-        "team": "MIN",
+        "slug": "buzelma01",
+        "name": "Matas Buzelis",
+        "team": "CHI",
         "z03": {
-          "fgm": 67,
-          "fga": 111
+          "fgm": 57,
+          "fga": 83
         },
         "z310": {
-          "fgm": 9,
-          "fga": 34
+          "fgm": 14,
+          "fga": 39
         },
         "z1016": {
-          "fgm": 2,
-          "fga": 4
+          "fgm": 7,
+          "fga": 16
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "brookdi01",
-        "name": "Dillon Brooks",
-        "team": "PHX",
-        "z03": {
-          "fgm": 29,
-          "fga": 36
-        },
-        "z310": {
-          "fgm": 29,
-          "fga": 73
-        },
-        "z1016": {
-          "fgm": 35,
-          "fga": 68
-        },
-        "z16xp": {
-          "fgm": 17,
-          "fga": 35
+          "fga": 2
         }
       },
       {
@@ -1388,66 +1514,45 @@
         }
       },
       {
-        "slug": "antetgi01",
-        "name": "Giannis Antetokounmpo",
-        "team": "MIA",
+        "slug": "millebr02",
+        "name": "Brandon Miller",
+        "team": "CHA",
         "z03": {
-          "fgm": 142,
-          "fga": 191
+          "fgm": 31,
+          "fga": 42
         },
         "z310": {
-          "fgm": 57,
-          "fga": 94
+          "fgm": 31,
+          "fga": 82
         },
         "z1016": {
-          "fgm": 13,
-          "fga": 35
+          "fgm": 24,
+          "fga": 56
         },
         "z16xp": {
-          "fgm": 14,
-          "fga": 31
+          "fgm": 5,
+          "fga": 17
         }
       },
       {
-        "slug": "shamela01",
-        "name": "Landry Shamet",
-        "team": "NYK",
+        "slug": "wellsja01",
+        "name": "Jaylen Wells",
+        "team": "MEM",
         "z03": {
           "fgm": 20,
-          "fga": 36
+          "fga": 22
         },
         "z310": {
-          "fgm": 3,
+          "fgm": 16,
+          "fga": 27
+        },
+        "z1016": {
+          "fgm": 11,
+          "fga": 25
+        },
+        "z16xp": {
+          "fgm": 2,
           "fga": 7
-        },
-        "z1016": {
-          "fgm": 7,
-          "fga": 12
-        },
-        "z16xp": {
-          "fgm": 3,
-          "fga": 6
-        }
-      },
-      {
-        "slug": "bridgmi02",
-        "name": "Miles Bridges",
-        "team": "PHX",
-        "z03": {
-          "fgm": 44,
-          "fga": 60
-        },
-        "z310": {
-          "fgm": 39,
-          "fga": 73
-        },
-        "z1016": {
-          "fgm": 10,
-          "fga": 18
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 2
         }
       },
       {
@@ -1472,48 +1577,6 @@
         }
       },
       {
-        "slug": "thompau01",
-        "name": "Ausar Thompson",
-        "team": "DET",
-        "z03": {
-          "fgm": 73,
-          "fga": 106
-        },
-        "z310": {
-          "fgm": 32,
-          "fga": 66
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 12
-        },
-        "z16xp": {
-          "fgm": 2,
-          "fga": 9
-        }
-      },
-      {
-        "slug": "buzelma01",
-        "name": "Matas Buzelis",
-        "team": "CHI",
-        "z03": {
-          "fgm": 53,
-          "fga": 79
-        },
-        "z310": {
-          "fgm": 14,
-          "fga": 39
-        },
-        "z1016": {
-          "fgm": 7,
-          "fga": 15
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 2
-        }
-      },
-      {
         "slug": "clingdo01",
         "name": "Donovan Clingan",
         "team": "POR",
@@ -1535,24 +1598,45 @@
         }
       },
       {
-        "slug": "quickim01",
-        "name": "Immanuel Quickley",
-        "team": "TOR",
+        "slug": "reaveau01",
+        "name": "Austin Reaves",
+        "team": "LAL",
         "z03": {
-          "fgm": 9,
-          "fga": 18
+          "fgm": 29,
+          "fga": 44
         },
         "z310": {
-          "fgm": 28,
-          "fga": 49
+          "fgm": 52,
+          "fga": 87
         },
         "z1016": {
-          "fgm": 22,
-          "fga": 54
+          "fgm": 33,
+          "fga": 65
         },
         "z16xp": {
-          "fgm": 8,
-          "fga": 16
+          "fgm": 0,
+          "fga": 5
+        }
+      },
+      {
+        "slug": "jamesle01",
+        "name": "LeBron James",
+        "team": "PHI",
+        "z03": {
+          "fgm": 64,
+          "fga": 84
+        },
+        "z310": {
+          "fgm": 25,
+          "fga": 62
+        },
+        "z1016": {
+          "fgm": 10,
+          "fga": 21
+        },
+        "z16xp": {
+          "fgm": 7,
+          "fga": 21
         }
       },
       {
@@ -1619,45 +1703,108 @@
         }
       },
       {
-        "slug": "wellsja01",
-        "name": "Jaylen Wells",
+        "slug": "spencca01",
+        "name": "Cam Spencer",
         "team": "MEM",
         "z03": {
-          "fgm": 20,
-          "fga": 22
+          "fgm": 8,
+          "fga": 13
         },
         "z310": {
-          "fgm": 16,
-          "fga": 27
+          "fgm": 23,
+          "fga": 39
         },
         "z1016": {
-          "fgm": 11,
-          "fga": 25
+          "fgm": 26,
+          "fga": 52
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 6
+          "fgm": 10,
+          "fga": 20
         }
       },
       {
-        "slug": "millebr02",
-        "name": "Brandon Miller",
-        "team": "CHA",
+        "slug": "barnesc01",
+        "name": "Scottie Barnes",
+        "team": "TOR",
         "z03": {
-          "fgm": 30,
-          "fga": 41
+          "fgm": 66,
+          "fga": 85
         },
         "z310": {
-          "fgm": 28,
-          "fga": 79
+          "fgm": 54,
+          "fga": 103
         },
         "z1016": {
-          "fgm": 20,
-          "fga": 50
+          "fgm": 57,
+          "fga": 120
         },
         "z16xp": {
-          "fgm": 5,
-          "fga": 17
+          "fgm": 24,
+          "fga": 60
+        }
+      },
+      {
+        "slug": "grimequ01",
+        "name": "Quentin Grimes",
+        "team": "LAL",
+        "z03": {
+          "fgm": 33,
+          "fga": 40
+        },
+        "z310": {
+          "fgm": 13,
+          "fga": 35
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 10
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 5
+        }
+      },
+      {
+        "slug": "washipj01",
+        "name": "P.J. Washington",
+        "team": "DAL",
+        "z03": {
+          "fgm": 25,
+          "fga": 35
+        },
+        "z310": {
+          "fgm": 22,
+          "fga": 46
+        },
+        "z1016": {
+          "fgm": 6,
+          "fga": 12
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 5
+        }
+      },
+      {
+        "slug": "anunoog01",
+        "name": "OG Anunoby",
+        "team": "NYK",
+        "z03": {
+          "fgm": 44,
+          "fga": 71
+        },
+        "z310": {
+          "fgm": 3,
+          "fga": 20
+        },
+        "z1016": {
+          "fgm": 4,
+          "fga": 14
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 6
         }
       },
       {
@@ -1682,24 +1829,150 @@
         }
       },
       {
-        "slug": "jamesle01",
-        "name": "LeBron James",
-        "team": "PHI",
+        "slug": "greenja05",
+        "name": "Jalen Green",
+        "team": "2TM",
         "z03": {
-          "fgm": 62,
-          "fga": 82
+          "fgm": 48,
+          "fga": 73
         },
         "z310": {
-          "fgm": 23,
-          "fga": 57
+          "fgm": 22,
+          "fga": 62
         },
         "z1016": {
-          "fgm": 10,
-          "fga": 21
+          "fgm": 11,
+          "fga": 31
         },
         "z16xp": {
-          "fgm": 7,
+          "fgm": 9,
           "fga": 21
+        }
+      },
+      {
+        "slug": "sarral01",
+        "name": "Alex Sarr",
+        "team": "WAS",
+        "z03": {
+          "fgm": 50,
+          "fga": 55
+        },
+        "z310": {
+          "fgm": 21,
+          "fga": 50
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 4
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 3
+        }
+      },
+      {
+        "slug": "giddejo01",
+        "name": "Josh Giddey",
+        "team": "CHI",
+        "z03": {
+          "fgm": 42,
+          "fga": 65
+        },
+        "z310": {
+          "fgm": 24,
+          "fga": 60
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 9
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 4
+        }
+      },
+      {
+        "slug": "dasiltr01",
+        "name": "Tristan Da Silva",
+        "team": "ORL",
+        "z03": {
+          "fgm": 15,
+          "fga": 19
+        },
+        "z310": {
+          "fgm": 18,
+          "fga": 32
+        },
+        "z1016": {
+          "fgm": 3,
+          "fga": 5
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 3
+        }
+      },
+      {
+        "slug": "wiggiaa01",
+        "name": "Aaron Wiggins",
+        "team": "ATL",
+        "z03": {
+          "fgm": 25,
+          "fga": 38
+        },
+        "z310": {
+          "fgm": 24,
+          "fga": 49
+        },
+        "z1016": {
+          "fgm": 11,
+          "fga": 33
+        },
+        "z16xp": {
+          "fgm": 5,
+          "fga": 10
+        }
+      },
+      {
+        "slug": "caldwke01",
+        "name": "Kentavious Caldwell-Pope",
+        "team": "PHI",
+        "z03": {
+          "fgm": 6,
+          "fga": 12
+        },
+        "z310": {
+          "fgm": 5,
+          "fga": 14
+        },
+        "z1016": {
+          "fgm": 5,
+          "fga": 11
+        },
+        "z16xp": {
+          "fgm": 5,
+          "fga": 10
+        }
+      },
+      {
+        "slug": "hartjo01",
+        "name": "Josh Hart",
+        "team": "NYK",
+        "z03": {
+          "fgm": 22,
+          "fga": 40
+        },
+        "z310": {
+          "fgm": 4,
+          "fga": 13
+        },
+        "z1016": {
+          "fgm": 6,
+          "fga": 11
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 7
         }
       },
       {
@@ -1724,27 +1997,6 @@
         }
       },
       {
-        "slug": "reaveau01",
-        "name": "Austin Reaves",
-        "team": "LAL",
-        "z03": {
-          "fgm": 24,
-          "fga": 37
-        },
-        "z310": {
-          "fgm": 48,
-          "fga": 80
-        },
-        "z1016": {
-          "fgm": 32,
-          "fga": 64
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 5
-        }
-      },
-      {
         "slug": "jonesde02",
         "name": "Derrick Jones Jr.",
         "team": "LAC",
@@ -1763,6 +2015,27 @@
         "z16xp": {
           "fgm": 0,
           "fga": 2
+        }
+      },
+      {
+        "slug": "huertke01",
+        "name": "Kevin Huerter",
+        "team": "DET",
+        "z03": {
+          "fgm": 16,
+          "fga": 24
+        },
+        "z310": {
+          "fgm": 26,
+          "fga": 44
+        },
+        "z1016": {
+          "fgm": 15,
+          "fga": 27
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 9
         }
       },
       {
@@ -1787,20 +2060,62 @@
         }
       },
       {
-        "slug": "washipj01",
-        "name": "P.J. Washington",
-        "team": "DAL",
+        "slug": "diabamo01",
+        "name": "Moussa Diabaté",
+        "team": "CHA",
         "z03": {
-          "fgm": 24,
-          "fga": 34
+          "fgm": 77,
+          "fga": 103
         },
         "z310": {
-          "fgm": 21,
-          "fga": 45
+          "fgm": 8,
+          "fga": 27
         },
         "z1016": {
+          "fgm": 1,
+          "fga": 3
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 1
+        }
+      },
+      {
+        "slug": "gilleco01",
+        "name": "Collin Gillespie",
+        "team": "PHX",
+        "z03": {
+          "fgm": 13,
+          "fga": 16
+        },
+        "z310": {
           "fgm": 6,
+          "fga": 15
+        },
+        "z1016": {
+          "fgm": 7,
+          "fga": 19
+        },
+        "z16xp": {
+          "fgm": 8,
           "fga": 12
+        }
+      },
+      {
+        "slug": "collijo01",
+        "name": "John Collins",
+        "team": "DET",
+        "z03": {
+          "fgm": 43,
+          "fga": 60
+        },
+        "z310": {
+          "fgm": 27,
+          "fga": 59
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 10
         },
         "z16xp": {
           "fgm": 1,
@@ -1808,45 +2123,24 @@
         }
       },
       {
-        "slug": "spencca01",
-        "name": "Cam Spencer",
-        "team": "MEM",
+        "slug": "embiijo01",
+        "name": "Joel Embiid",
+        "team": "PHI",
         "z03": {
-          "fgm": 8,
-          "fga": 13
+          "fgm": 43,
+          "fga": 68
         },
         "z310": {
-          "fgm": 23,
-          "fga": 37
+          "fgm": 16,
+          "fga": 50
         },
         "z1016": {
-          "fgm": 26,
-          "fga": 51
+          "fgm": 37,
+          "fga": 86
         },
         "z16xp": {
-          "fgm": 9,
-          "fga": 18
-        }
-      },
-      {
-        "slug": "anunoog01",
-        "name": "OG Anunoby",
-        "team": "NYK",
-        "z03": {
-          "fgm": 42,
-          "fga": 69
-        },
-        "z310": {
-          "fgm": 3,
-          "fga": 20
-        },
-        "z1016": {
-          "fgm": 4,
-          "fga": 14
-        },
-        "z16xp": {
-          "fgm": 2,
-          "fga": 6
+          "fgm": 14,
+          "fga": 38
         }
       },
       {
@@ -1871,24 +2165,24 @@
         }
       },
       {
-        "slug": "barnesc01",
-        "name": "Scottie Barnes",
-        "team": "TOR",
+        "slug": "georgpa01",
+        "name": "Paul George",
+        "team": "BOS",
         "z03": {
-          "fgm": 65,
-          "fga": 84
+          "fgm": 28,
+          "fga": 43
         },
         "z310": {
-          "fgm": 50,
-          "fga": 97
+          "fgm": 18,
+          "fga": 37
         },
         "z1016": {
-          "fgm": 54,
-          "fga": 113
+          "fgm": 19,
+          "fga": 41
         },
         "z16xp": {
-          "fgm": 22,
-          "fga": 56
+          "fgm": 10,
+          "fga": 37
         }
       },
       {
@@ -1913,6 +2207,48 @@
         }
       },
       {
+        "slug": "burribr01",
+        "name": "Brayden Burries",
+        "team": "MIL",
+        "z03": {
+          "fgm": 38,
+          "fga": 55
+        },
+        "z310": {
+          "fgm": 26,
+          "fga": 57
+        },
+        "z1016": {
+          "fgm": 14,
+          "fga": 35
+        },
+        "z16xp": {
+          "fgm": 4,
+          "fga": 8
+        }
+      },
+      {
+        "slug": "sharpda01",
+        "name": "Day'Ron Sharpe",
+        "team": "BKN",
+        "z03": {
+          "fgm": 63,
+          "fga": 102
+        },
+        "z310": {
+          "fgm": 17,
+          "fga": 34
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
         "slug": "nesmiaa01",
         "name": "Aaron Nesmith",
         "team": "IND",
@@ -1934,66 +2270,24 @@
         }
       },
       {
-        "slug": "greenja05",
-        "name": "Jalen Green",
-        "team": "2TM",
+        "slug": "rolliry01",
+        "name": "Ryan Rollins",
+        "team": "MIL",
         "z03": {
-          "fgm": 47,
-          "fga": 71
+          "fgm": 30,
+          "fga": 53
         },
         "z310": {
-          "fgm": 18,
+          "fgm": 21,
           "fga": 55
         },
         "z1016": {
-          "fgm": 9,
-          "fga": 28
+          "fgm": 12,
+          "fga": 26
         },
         "z16xp": {
-          "fgm": 8,
-          "fga": 20
-        }
-      },
-      {
-        "slug": "caldwke01",
-        "name": "Kentavious Caldwell-Pope",
-        "team": "PHI",
-        "z03": {
-          "fgm": 4,
-          "fga": 10
-        },
-        "z310": {
-          "fgm": 5,
-          "fga": 14
-        },
-        "z1016": {
-          "fgm": 5,
-          "fga": 9
-        },
-        "z16xp": {
-          "fgm": 5,
-          "fga": 9
-        }
-      },
-      {
-        "slug": "sarral01",
-        "name": "Alex Sarr",
-        "team": "WAS",
-        "z03": {
-          "fgm": 47,
-          "fga": 52
-        },
-        "z310": {
-          "fgm": 20,
-          "fga": 48
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 4
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 3
+          "fgm": 3,
+          "fga": 13
         }
       },
       {
@@ -2018,108 +2312,24 @@
         }
       },
       {
-        "slug": "grimequ01",
-        "name": "Quentin Grimes",
-        "team": "LAL",
+        "slug": "okorois01",
+        "name": "Isaac Okoro",
+        "team": "CHI",
         "z03": {
-          "fgm": 33,
-          "fga": 40
+          "fgm": 35,
+          "fga": 55
         },
         "z310": {
-          "fgm": 12,
-          "fga": 33
+          "fgm": 4,
+          "fga": 14
         },
         "z1016": {
-          "fgm": 2,
-          "fga": 9
+          "fgm": 0,
+          "fga": 0
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 5
-        }
-      },
-      {
-        "slug": "wiggiaa01",
-        "name": "Aaron Wiggins",
-        "team": "ATL",
-        "z03": {
-          "fgm": 24,
-          "fga": 35
-        },
-        "z310": {
-          "fgm": 24,
-          "fga": 48
-        },
-        "z1016": {
-          "fgm": 11,
-          "fga": 32
-        },
-        "z16xp": {
-          "fgm": 4,
-          "fga": 9
-        }
-      },
-      {
-        "slug": "giddejo01",
-        "name": "Josh Giddey",
-        "team": "CHI",
-        "z03": {
-          "fgm": 41,
-          "fga": 63
-        },
-        "z310": {
-          "fgm": 22,
-          "fga": 57
-        },
-        "z1016": {
-          "fgm": 2,
-          "fga": 9
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 4
-        }
-      },
-      {
-        "slug": "huertke01",
-        "name": "Kevin Huerter",
-        "team": "DET",
-        "z03": {
-          "fgm": 16,
-          "fga": 24
-        },
-        "z310": {
-          "fgm": 23,
-          "fga": 41
-        },
-        "z1016": {
-          "fgm": 15,
-          "fga": 26
-        },
-        "z16xp": {
-          "fgm": 2,
-          "fga": 9
-        }
-      },
-      {
-        "slug": "hartjo01",
-        "name": "Josh Hart",
-        "team": "NYK",
-        "z03": {
-          "fgm": 21,
-          "fga": 39
-        },
-        "z310": {
-          "fgm": 3,
-          "fga": 11
-        },
-        "z1016": {
-          "fgm": 6,
-          "fga": 11
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 7
+          "fga": 0
         }
       },
       {
@@ -2144,24 +2354,45 @@
         }
       },
       {
-        "slug": "dasiltr01",
-        "name": "Tristan Da Silva",
+        "slug": "blackan01",
+        "name": "Anthony Black",
         "team": "ORL",
         "z03": {
-          "fgm": 15,
-          "fga": 19
+          "fgm": 27,
+          "fga": 40
         },
         "z310": {
-          "fgm": 16,
-          "fga": 29
+          "fgm": 27,
+          "fga": 66
         },
         "z1016": {
-          "fgm": 2,
-          "fga": 4
+          "fgm": 5,
+          "fga": 19
         },
         "z16xp": {
-          "fgm": 0,
+          "fgm": 1,
           "fga": 3
+        }
+      },
+      {
+        "slug": "easonta01",
+        "name": "Tari Eason",
+        "team": "HOU",
+        "z03": {
+          "fgm": 55,
+          "fga": 81
+        },
+        "z310": {
+          "fgm": 15,
+          "fga": 30
+        },
+        "z1016": {
+          "fgm": 3,
+          "fga": 17
+        },
+        "z16xp": {
+          "fgm": 4,
+          "fga": 6
         }
       },
       {
@@ -2186,24 +2417,24 @@
         }
       },
       {
-        "slug": "collijo01",
-        "name": "John Collins",
-        "team": "DET",
+        "slug": "joneshe01",
+        "name": "Herbert Jones",
+        "team": "NOP",
         "z03": {
-          "fgm": 43,
-          "fga": 59
+          "fgm": 18,
+          "fga": 41
         },
         "z310": {
-          "fgm": 24,
-          "fga": 53
+          "fgm": 9,
+          "fga": 34
         },
         "z1016": {
-          "fgm": 2,
-          "fga": 10
+          "fgm": 5,
+          "fga": 13
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 4
+          "fgm": 0,
+          "fga": 3
         }
       },
       {
@@ -2228,6 +2459,27 @@
         }
       },
       {
+        "slug": "laravja01",
+        "name": "Jake LaRavia",
+        "team": "LAL",
+        "z03": {
+          "fgm": 25,
+          "fga": 40
+        },
+        "z310": {
+          "fgm": 9,
+          "fga": 26
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 4
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 1
+        }
+      },
+      {
         "slug": "holidjr01",
         "name": "Jrue Holiday",
         "team": "POR",
@@ -2246,27 +2498,6 @@
         "z16xp": {
           "fgm": 3,
           "fga": 5
-        }
-      },
-      {
-        "slug": "diabamo01",
-        "name": "Moussa Diabaté",
-        "team": "CHA",
-        "z03": {
-          "fgm": 75,
-          "fga": 99
-        },
-        "z310": {
-          "fgm": 7,
-          "fga": 25
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 3
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 1
         }
       },
       {
@@ -2291,104 +2522,41 @@
         }
       },
       {
-        "slug": "georgpa01",
-        "name": "Paul George",
-        "team": "BOS",
+        "slug": "wiggian01",
+        "name": "Andrew Wiggins",
+        "team": "MIA",
         "z03": {
-          "fgm": 27,
-          "fga": 42
-        },
-        "z310": {
-          "fgm": 18,
-          "fga": 37
-        },
-        "z1016": {
-          "fgm": 19,
-          "fga": 39
-        },
-        "z16xp": {
-          "fgm": 10,
-          "fga": 35
-        }
-      },
-      {
-        "slug": "burribr01",
-        "name": "Brayden Burries",
-        "team": "MIL",
-        "z03": {
-          "fgm": 35,
-          "fga": 51
-        },
-        "z310": {
-          "fgm": 25,
-          "fga": 53
-        },
-        "z1016": {
-          "fgm": 13,
-          "fga": 33
-        },
-        "z16xp": {
-          "fgm": 4,
-          "fga": 8
-        }
-      },
-      {
-        "slug": "gilleco01",
-        "name": "Collin Gillespie",
-        "team": "PHX",
-        "z03": {
-          "fgm": 12,
-          "fga": 15
-        },
-        "z310": {
-          "fgm": 6,
-          "fga": 15
-        },
-        "z1016": {
-          "fgm": 7,
-          "fga": 18
-        },
-        "z16xp": {
-          "fgm": 8,
-          "fga": 12
-        }
-      },
-      {
-        "slug": "embiijo01",
-        "name": "Joel Embiid",
-        "team": "PHI",
-        "z03": {
-          "fgm": 39,
-          "fga": 64
-        },
-        "z310": {
-          "fgm": 14,
-          "fga": 47
-        },
-        "z1016": {
-          "fgm": 35,
-          "fga": 80
-        },
-        "z16xp": {
-          "fgm": 14,
-          "fga": 38
-        }
-      },
-      {
-        "slug": "sharpda01",
-        "name": "Day'Ron Sharpe",
-        "team": "BKN",
-        "z03": {
-          "fgm": 63,
-          "fga": 100
+          "fgm": 16,
+          "fga": 27
         },
         "z310": {
           "fgm": 17,
-          "fga": 32
+          "fga": 34
         },
         "z1016": {
-          "fgm": 0,
-          "fga": 1
+          "fgm": 5,
+          "fga": 15
+        },
+        "z16xp": {
+          "fgm": 5,
+          "fga": 7
+        }
+      },
+      {
+        "slug": "thybuma01",
+        "name": "Matisse Thybulle",
+        "team": "LAL",
+        "z03": {
+          "fgm": 17,
+          "fga": 20
+        },
+        "z310": {
+          "fgm": 9,
+          "fga": 18
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 2
         },
         "z16xp": {
           "fgm": 0,
@@ -2396,24 +2564,24 @@
         }
       },
       {
-        "slug": "joneshe01",
-        "name": "Herbert Jones",
-        "team": "NOP",
+        "slug": "poeltja01",
+        "name": "Jakob Poeltl",
+        "team": "TOR",
         "z03": {
-          "fgm": 18,
-          "fga": 40
+          "fgm": 58,
+          "fga": 82
         },
         "z310": {
-          "fgm": 9,
-          "fga": 33
+          "fgm": 32,
+          "fga": 63
         },
         "z1016": {
-          "fgm": 5,
-          "fga": 12
+          "fgm": 10,
+          "fga": 24
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 3
+          "fga": 1
         }
       },
       {
@@ -2438,45 +2606,66 @@
         }
       },
       {
-        "slug": "okorois01",
-        "name": "Isaac Okoro",
-        "team": "CHI",
+        "slug": "simonan01",
+        "name": "Anfernee Simons",
+        "team": "PHI",
         "z03": {
-          "fgm": 31,
-          "fga": 51
+          "fgm": 10,
+          "fga": 16
         },
         "z310": {
-          "fgm": 4,
-          "fga": 12
+          "fgm": 8,
+          "fga": 21
         },
         "z1016": {
-          "fgm": 0,
-          "fga": 0
+          "fgm": 10,
+          "fga": 20
         },
         "z16xp": {
-          "fgm": 0,
-          "fga": 0
+          "fgm": 5,
+          "fga": 11
         }
       },
       {
-        "slug": "rolliry01",
-        "name": "Ryan Rollins",
-        "team": "MIL",
+        "slug": "queende01",
+        "name": "Derik Queen",
+        "team": "NOP",
         "z03": {
-          "fgm": 25,
-          "fga": 48
+          "fgm": 57,
+          "fga": 86
         },
         "z310": {
-          "fgm": 17,
-          "fga": 50
+          "fgm": 37,
+          "fga": 86
         },
         "z1016": {
-          "fgm": 11,
-          "fga": 25
+          "fgm": 8,
+          "fga": 16
         },
         "z16xp": {
-          "fgm": 3,
-          "fga": 13
+          "fgm": 2,
+          "fga": 8
+        }
+      },
+      {
+        "slug": "coulibi01",
+        "name": "Bilal Coulibaly",
+        "team": "WAS",
+        "z03": {
+          "fgm": 35,
+          "fga": 47
+        },
+        "z310": {
+          "fgm": 4,
+          "fga": 15
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 2
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 2
         }
       },
       {
@@ -2522,83 +2711,20 @@
         }
       },
       {
-        "slug": "blackan01",
-        "name": "Anthony Black",
-        "team": "ORL",
+        "slug": "wareke01",
+        "name": "Kel'el Ware",
+        "team": "MIL",
         "z03": {
-          "fgm": 25,
-          "fga": 38
+          "fgm": 74,
+          "fga": 112
         },
         "z310": {
-          "fgm": 24,
-          "fga": 61
+          "fgm": 11,
+          "fga": 39
         },
         "z1016": {
-          "fgm": 5,
-          "fga": 19
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 3
-        }
-      },
-      {
-        "slug": "wiggian01",
-        "name": "Andrew Wiggins",
-        "team": "MIA",
-        "z03": {
-          "fgm": 16,
-          "fga": 26
-        },
-        "z310": {
-          "fgm": 17,
-          "fga": 34
-        },
-        "z1016": {
-          "fgm": 5,
-          "fga": 15
-        },
-        "z16xp": {
-          "fgm": 5,
-          "fga": 7
-        }
-      },
-      {
-        "slug": "easonta01",
-        "name": "Tari Eason",
-        "team": "HOU",
-        "z03": {
-          "fgm": 52,
-          "fga": 77
-        },
-        "z310": {
-          "fgm": 14,
-          "fga": 27
-        },
-        "z1016": {
-          "fgm": 3,
-          "fga": 17
-        },
-        "z16xp": {
-          "fgm": 3,
-          "fga": 5
-        }
-      },
-      {
-        "slug": "laravja01",
-        "name": "Jake LaRavia",
-        "team": "LAL",
-        "z03": {
-          "fgm": 23,
-          "fga": 38
-        },
-        "z310": {
-          "fgm": 7,
-          "fga": 22
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 4
+          "fgm": 2,
+          "fga": 6
         },
         "z16xp": {
           "fgm": 0,
@@ -2606,24 +2732,45 @@
         }
       },
       {
-        "slug": "coulibi01",
-        "name": "Bilal Coulibaly",
-        "team": "WAS",
+        "slug": "thompkl01",
+        "name": "Klay Thompson",
+        "team": "MIA",
         "z03": {
-          "fgm": 35,
-          "fga": 47
+          "fgm": 8,
+          "fga": 13
         },
         "z310": {
-          "fgm": 4,
-          "fga": 15
+          "fgm": 5,
+          "fga": 7
         },
         "z1016": {
-          "fgm": 0,
-          "fga": 2
+          "fgm": 6,
+          "fga": 17
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 2
+          "fgm": 9,
+          "fga": 22
+        }
+      },
+      {
+        "slug": "clownno01",
+        "name": "Noah Clowney",
+        "team": "BKN",
+        "z03": {
+          "fgm": 20,
+          "fga": 25
+        },
+        "z310": {
+          "fgm": 16,
+          "fga": 33
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 6
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
         }
       },
       {
@@ -2690,45 +2837,45 @@
         }
       },
       {
-        "slug": "simonan01",
-        "name": "Anfernee Simons",
-        "team": "PHI",
+        "slug": "larsspe01",
+        "name": "Pelle Larsson",
+        "team": "MIA",
         "z03": {
-          "fgm": 10,
-          "fga": 16
+          "fgm": 36,
+          "fga": 43
         },
         "z310": {
-          "fgm": 8,
-          "fga": 21
-        },
-        "z1016": {
           "fgm": 10,
-          "fga": 20
-        },
-        "z16xp": {
-          "fgm": 4,
-          "fga": 10
-        }
-      },
-      {
-        "slug": "thybuma01",
-        "name": "Matisse Thybulle",
-        "team": "LAL",
-        "z03": {
-          "fgm": 15,
-          "fga": 18
-        },
-        "z310": {
-          "fgm": 8,
-          "fga": 17
+          "fga": 35
         },
         "z1016": {
-          "fgm": 1,
-          "fga": 2
+          "fgm": 3,
+          "fga": 5
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 0
+          "fga": 1
+        }
+      },
+      {
+        "slug": "sheadja01",
+        "name": "Jamal Shead",
+        "team": "TOR",
+        "z03": {
+          "fgm": 16,
+          "fga": 31
+        },
+        "z310": {
+          "fgm": 12,
+          "fga": 31
+        },
+        "z1016": {
+          "fgm": 14,
+          "fga": 28
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 7
         }
       },
       {
@@ -2753,45 +2900,108 @@
         }
       },
       {
-        "slug": "queende01",
-        "name": "Derik Queen",
-        "team": "NOP",
+        "slug": "risacza01",
+        "name": "Zaccharie Risacher",
+        "team": "DAL",
         "z03": {
-          "fgm": 55,
-          "fga": 82
+          "fgm": 44,
+          "fga": 59
         },
         "z310": {
-          "fgm": 33,
-          "fga": 79
+          "fgm": 15,
+          "fga": 36
         },
         "z1016": {
-          "fgm": 7,
-          "fga": 15
+          "fgm": 1,
+          "fga": 4
         },
         "z16xp": {
-          "fgm": 2,
-          "fga": 8
+          "fgm": 3,
+          "fga": 5
         }
       },
       {
-        "slug": "poeltja01",
-        "name": "Jakob Poeltl",
-        "team": "TOR",
+        "slug": "quetane01",
+        "name": "Neemias Queta",
+        "team": "BOS",
         "z03": {
-          "fgm": 56,
-          "fga": 79
+          "fgm": 61,
+          "fga": 86
         },
         "z310": {
-          "fgm": 30,
-          "fga": 60
+          "fgm": 31,
+          "fga": 58
         },
         "z1016": {
-          "fgm": 9,
-          "fga": 23
+          "fgm": 3,
+          "fga": 7
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 1
+          "fga": 2
+        }
+      },
+      {
+        "slug": "ballla01",
+        "name": "LaMelo Ball",
+        "team": "MIN",
+        "z03": {
+          "fgm": 25,
+          "fga": 38
+        },
+        "z310": {
+          "fgm": 24,
+          "fga": 55
+        },
+        "z1016": {
+          "fgm": 8,
+          "fga": 21
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 7
+        }
+      },
+      {
+        "slug": "gaffoda01",
+        "name": "Daniel Gafford",
+        "team": "DAL",
+        "z03": {
+          "fgm": 65,
+          "fga": 84
+        },
+        "z310": {
+          "fgm": 22,
+          "fga": 44
+        },
+        "z1016": {
+          "fgm": 5,
+          "fga": 7
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 2
+        }
+      },
+      {
+        "slug": "dortlu01",
+        "name": "Luguentz Dort",
+        "team": "ATL",
+        "z03": {
+          "fgm": 28,
+          "fga": 53
+        },
+        "z310": {
+          "fgm": 2,
+          "fga": 12
+        },
+        "z1016": {
+          "fgm": 5,
+          "fga": 15
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 2
         }
       },
       {
@@ -2816,45 +3026,45 @@
         }
       },
       {
-        "slug": "thompkl01",
-        "name": "Klay Thompson",
-        "team": "MIA",
+        "slug": "sensabr01",
+        "name": "Brice Sensabaugh",
+        "team": "UTA",
         "z03": {
-          "fgm": 7,
-          "fga": 11
+          "fgm": 11,
+          "fga": 18
         },
         "z310": {
-          "fgm": 5,
-          "fga": 7
+          "fgm": 28,
+          "fga": 55
         },
         "z1016": {
-          "fgm": 6,
-          "fga": 17
+          "fgm": 21,
+          "fga": 39
         },
         "z16xp": {
-          "fgm": 9,
-          "fga": 22
+          "fgm": 5,
+          "fga": 11
         }
       },
       {
-        "slug": "wareke01",
-        "name": "Kel'el Ware",
-        "team": "MIL",
+        "slug": "smithja04",
+        "name": "Jalen Smith",
+        "team": "CHI",
         "z03": {
-          "fgm": 72,
-          "fga": 107
+          "fgm": 52,
+          "fga": 67
         },
         "z310": {
-          "fgm": 10,
-          "fga": 37
+          "fgm": 6,
+          "fga": 17
         },
         "z1016": {
-          "fgm": 2,
-          "fga": 6
+          "fgm": 1,
+          "fga": 3
         },
         "z16xp": {
-          "fgm": 0,
-          "fga": 0
+          "fgm": 2,
+          "fga": 4
         }
       },
       {
@@ -2900,45 +3110,87 @@
         }
       },
       {
-        "slug": "sheadja01",
-        "name": "Jamal Shead",
-        "team": "TOR",
+        "slug": "meltode01",
+        "name": "De'Anthony Melton",
+        "team": "GSW",
         "z03": {
-          "fgm": 16,
-          "fga": 31
-        },
-        "z310": {
-          "fgm": 12,
-          "fga": 30
-        },
-        "z1016": {
-          "fgm": 14,
-          "fga": 28
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 6
-        }
-      },
-      {
-        "slug": "larsspe01",
-        "name": "Pelle Larsson",
-        "team": "MIA",
-        "z03": {
-          "fgm": 34,
-          "fga": 41
+          "fgm": 11,
+          "fga": 15
         },
         "z310": {
           "fgm": 9,
-          "fga": 33
+          "fga": 38
         },
         "z1016": {
-          "fgm": 3,
+          "fgm": 1,
           "fga": 5
         },
         "z16xp": {
+          "fgm": 2,
+          "fga": 8
+        }
+      },
+      {
+        "slug": "lylestr01",
+        "name": "Trey Lyles",
+        "team": "MIN",
+        "z03": {
+          "fgm": 25,
+          "fga": 31
+        },
+        "z310": {
+          "fgm": 6,
+          "fga": 16
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 5
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 2
+        }
+      },
+      {
+        "slug": "allengr01",
+        "name": "Grayson Allen",
+        "team": "CHA",
+        "z03": {
+          "fgm": 11,
+          "fga": 14
+        },
+        "z310": {
+          "fgm": 10,
+          "fga": 27
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 8
+        },
+        "z16xp": {
           "fgm": 0,
-          "fga": 1
+          "fga": 0
+        }
+      },
+      {
+        "slug": "jamessi01",
+        "name": "Sion James",
+        "team": "CHA",
+        "z03": {
+          "fgm": 18,
+          "fga": 25
+        },
+        "z310": {
+          "fgm": 5,
+          "fga": 15
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 2
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
         }
       },
       {
@@ -2984,45 +3236,24 @@
         }
       },
       {
-        "slug": "jamessi01",
-        "name": "Sion James",
-        "team": "CHA",
+        "slug": "hausesa01",
+        "name": "Sam Hauser",
+        "team": "BOS",
         "z03": {
-          "fgm": 18,
-          "fga": 25
+          "fgm": 8,
+          "fga": 13
         },
         "z310": {
-          "fgm": 5,
-          "fga": 15
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 2
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "clownno01",
-        "name": "Noah Clowney",
-        "team": "BKN",
-        "z03": {
-          "fgm": 20,
-          "fga": 25
-        },
-        "z310": {
-          "fgm": 12,
-          "fga": 27
-        },
-        "z1016": {
           "fgm": 2,
-          "fga": 6
+          "fga": 8
+        },
+        "z1016": {
+          "fgm": 3,
+          "fga": 3
         },
         "z16xp": {
-          "fgm": 0,
-          "fga": 0
+          "fgm": 1,
+          "fga": 2
         }
       },
       {
@@ -3047,150 +3278,45 @@
         }
       },
       {
-        "slug": "risacza01",
-        "name": "Zaccharie Risacher",
-        "team": "DAL",
+        "slug": "hayesja02",
+        "name": "Jaxson Hayes",
+        "team": "UTA",
         "z03": {
-          "fgm": 38,
-          "fga": 53
+          "fgm": 47,
+          "fga": 58
         },
         "z310": {
-          "fgm": 15,
-          "fga": 35
+          "fgm": 39,
+          "fga": 65
         },
         "z1016": {
           "fgm": 1,
           "fga": 4
         },
         "z16xp": {
-          "fgm": 3,
-          "fga": 5
-        }
-      },
-      {
-        "slug": "quetane01",
-        "name": "Neemias Queta",
-        "team": "BOS",
-        "z03": {
-          "fgm": 56,
-          "fga": 81
-        },
-        "z310": {
-          "fgm": 29,
-          "fga": 54
-        },
-        "z1016": {
-          "fgm": 3,
-          "fga": 6
-        },
-        "z16xp": {
           "fgm": 0,
-          "fga": 2
+          "fga": 0
         }
       },
       {
-        "slug": "sensabr01",
-        "name": "Brice Sensabaugh",
-        "team": "UTA",
+        "slug": "brownmi02",
+        "name": "Mikel Brown Jr.",
+        "team": "BKN",
         "z03": {
-          "fgm": 11,
-          "fga": 18
-        },
-        "z310": {
-          "fgm": 28,
-          "fga": 54
-        },
-        "z1016": {
-          "fgm": 20,
-          "fga": 36
-        },
-        "z16xp": {
-          "fgm": 5,
-          "fga": 11
-        }
-      },
-      {
-        "slug": "lylestr01",
-        "name": "Trey Lyles",
-        "team": "MIN",
-        "z03": {
-          "fgm": 24,
+          "fgm": 18,
           "fga": 30
         },
         "z310": {
-          "fgm": 5,
-          "fga": 13
+          "fgm": 13,
+          "fga": 41
         },
         "z1016": {
-          "fgm": 1,
-          "fga": 5
+          "fgm": 8,
+          "fga": 18
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 2
-        }
-      },
-      {
-        "slug": "gaffoda01",
-        "name": "Daniel Gafford",
-        "team": "DAL",
-        "z03": {
-          "fgm": 60,
-          "fga": 78
-        },
-        "z310": {
-          "fgm": 21,
-          "fga": 42
-        },
-        "z1016": {
-          "fgm": 5,
-          "fga": 7
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 2
-        }
-      },
-      {
-        "slug": "ballla01",
-        "name": "LaMelo Ball",
-        "team": "MIN",
-        "z03": {
-          "fgm": 24,
-          "fga": 37
-        },
-        "z310": {
-          "fgm": 23,
-          "fga": 54
-        },
-        "z1016": {
-          "fgm": 7,
-          "fga": 19
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 5
-        }
-      },
-      {
-        "slug": "dortlu01",
-        "name": "Luguentz Dort",
-        "team": "ATL",
-        "z03": {
-          "fgm": 28,
-          "fga": 51
-        },
-        "z310": {
-          "fgm": 2,
-          "fga": 12
-        },
-        "z1016": {
-          "fgm": 5,
-          "fga": 15
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 1
+          "fgm": 10,
+          "fga": 22
         }
       },
       {
@@ -3215,45 +3341,45 @@
         }
       },
       {
-        "slug": "meltode01",
-        "name": "De'Anthony Melton",
-        "team": "GSW",
+        "slug": "robindu01",
+        "name": "Duncan Robinson",
+        "team": "DET",
         "z03": {
-          "fgm": 10,
-          "fga": 14
+          "fgm": 11,
+          "fga": 13
         },
         "z310": {
-          "fgm": 9,
-          "fga": 38
+          "fgm": 12,
+          "fga": 26
         },
         "z1016": {
           "fgm": 1,
-          "fga": 5
+          "fga": 7
         },
         "z16xp": {
-          "fgm": 2,
-          "fga": 8
+          "fgm": 3,
+          "fga": 3
         }
       },
       {
-        "slug": "smithja04",
-        "name": "Jalen Smith",
-        "team": "CHI",
+        "slug": "mamuksa01",
+        "name": "Sandro Mamukelashvili",
+        "team": "LAL",
         "z03": {
-          "fgm": 52,
-          "fga": 67
+          "fgm": 22,
+          "fga": 38
         },
         "z310": {
-          "fgm": 6,
-          "fga": 16
+          "fgm": 22,
+          "fga": 44
         },
         "z1016": {
-          "fgm": 1,
-          "fga": 3
+          "fgm": 5,
+          "fga": 7
         },
         "z16xp": {
-          "fgm": 2,
-          "fga": 4
+          "fgm": 0,
+          "fga": 2
         }
       },
       {
@@ -3320,45 +3446,24 @@
         }
       },
       {
-        "slug": "allengr01",
-        "name": "Grayson Allen",
-        "team": "CHA",
+        "slug": "ighodos01",
+        "name": "Oso Ighodaro",
+        "team": "PHX",
         "z03": {
-          "fgm": 10,
-          "fga": 13
+          "fgm": 33,
+          "fga": 44
         },
         "z310": {
-          "fgm": 9,
-          "fga": 26
+          "fgm": 18,
+          "fga": 43
         },
         "z1016": {
-          "fgm": 2,
-          "fga": 8
+          "fgm": 6,
+          "fga": 13
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "hausesa01",
-        "name": "Sam Hauser",
-        "team": "BOS",
-        "z03": {
-          "fgm": 7,
-          "fga": 11
-        },
-        "z310": {
-          "fgm": 2,
-          "fga": 8
-        },
-        "z1016": {
-          "fgm": 3,
-          "fga": 3
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 2
+          "fga": 1
         }
       },
       {
@@ -3383,24 +3488,45 @@
         }
       },
       {
-        "slug": "hayesja02",
-        "name": "Jaxson Hayes",
-        "team": "UTA",
+        "slug": "greendr01",
+        "name": "Draymond Green",
+        "team": "GSW",
         "z03": {
-          "fgm": 43,
-          "fga": 53
+          "fgm": 11,
+          "fga": 21
         },
         "z310": {
-          "fgm": 37,
-          "fga": 62
+          "fgm": 4,
+          "fga": 12
         },
         "z1016": {
-          "fgm": 1,
-          "fga": 4
+          "fgm": 3,
+          "fga": 5
         },
         "z16xp": {
-          "fgm": 0,
-          "fga": 0
+          "fgm": 1,
+          "fga": 2
+        }
+      },
+      {
+        "slug": "flemiki01",
+        "name": "Kingston Flemings",
+        "team": "ATL",
+        "z03": {
+          "fgm": 33,
+          "fga": 50
+        },
+        "z310": {
+          "fgm": 6,
+          "fga": 23
+        },
+        "z1016": {
+          "fgm": 13,
+          "fga": 26
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 8
         }
       },
       {
@@ -3425,24 +3551,24 @@
         }
       },
       {
-        "slug": "mamuksa01",
-        "name": "Sandro Mamukelashvili",
-        "team": "LAL",
+        "slug": "jonestr01",
+        "name": "Tre Jones",
+        "team": "CHI",
         "z03": {
-          "fgm": 21,
-          "fga": 35
+          "fgm": 74,
+          "fga": 106
         },
         "z310": {
-          "fgm": 19,
-          "fga": 41
+          "fgm": 21,
+          "fga": 58
         },
         "z1016": {
-          "fgm": 5,
-          "fga": 7
+          "fgm": 3,
+          "fga": 13
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 2
+          "fga": 4
         }
       },
       {
@@ -3467,66 +3593,45 @@
         }
       },
       {
-        "slug": "brownmi02",
-        "name": "Mikel Brown Jr.",
-        "team": "BKN",
+        "slug": "battlja01",
+        "name": "Jamison Battle",
+        "team": "TOR",
         "z03": {
           "fgm": 18,
-          "fga": 30
+          "fga": 26
         },
         "z310": {
-          "fgm": 8,
-          "fga": 33
+          "fgm": 12,
+          "fga": 17
         },
         "z1016": {
-          "fgm": 8,
-          "fga": 18
+          "fgm": 2,
+          "fga": 5
         },
         "z16xp": {
-          "fgm": 10,
-          "fga": 21
-        }
-      },
-      {
-        "slug": "robindu01",
-        "name": "Duncan Robinson",
-        "team": "DET",
-        "z03": {
-          "fgm": 11,
-          "fga": 13
-        },
-        "z310": {
-          "fgm": 10,
-          "fga": 23
-        },
-        "z1016": {
           "fgm": 1,
-          "fga": 7
-        },
-        "z16xp": {
-          "fgm": 3,
           "fga": 3
         }
       },
       {
-        "slug": "ighodos01",
-        "name": "Oso Ighodaro",
-        "team": "PHX",
+        "slug": "scheiba01",
+        "name": "Baylor Scheierman",
+        "team": "BOS",
         "z03": {
-          "fgm": 31,
-          "fga": 40
+          "fgm": 9,
+          "fga": 11
         },
         "z310": {
-          "fgm": 18,
-          "fga": 43
+          "fgm": 8,
+          "fga": 21
         },
         "z1016": {
-          "fgm": 6,
-          "fga": 12
+          "fgm": 4,
+          "fga": 15
         },
         "z16xp": {
-          "fgm": 0,
-          "fga": 1
+          "fgm": 2,
+          "fga": 5
         }
       },
       {
@@ -3572,27 +3677,6 @@
         }
       },
       {
-        "slug": "jonestr01",
-        "name": "Tre Jones",
-        "team": "CHI",
-        "z03": {
-          "fgm": 73,
-          "fga": 103
-        },
-        "z310": {
-          "fgm": 17,
-          "fga": 52
-        },
-        "z1016": {
-          "fgm": 3,
-          "fga": 13
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 4
-        }
-      },
-      {
         "slug": "boozeca02",
         "name": "Cameron Boozer",
         "team": "MEM",
@@ -3611,6 +3695,27 @@
         "z16xp": {
           "fgm": 1,
           "fga": 5
+        }
+      },
+      {
+        "slug": "willizi02",
+        "name": "Ziaire Williams",
+        "team": "LAL",
+        "z03": {
+          "fgm": 23,
+          "fga": 28
+        },
+        "z310": {
+          "fgm": 7,
+          "fga": 16
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 3
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 2
         }
       },
       {
@@ -3635,24 +3740,45 @@
         }
       },
       {
-        "slug": "greendr01",
-        "name": "Draymond Green",
-        "team": "GSW",
+        "slug": "maluakh01",
+        "name": "Khaman Maluach",
+        "team": "PHX",
         "z03": {
-          "fgm": 10,
-          "fga": 20
+          "fgm": 44,
+          "fga": 60
         },
         "z310": {
-          "fgm": 3,
-          "fga": 11
+          "fgm": 26,
+          "fga": 51
         },
         "z1016": {
-          "fgm": 2,
-          "fga": 4
+          "fgm": 1,
+          "fga": 1
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 2
+          "fgm": 0,
+          "fga": 1
+        }
+      },
+      {
+        "slug": "hylanbo01",
+        "name": "Bones Hyland",
+        "team": "MIN",
+        "z03": {
+          "fgm": 25,
+          "fga": 40
+        },
+        "z310": {
+          "fgm": 7,
+          "fga": 21
+        },
+        "z1016": {
+          "fgm": 9,
+          "fga": 19
+        },
+        "z16xp": {
+          "fgm": 6,
+          "fga": 11
         }
       },
       {
@@ -3677,66 +3803,45 @@
         }
       },
       {
-        "slug": "flemiki01",
-        "name": "Kingston Flemings",
-        "team": "ATL",
+        "slug": "amentna01",
+        "name": "Nate Ament",
+        "team": "MIL",
         "z03": {
-          "fgm": 28,
-          "fga": 44
+          "fgm": 33,
+          "fga": 42
         },
         "z310": {
           "fgm": 5,
-          "fga": 21
+          "fga": 25
         },
         "z1016": {
-          "fgm": 11,
-          "fga": 24
+          "fgm": 0,
+          "fga": 1
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 8
+          "fgm": 0,
+          "fga": 5
         }
       },
       {
-        "slug": "scheiba01",
-        "name": "Baylor Scheierman",
-        "team": "BOS",
+        "slug": "wolfda01",
+        "name": "Danny Wolf",
+        "team": "BKN",
         "z03": {
-          "fgm": 9,
-          "fga": 11
+          "fgm": 14,
+          "fga": 30
         },
         "z310": {
-          "fgm": 7,
-          "fga": 19
+          "fgm": 4,
+          "fga": 17
         },
         "z1016": {
-          "fgm": 2,
-          "fga": 13
+          "fgm": 0,
+          "fga": 1
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 4
-        }
-      },
-      {
-        "slug": "battlja01",
-        "name": "Jamison Battle",
-        "team": "TOR",
-        "z03": {
-          "fgm": 16,
-          "fga": 24
-        },
-        "z310": {
-          "fgm": 11,
-          "fga": 16
-        },
-        "z1016": {
-          "fgm": 2,
-          "fga": 4
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 3
+          "fgm": 0,
+          "fga": 0
         }
       },
       {
@@ -3761,23 +3866,44 @@
         }
       },
       {
-        "slug": "willizi02",
-        "name": "Ziaire Williams",
-        "team": "LAL",
+        "slug": "marshna01",
+        "name": "Naji Marshall",
+        "team": "DAL",
         "z03": {
-          "fgm": 22,
-          "fga": 27
+          "fgm": 25,
+          "fga": 37
         },
         "z310": {
-          "fgm": 6,
-          "fga": 13
+          "fgm": 23,
+          "fga": 46
         },
         "z1016": {
-          "fgm": 1,
-          "fga": 3
+          "fgm": 7,
+          "fga": 18
         },
         "z16xp": {
-          "fgm": 1,
+          "fgm": 3,
+          "fga": 9
+        }
+      },
+      {
+        "slug": "graveal01",
+        "name": "Allen Graves",
+        "team": "TOR",
+        "z03": {
+          "fgm": 21,
+          "fga": 34
+        },
+        "z310": {
+          "fgm": 9,
+          "fga": 16
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 6
+        },
+        "z16xp": {
+          "fgm": 0,
           "fga": 2
         }
       },
@@ -3803,24 +3929,66 @@
         }
       },
       {
-        "slug": "maluakh01",
-        "name": "Khaman Maluach",
-        "team": "PHX",
+        "slug": "portibo01",
+        "name": "Bobby Portis",
+        "team": "MIA",
         "z03": {
-          "fgm": 41,
-          "fga": 56
+          "fgm": 15,
+          "fga": 25
         },
         "z310": {
-          "fgm": 25,
-          "fga": 49
+          "fgm": 8,
+          "fga": 21
         },
         "z1016": {
-          "fgm": 1,
-          "fga": 1
+          "fgm": 6,
+          "fga": 20
+        },
+        "z16xp": {
+          "fgm": 8,
+          "fga": 18
+        }
+      },
+      {
+        "slug": "elliske01",
+        "name": "Keon Ellis",
+        "team": "BKN",
+        "z03": {
+          "fgm": 6,
+          "fga": 10
+        },
+        "z310": {
+          "fgm": 5,
+          "fga": 11
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 6
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 1
+          "fga": 2
+        }
+      },
+      {
+        "slug": "johnstr03",
+        "name": "Tre Johnson",
+        "team": "WAS",
+        "z03": {
+          "fgm": 5,
+          "fga": 7
+        },
+        "z310": {
+          "fgm": 8,
+          "fga": 19
+        },
+        "z1016": {
+          "fgm": 15,
+          "fga": 31
+        },
+        "z16xp": {
+          "fgm": 10,
+          "fga": 20
         }
       },
       {
@@ -3845,45 +4013,24 @@
         }
       },
       {
-        "slug": "wolfda01",
-        "name": "Danny Wolf",
-        "team": "BKN",
+        "slug": "niangge01",
+        "name": "Georges Niang",
+        "team": "GSW",
         "z03": {
-          "fgm": 14,
-          "fga": 30
+          "fgm": 8,
+          "fga": 14
         },
         "z310": {
-          "fgm": 4,
-          "fga": 17
+          "fgm": 22,
+          "fga": 41
         },
         "z1016": {
-          "fgm": 0,
-          "fga": 1
+          "fgm": 2,
+          "fga": 7
         },
         "z16xp": {
           "fgm": 0,
           "fga": 0
-        }
-      },
-      {
-        "slug": "graveal01",
-        "name": "Allen Graves",
-        "team": "TOR",
-        "z03": {
-          "fgm": 21,
-          "fga": 33
-        },
-        "z310": {
-          "fgm": 9,
-          "fga": 16
-        },
-        "z1016": {
-          "fgm": 2,
-          "fga": 6
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 2
         }
       },
       {
@@ -3908,45 +4055,24 @@
         }
       },
       {
-        "slug": "hylanbo01",
-        "name": "Bones Hyland",
-        "team": "MIN",
+        "slug": "conwery01",
+        "name": "Ryan Conwell",
+        "team": "MIA",
         "z03": {
-          "fgm": 24,
-          "fga": 37
+          "fgm": 11,
+          "fga": 16
         },
         "z310": {
-          "fgm": 6,
-          "fga": 19
-        },
-        "z1016": {
-          "fgm": 9,
-          "fga": 19
-        },
-        "z16xp": {
           "fgm": 5,
-          "fga": 10
-        }
-      },
-      {
-        "slug": "marshna01",
-        "name": "Naji Marshall",
-        "team": "DAL",
-        "z03": {
-          "fgm": 25,
-          "fga": 37
-        },
-        "z310": {
-          "fgm": 23,
-          "fga": 45
+          "fga": 14
         },
         "z1016": {
-          "fgm": 7,
-          "fga": 18
+          "fgm": 1,
+          "fga": 5
         },
         "z16xp": {
-          "fgm": 3,
-          "fga": 9
+          "fgm": 0,
+          "fga": 2
         }
       },
       {
@@ -3971,24 +4097,66 @@
         }
       },
       {
-        "slug": "portibo01",
-        "name": "Bobby Portis",
-        "team": "MIA",
+        "slug": "hieldbu01",
+        "name": "Buddy Hield",
+        "team": "CHI",
         "z03": {
-          "fgm": 15,
-          "fga": 25
+          "fgm": 22,
+          "fga": 35
         },
         "z310": {
-          "fgm": 8,
-          "fga": 20
+          "fgm": 4,
+          "fga": 8
         },
         "z1016": {
-          "fgm": 6,
-          "fga": 19
+          "fgm": 1,
+          "fga": 1
         },
         "z16xp": {
-          "fgm": 8,
-          "fga": 18
+          "fgm": 3,
+          "fga": 5
+        }
+      },
+      {
+        "slug": "suggsja01",
+        "name": "Jalen Suggs",
+        "team": "ORL",
+        "z03": {
+          "fgm": 16,
+          "fga": 21
+        },
+        "z310": {
+          "fgm": 13,
+          "fga": 35
+        },
+        "z1016": {
+          "fgm": 3,
+          "fga": 15
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 6
+        }
+      },
+      {
+        "slug": "smartma01",
+        "name": "Marcus Smart",
+        "team": "HOU",
+        "z03": {
+          "fgm": 7,
+          "fga": 12
+        },
+        "z310": {
+          "fgm": 9,
+          "fga": 17
+        },
+        "z1016": {
+          "fgm": 4,
+          "fga": 11
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 7
         }
       },
       {
@@ -4013,45 +4181,87 @@
         }
       },
       {
-        "slug": "amentna01",
-        "name": "Nate Ament",
-        "team": "MIL",
+        "slug": "poolejo01",
+        "name": "Jordan Poole",
+        "team": "2TM",
         "z03": {
-          "fgm": 30,
-          "fga": 38
+          "fgm": 18,
+          "fga": 26
         },
         "z310": {
-          "fgm": 5,
-          "fga": 20
+          "fgm": 8,
+          "fga": 27
         },
         "z1016": {
-          "fgm": 0,
-          "fga": 1
+          "fgm": 1,
+          "fga": 6
         },
         "z16xp": {
-          "fgm": 0,
+          "fgm": 1,
           "fga": 5
         }
       },
       {
-        "slug": "niangge01",
-        "name": "Georges Niang",
-        "team": "GSW",
+        "slug": "sheppre01",
+        "name": "Reed Sheppard",
+        "team": "HOU",
         "z03": {
-          "fgm": 8,
-          "fga": 14
+          "fgm": 14,
+          "fga": 17
+        },
+        "z310": {
+          "fgm": 2,
+          "fga": 8
+        },
+        "z1016": {
+          "fgm": 7,
+          "fga": 17
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 7
+        }
+      },
+      {
+        "slug": "mykhasv01",
+        "name": "Svi Mykhailiuk",
+        "team": "UTA",
+        "z03": {
+          "fgm": 5,
+          "fga": 12
+        },
+        "z310": {
+          "fgm": 9,
+          "fga": 19
+        },
+        "z1016": {
+          "fgm": 4,
+          "fga": 9
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 2
+        }
+      },
+      {
+        "slug": "powelno01",
+        "name": "Norman Powell",
+        "team": "CHI",
+        "z03": {
+          "fgm": 35,
+          "fga": 55
         },
         "z310": {
           "fgm": 21,
           "fga": 39
         },
         "z1016": {
-          "fgm": 2,
-          "fga": 7
+          "fgm": 7,
+          "fga": 18
         },
         "z16xp": {
-          "fgm": 0,
-          "fga": 0
+          "fgm": 6,
+          "fga": 15
         }
       },
       {
@@ -4073,27 +4283,6 @@
         "z16xp": {
           "fgm": 2,
           "fga": 3
-        }
-      },
-      {
-        "slug": "johnstr03",
-        "name": "Tre Johnson",
-        "team": "WAS",
-        "z03": {
-          "fgm": 5,
-          "fga": 7
-        },
-        "z310": {
-          "fgm": 8,
-          "fga": 19
-        },
-        "z1016": {
-          "fgm": 14,
-          "fga": 28
-        },
-        "z16xp": {
-          "fgm": 10,
-          "fga": 20
         }
       },
       {
@@ -4139,48 +4328,6 @@
         }
       },
       {
-        "slug": "hieldbu01",
-        "name": "Buddy Hield",
-        "team": "CHI",
-        "z03": {
-          "fgm": 22,
-          "fga": 35
-        },
-        "z310": {
-          "fgm": 4,
-          "fga": 8
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 1
-        },
-        "z16xp": {
-          "fgm": 3,
-          "fga": 5
-        }
-      },
-      {
-        "slug": "elliske01",
-        "name": "Keon Ellis",
-        "team": "BKN",
-        "z03": {
-          "fgm": 6,
-          "fga": 10
-        },
-        "z310": {
-          "fgm": 5,
-          "fga": 9
-        },
-        "z1016": {
-          "fgm": 2,
-          "fga": 6
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 2
-        }
-      },
-      {
         "slug": "strusma01",
         "name": "Max Strus",
         "team": "LAC",
@@ -4199,27 +4346,6 @@
         "z16xp": {
           "fgm": 0,
           "fga": 1
-        }
-      },
-      {
-        "slug": "conwery01",
-        "name": "Ryan Conwell",
-        "team": "MIA",
-        "z03": {
-          "fgm": 11,
-          "fga": 16
-        },
-        "z310": {
-          "fgm": 5,
-          "fga": 14
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 4
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 2
         }
       },
       {
@@ -4244,6 +4370,48 @@
         }
       },
       {
+        "slug": "santogu01",
+        "name": "Gui Santos",
+        "team": "GSW",
+        "z03": {
+          "fgm": 17,
+          "fga": 28
+        },
+        "z310": {
+          "fgm": 19,
+          "fga": 40
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 2
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "whiteco01",
+        "name": "Coby White",
+        "team": "CHA",
+        "z03": {
+          "fgm": 33,
+          "fga": 48
+        },
+        "z310": {
+          "fgm": 17,
+          "fga": 46
+        },
+        "z1016": {
+          "fgm": 9,
+          "fga": 23
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 13
+        }
+      },
+      {
         "slug": "okogijo01",
         "name": "Josh Okogie",
         "team": "UTA",
@@ -4265,45 +4433,108 @@
         }
       },
       {
-        "slug": "sheppre01",
-        "name": "Reed Sheppard",
-        "team": "HOU",
+        "slug": "goodwjo01",
+        "name": "Jordan Goodwin",
+        "team": "PHX",
         "z03": {
-          "fgm": 14,
-          "fga": 17
+          "fgm": 12,
+          "fga": 25
         },
         "z310": {
-          "fgm": 2,
-          "fga": 7
+          "fgm": 5,
+          "fga": 16
         },
         "z1016": {
           "fgm": 7,
-          "fga": 17
+          "fga": 10
         },
         "z16xp": {
-          "fgm": 2,
-          "fga": 7
+          "fgm": 1,
+          "fga": 5
         }
       },
       {
-        "slug": "poolejo01",
-        "name": "Jordan Poole",
-        "team": "2TM",
+        "slug": "edeyza01",
+        "name": "Zach Edey",
+        "team": "MEM",
         "z03": {
-          "fgm": 18,
-          "fga": 26
+          "fgm": 47,
+          "fga": 62
         },
         "z310": {
-          "fgm": 6,
-          "fga": 24
+          "fgm": 24,
+          "fga": 55
         },
         "z1016": {
           "fgm": 1,
-          "fga": 5
+          "fga": 4
         },
         "z16xp": {
-          "fgm": 1,
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "murrakr01",
+        "name": "Kris Murray",
+        "team": "MEM",
+        "z03": {
+          "fgm": 29,
+          "fga": 34
+        },
+        "z310": {
+          "fgm": 2,
           "fga": 5
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "demineg01",
+        "name": "Egor Dëmin",
+        "team": "BKN",
+        "z03": {
+          "fgm": 18,
+          "fga": 34
+        },
+        "z310": {
+          "fgm": 4,
+          "fga": 16
+        },
+        "z1016": {
+          "fgm": 4,
+          "fga": 8
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 4
+        }
+      },
+      {
+        "slug": "sextoco01",
+        "name": "Collin Sexton",
+        "team": "LAL",
+        "z03": {
+          "fgm": 23,
+          "fga": 36
+        },
+        "z310": {
+          "fgm": 33,
+          "fga": 61
+        },
+        "z1016": {
+          "fgm": 6,
+          "fga": 12
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 3
         }
       },
       {
@@ -4328,27 +4559,6 @@
         }
       },
       {
-        "slug": "suggsja01",
-        "name": "Jalen Suggs",
-        "team": "ORL",
-        "z03": {
-          "fgm": 12,
-          "fga": 17
-        },
-        "z310": {
-          "fgm": 11,
-          "fga": 30
-        },
-        "z1016": {
-          "fgm": 3,
-          "fga": 15
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 5
-        }
-      },
-      {
         "slug": "sandeko01",
         "name": "Kobe Sanders",
         "team": "LAC",
@@ -4367,90 +4577,6 @@
         "z16xp": {
           "fgm": 3,
           "fga": 5
-        }
-      },
-      {
-        "slug": "mykhasv01",
-        "name": "Svi Mykhailiuk",
-        "team": "UTA",
-        "z03": {
-          "fgm": 4,
-          "fga": 10
-        },
-        "z310": {
-          "fgm": 9,
-          "fga": 19
-        },
-        "z1016": {
-          "fgm": 4,
-          "fga": 9
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 2
-        }
-      },
-      {
-        "slug": "smartma01",
-        "name": "Marcus Smart",
-        "team": "HOU",
-        "z03": {
-          "fgm": 7,
-          "fga": 10
-        },
-        "z310": {
-          "fgm": 9,
-          "fga": 16
-        },
-        "z1016": {
-          "fgm": 4,
-          "fga": 10
-        },
-        "z16xp": {
-          "fgm": 2,
-          "fga": 7
-        }
-      },
-      {
-        "slug": "goodwjo01",
-        "name": "Jordan Goodwin",
-        "team": "PHX",
-        "z03": {
-          "fgm": 12,
-          "fga": 24
-        },
-        "z310": {
-          "fgm": 5,
-          "fga": 16
-        },
-        "z1016": {
-          "fgm": 7,
-          "fga": 10
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 5
-        }
-      },
-      {
-        "slug": "santogu01",
-        "name": "Gui Santos",
-        "team": "GSW",
-        "z03": {
-          "fgm": 16,
-          "fga": 27
-        },
-        "z310": {
-          "fgm": 19,
-          "fga": 40
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 2
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
         }
       },
       {
@@ -4475,24 +4601,24 @@
         }
       },
       {
-        "slug": "powelno01",
-        "name": "Norman Powell",
-        "team": "CHI",
+        "slug": "johnsmo01",
+        "name": "Morez Johnson Jr.",
+        "team": "DAL",
         "z03": {
-          "fgm": 31,
-          "fga": 48
+          "fgm": 37,
+          "fga": 51
         },
         "z310": {
-          "fgm": 19,
-          "fga": 36
+          "fgm": 11,
+          "fga": 45
         },
         "z1016": {
-          "fgm": 6,
-          "fga": 16
+          "fgm": 3,
+          "fga": 7
         },
         "z16xp": {
-          "fgm": 5,
-          "fga": 14
+          "fgm": 1,
+          "fga": 4
         }
       },
       {
@@ -4517,23 +4643,23 @@
         }
       },
       {
-        "slug": "sextoco01",
-        "name": "Collin Sexton",
-        "team": "LAL",
+        "slug": "greenaj01",
+        "name": "A.J. Green",
+        "team": "MIL",
         "z03": {
-          "fgm": 23,
-          "fga": 36
+          "fgm": 2,
+          "fga": 2
         },
         "z310": {
-          "fgm": 33,
-          "fga": 61
+          "fgm": 1,
+          "fga": 1
         },
         "z1016": {
-          "fgm": 6,
-          "fga": 12
+          "fgm": 4,
+          "fga": 6
         },
         "z16xp": {
-          "fgm": 2,
+          "fgm": 0,
           "fga": 3
         }
       },
@@ -4559,24 +4685,24 @@
         }
       },
       {
-        "slug": "whiteco01",
-        "name": "Coby White",
-        "team": "CHA",
+        "slug": "bassech01",
+        "name": "Charles Bassey",
+        "team": "GSW",
         "z03": {
-          "fgm": 32,
-          "fga": 46
+          "fgm": 53,
+          "fga": 72
         },
         "z310": {
-          "fgm": 16,
-          "fga": 43
+          "fgm": 26,
+          "fga": 46
         },
         "z1016": {
-          "fgm": 8,
-          "fga": 22
+          "fgm": 14,
+          "fga": 18
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 11
+          "fgm": 0,
+          "fga": 1
         }
       },
       {
@@ -4601,27 +4727,6 @@
         }
       },
       {
-        "slug": "edeyza01",
-        "name": "Zach Edey",
-        "team": "MEM",
-        "z03": {
-          "fgm": 45,
-          "fga": 59
-        },
-        "z310": {
-          "fgm": 22,
-          "fga": 52
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 4
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
         "slug": "brazitr01",
         "name": "Trevon Brazile",
         "team": "DEN",
@@ -4632,27 +4737,6 @@
         "z310": {
           "fgm": 6,
           "fga": 13
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "murrakr01",
-        "name": "Kris Murray",
-        "team": "MEM",
-        "z03": {
-          "fgm": 27,
-          "fga": 32
-        },
-        "z310": {
-          "fgm": 2,
-          "fga": 4
         },
         "z1016": {
           "fgm": 0,
@@ -4706,20 +4790,62 @@
         }
       },
       {
-        "slug": "demineg01",
-        "name": "Egor Dëmin",
-        "team": "BKN",
+        "slug": "hendrta01",
+        "name": "Taylor Hendricks",
+        "team": "MEM",
         "z03": {
-          "fgm": 18,
-          "fga": 34
+          "fgm": 31,
+          "fga": 44
         },
         "z310": {
-          "fgm": 4,
-          "fga": 13
+          "fgm": 14,
+          "fga": 25
         },
         "z1016": {
-          "fgm": 3,
-          "fga": 7
+          "fgm": 0,
+          "fga": 2
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "kalkbry01",
+        "name": "Ryan Kalkbrenner",
+        "team": "CHA",
+        "z03": {
+          "fgm": 38,
+          "fga": 47
+        },
+        "z310": {
+          "fgm": 0,
+          "fga": 9
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "stewais01",
+        "name": "Isaiah Stewart",
+        "team": "MEM",
+        "z03": {
+          "fgm": 36,
+          "fga": 54
+        },
+        "z310": {
+          "fgm": 21,
+          "fga": 41
+        },
+        "z1016": {
+          "fgm": 12,
+          "fga": 14
         },
         "z16xp": {
           "fgm": 1,
@@ -4727,24 +4853,24 @@
         }
       },
       {
-        "slug": "johnsmo01",
-        "name": "Morez Johnson Jr.",
-        "team": "DAL",
+        "slug": "dunnry01",
+        "name": "Ryan Dunn",
+        "team": "PHX",
         "z03": {
-          "fgm": 36,
-          "fga": 50
+          "fgm": 17,
+          "fga": 25
         },
         "z310": {
-          "fgm": 11,
-          "fga": 41
+          "fgm": 4,
+          "fga": 17
         },
         "z1016": {
-          "fgm": 3,
-          "fga": 7
+          "fgm": 1,
+          "fga": 1
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 4
+          "fgm": 0,
+          "fga": 0
         }
       },
       {
@@ -4769,41 +4895,62 @@
         }
       },
       {
-        "slug": "bassech01",
-        "name": "Charles Bassey",
-        "team": "GSW",
+        "slug": "joeis01",
+        "name": "Isaiah Joe",
+        "team": "DET",
         "z03": {
-          "fgm": 53,
-          "fga": 72
+          "fgm": 7,
+          "fga": 11
         },
         "z310": {
-          "fgm": 26,
-          "fga": 46
+          "fgm": 4,
+          "fga": 11
         },
         "z1016": {
-          "fgm": 12,
-          "fga": 16
+          "fgm": 8,
+          "fga": 15
         },
         "z16xp": {
-          "fgm": 0,
-          "fga": 1
+          "fgm": 7,
+          "fga": 9
         }
       },
       {
-        "slug": "hendrta01",
-        "name": "Taylor Hendricks",
-        "team": "MEM",
+        "slug": "claytwa01",
+        "name": "Walter Clayton",
+        "team": "DAL",
         "z03": {
-          "fgm": 30,
-          "fga": 43
+          "fgm": 15,
+          "fga": 18
         },
         "z310": {
-          "fgm": 14,
-          "fga": 24
+          "fgm": 5,
+          "fga": 15
+        },
+        "z1016": {
+          "fgm": 8,
+          "fga": 15
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 6
+        }
+      },
+      {
+        "slug": "bitadgo01",
+        "name": "Goga Bitadze",
+        "team": "ORL",
+        "z03": {
+          "fgm": 45,
+          "fga": 65
+        },
+        "z310": {
+          "fgm": 4,
+          "fga": 10
         },
         "z1016": {
           "fgm": 0,
-          "fga": 2
+          "fga": 0
         },
         "z16xp": {
           "fgm": 0,
@@ -4811,24 +4958,24 @@
         }
       },
       {
-        "slug": "greenaj01",
-        "name": "A.J. Green",
-        "team": "MIL",
+        "slug": "curryst01",
+        "name": "Stephen Curry",
+        "team": "GSW",
         "z03": {
-          "fgm": 1,
-          "fga": 1
+          "fgm": 19,
+          "fga": 26
         },
         "z310": {
-          "fgm": 1,
-          "fga": 1
+          "fgm": 18,
+          "fga": 34
         },
         "z1016": {
-          "fgm": 3,
-          "fga": 5
+          "fgm": 8,
+          "fga": 13
         },
         "z16xp": {
-          "fgm": 0,
-          "fga": 3
+          "fgm": 9,
+          "fga": 21
         }
       },
       {
@@ -4853,45 +5000,45 @@
         }
       },
       {
-        "slug": "kalkbry01",
-        "name": "Ryan Kalkbrenner",
-        "team": "CHA",
+        "slug": "gonzahu01",
+        "name": "Hugo González",
+        "team": "BOS",
         "z03": {
-          "fgm": 36,
-          "fga": 45
+          "fgm": 15,
+          "fga": 20
         },
         "z310": {
-          "fgm": 0,
-          "fga": 9
+          "fgm": 5,
+          "fga": 12
         },
         "z1016": {
-          "fgm": 0,
-          "fga": 1
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "stewais01",
-        "name": "Isaiah Stewart",
-        "team": "MEM",
-        "z03": {
-          "fgm": 34,
-          "fga": 50
-        },
-        "z310": {
-          "fgm": 19,
-          "fga": 38
-        },
-        "z1016": {
-          "fgm": 12,
-          "fga": 14
+          "fgm": 2,
+          "fga": 3
         },
         "z16xp": {
           "fgm": 1,
-          "fga": 3
+          "fga": 1
+        }
+      },
+      {
+        "slug": "grantje01",
+        "name": "Jerami Grant",
+        "team": "MEM",
+        "z03": {
+          "fgm": 18,
+          "fga": 29
+        },
+        "z310": {
+          "fgm": 8,
+          "fga": 25
+        },
+        "z1016": {
+          "fgm": 3,
+          "fga": 8
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 4
         }
       },
       {
@@ -4916,24 +5063,24 @@
         }
       },
       {
-        "slug": "dunnry01",
-        "name": "Ryan Dunn",
-        "team": "PHX",
+        "slug": "martica02",
+        "name": "Caleb Martin",
+        "team": "DAL",
         "z03": {
-          "fgm": 15,
-          "fga": 22
+          "fgm": 9,
+          "fga": 12
         },
         "z310": {
-          "fgm": 4,
-          "fga": 17
+          "fgm": 2,
+          "fga": 10
         },
         "z1016": {
-          "fgm": 1,
-          "fga": 1
+          "fgm": 3,
+          "fga": 5
         },
         "z16xp": {
-          "fgm": 0,
-          "fga": 0
+          "fgm": 6,
+          "fga": 11
         }
       },
       {
@@ -4979,24 +5126,24 @@
         }
       },
       {
-        "slug": "claytwa01",
-        "name": "Walter Clayton",
-        "team": "DAL",
+        "slug": "anderch02",
+        "name": "Christian Anderson Jr.",
+        "team": "CHA",
         "z03": {
-          "fgm": 15,
-          "fga": 18
+          "fgm": 9,
+          "fga": 10
         },
         "z310": {
           "fgm": 4,
-          "fga": 14
+          "fga": 12
         },
         "z1016": {
-          "fgm": 7,
-          "fga": 14
+          "fgm": 11,
+          "fga": 19
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 6
+          "fgm": 2,
+          "fga": 5
         }
       },
       {
@@ -5021,45 +5168,24 @@
         }
       },
       {
-        "slug": "bitadgo01",
-        "name": "Goga Bitadze",
-        "team": "ORL",
+        "slug": "hollaro01",
+        "name": "Ron Holland",
+        "team": "DET",
         "z03": {
-          "fgm": 38,
-          "fga": 57
+          "fgm": 21,
+          "fga": 40
         },
         "z310": {
-          "fgm": 4,
-          "fga": 10
+          "fgm": 13,
+          "fga": 29
         },
         "z1016": {
           "fgm": 0,
-          "fga": 0
+          "fga": 3
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "robinmi01",
-        "name": "Mitchell Robinson",
-        "team": "BOS",
-        "z03": {
-          "fgm": 36,
-          "fga": 49
-        },
-        "z310": {
-          "fgm": 6,
-          "fga": 13
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
+          "fga": 1
         }
       },
       {
@@ -5084,24 +5210,66 @@
         }
       },
       {
-        "slug": "joeis01",
-        "name": "Isaiah Joe",
-        "team": "DET",
+        "slug": "walshjo01",
+        "name": "Jordan Walsh",
+        "team": "BOS",
         "z03": {
-          "fgm": 7,
-          "fga": 11
+          "fgm": 23,
+          "fga": 33
         },
         "z310": {
-          "fgm": 3,
+          "fgm": 5,
+          "fga": 9
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 2
+        }
+      },
+      {
+        "slug": "chrisma02",
+        "name": "Max Christie",
+        "team": "DAL",
+        "z03": {
+          "fgm": 11,
+          "fga": 16
+        },
+        "z310": {
+          "fgm": 4,
           "fga": 8
         },
         "z1016": {
-          "fgm": 8,
-          "fga": 15
+          "fgm": 1,
+          "fga": 5
         },
         "z16xp": {
-          "fgm": 7,
-          "fga": 8
+          "fgm": 1,
+          "fga": 1
+        }
+      },
+      {
+        "slug": "robinmi01",
+        "name": "Mitchell Robinson",
+        "team": "BOS",
+        "z03": {
+          "fgm": 36,
+          "fga": 49
+        },
+        "z310": {
+          "fgm": 6,
+          "fga": 13
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
         }
       },
       {
@@ -5126,66 +5294,45 @@
         }
       },
       {
-        "slug": "grantje01",
-        "name": "Jerami Grant",
-        "team": "MEM",
+        "slug": "willipa01",
+        "name": "Patrick Williams",
+        "team": "CHI",
         "z03": {
-          "fgm": 18,
-          "fga": 29
-        },
-        "z310": {
-          "fgm": 7,
-          "fga": 23
-        },
-        "z1016": {
-          "fgm": 3,
-          "fga": 8
-        },
-        "z16xp": {
-          "fgm": 2,
-          "fga": 4
-        }
-      },
-      {
-        "slug": "curryst01",
-        "name": "Stephen Curry",
-        "team": "GSW",
-        "z03": {
-          "fgm": 15,
-          "fga": 21
-        },
-        "z310": {
-          "fgm": 17,
-          "fga": 31
-        },
-        "z1016": {
-          "fgm": 8,
-          "fga": 13
-        },
-        "z16xp": {
-          "fgm": 9,
-          "fga": 20
-        }
-      },
-      {
-        "slug": "gonzahu01",
-        "name": "Hugo González",
-        "team": "BOS",
-        "z03": {
-          "fgm": 15,
-          "fga": 19
+          "fgm": 12,
+          "fga": 26
         },
         "z310": {
           "fgm": 4,
-          "fga": 10
+          "fga": 9
         },
         "z1016": {
-          "fgm": 2,
-          "fga": 3
+          "fgm": 4,
+          "fga": 7
         },
         "z16xp": {
-          "fgm": 0,
-          "fga": 0
+          "fgm": 1,
+          "fga": 3
+        }
+      },
+      {
+        "slug": "smallja01",
+        "name": "Javon Small",
+        "team": "MEM",
+        "z03": {
+          "fgm": 14,
+          "fga": 22
+        },
+        "z310": {
+          "fgm": 13,
+          "fga": 36
+        },
+        "z1016": {
+          "fgm": 4,
+          "fga": 13
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 3
         }
       },
       {
@@ -5231,90 +5378,6 @@
         }
       },
       {
-        "slug": "anderch02",
-        "name": "Christian Anderson Jr.",
-        "team": "CHA",
-        "z03": {
-          "fgm": 9,
-          "fga": 10
-        },
-        "z310": {
-          "fgm": 4,
-          "fga": 12
-        },
-        "z1016": {
-          "fgm": 11,
-          "fga": 19
-        },
-        "z16xp": {
-          "fgm": 2,
-          "fga": 4
-        }
-      },
-      {
-        "slug": "chrisma02",
-        "name": "Max Christie",
-        "team": "DAL",
-        "z03": {
-          "fgm": 11,
-          "fga": 16
-        },
-        "z310": {
-          "fgm": 4,
-          "fga": 8
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 4
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 1
-        }
-      },
-      {
-        "slug": "martica02",
-        "name": "Caleb Martin",
-        "team": "DAL",
-        "z03": {
-          "fgm": 9,
-          "fga": 12
-        },
-        "z310": {
-          "fgm": 2,
-          "fga": 9
-        },
-        "z1016": {
-          "fgm": 2,
-          "fga": 4
-        },
-        "z16xp": {
-          "fgm": 5,
-          "fga": 10
-        }
-      },
-      {
-        "slug": "hollaro01",
-        "name": "Ron Holland",
-        "team": "DET",
-        "z03": {
-          "fgm": 20,
-          "fga": 39
-        },
-        "z310": {
-          "fgm": 11,
-          "fga": 27
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 3
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 1
-        }
-      },
-      {
         "slug": "walkeja02",
         "name": "Jarace Walker",
         "team": "IND",
@@ -5336,44 +5399,86 @@
         }
       },
       {
-        "slug": "walshjo01",
-        "name": "Jordan Walsh",
-        "team": "BOS",
+        "slug": "murrade01",
+        "name": "Dejounte Murray",
+        "team": "2TM",
         "z03": {
-          "fgm": 22,
-          "fga": 31
+          "fgm": 21,
+          "fga": 30
         },
         "z310": {
-          "fgm": 5,
-          "fga": 9
+          "fgm": 13,
+          "fga": 33
         },
         "z1016": {
+          "fgm": 8,
+          "fga": 24
+        },
+        "z16xp": {
+          "fgm": 3,
+          "fga": 7
+        }
+      },
+      {
+        "slug": "walkeja01",
+        "name": "Jabari Walker",
+        "team": "PHI",
+        "z03": {
+          "fgm": 38,
+          "fga": 57
+        },
+        "z310": {
           "fgm": 1,
+          "fga": 6
+        },
+        "z1016": {
+          "fgm": 0,
           "fga": 1
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 2
+          "fga": 0
         }
       },
       {
-        "slug": "smallja01",
-        "name": "Javon Small",
-        "team": "MEM",
+        "slug": "schrode01",
+        "name": "Dennis Schröder",
+        "team": "CHA",
         "z03": {
-          "fgm": 14,
-          "fga": 21
+          "fgm": 16,
+          "fga": 25
         },
         "z310": {
-          "fgm": 11,
-          "fga": 33
+          "fgm": 5,
+          "fga": 23
         },
         "z1016": {
-          "fgm": 4,
-          "fga": 13
+          "fgm": 5,
+          "fga": 11
         },
         "z16xp": {
           "fgm": 2,
+          "fga": 6
+        }
+      },
+      {
+        "slug": "markkla01",
+        "name": "Lauri Markkanen",
+        "team": "UTA",
+        "z03": {
+          "fgm": 11,
+          "fga": 19
+        },
+        "z310": {
+          "fgm": 8,
+          "fga": 22
+        },
+        "z1016": {
+          "fgm": 6,
+          "fga": 13
+        },
+        "z16xp": {
+          "fgm": 0,
           "fga": 3
         }
       },
@@ -5399,45 +5504,24 @@
         }
       },
       {
-        "slug": "willipa01",
-        "name": "Patrick Williams",
+        "slug": "essenno01",
+        "name": "Noa Essengue",
         "team": "CHI",
         "z03": {
-          "fgm": 12,
-          "fga": 25
+          "fgm": 31,
+          "fga": 44
         },
         "z310": {
-          "fgm": 3,
-          "fga": 8
+          "fgm": 1,
+          "fga": 11
         },
         "z1016": {
-          "fgm": 3,
-          "fga": 6
+          "fgm": 0,
+          "fga": 2
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 3
-        }
-      },
-      {
-        "slug": "walkeja01",
-        "name": "Jabari Walker",
-        "team": "PHI",
-        "z03": {
-          "fgm": 38,
-          "fga": 57
-        },
-        "z310": {
-          "fgm": 1,
-          "fga": 6
-        },
-        "z1016": {
           "fgm": 0,
           "fga": 1
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
         }
       },
       {
@@ -5462,24 +5546,24 @@
         }
       },
       {
-        "slug": "schrode01",
-        "name": "Dennis Schröder",
-        "team": "CHA",
+        "slug": "garzalu01",
+        "name": "Luka Garza",
+        "team": "BOS",
         "z03": {
           "fgm": 15,
-          "fga": 24
+          "fga": 25
         },
         "z310": {
-          "fgm": 5,
+          "fgm": 11,
           "fga": 22
         },
         "z1016": {
-          "fgm": 5,
-          "fga": 10
-        },
-        "z16xp": {
           "fgm": 2,
           "fga": 5
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
         }
       },
       {
@@ -5525,27 +5609,6 @@
         }
       },
       {
-        "slug": "murrade01",
-        "name": "Dejounte Murray",
-        "team": "2TM",
-        "z03": {
-          "fgm": 19,
-          "fga": 28
-        },
-        "z310": {
-          "fgm": 12,
-          "fga": 31
-        },
-        "z1016": {
-          "fgm": 7,
-          "fga": 23
-        },
-        "z16xp": {
-          "fgm": 3,
-          "fga": 7
-        }
-      },
-      {
         "slug": "jakucka01",
         "name": "Kasparas Jakučionis",
         "team": "MIL",
@@ -5588,6 +5651,27 @@
         }
       },
       {
+        "slug": "claxtni01",
+        "name": "Nic Claxton",
+        "team": "CHI",
+        "z03": {
+          "fgm": 30,
+          "fga": 45
+        },
+        "z310": {
+          "fgm": 15,
+          "fga": 27
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 5
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
         "slug": "traorno01",
         "name": "Nolan Traoré",
         "team": "BKN",
@@ -5609,24 +5693,45 @@
         }
       },
       {
-        "slug": "essenno01",
-        "name": "Noa Essengue",
-        "team": "CHI",
+        "slug": "missiyv01",
+        "name": "Yves Missi",
+        "team": "NOP",
         "z03": {
-          "fgm": 28,
-          "fga": 40
+          "fgm": 29,
+          "fga": 51
         },
         "z310": {
-          "fgm": 1,
-          "fga": 10
+          "fgm": 3,
+          "fga": 21
         },
         "z1016": {
-          "fgm": 0,
-          "fga": 2
+          "fgm": 1,
+          "fga": 3
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 1
+          "fga": 0
+        }
+      },
+      {
+        "slug": "carrica01",
+        "name": "Bub Carrington",
+        "team": "WAS",
+        "z03": {
+          "fgm": 1,
+          "fga": 3
+        },
+        "z310": {
+          "fgm": 1,
+          "fga": 6
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 6
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 5
         }
       },
       {
@@ -5693,96 +5798,12 @@
         }
       },
       {
-        "slug": "garzalu01",
-        "name": "Luka Garza",
-        "team": "BOS",
-        "z03": {
-          "fgm": 13,
-          "fga": 23
-        },
-        "z310": {
-          "fgm": 10,
-          "fga": 20
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 4
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "markkla01",
-        "name": "Lauri Markkanen",
-        "team": "UTA",
-        "z03": {
-          "fgm": 9,
-          "fga": 17
-        },
-        "z310": {
-          "fgm": 8,
-          "fga": 20
-        },
-        "z1016": {
-          "fgm": 5,
-          "fga": 12
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 3
-        }
-      },
-      {
-        "slug": "missiyv01",
-        "name": "Yves Missi",
-        "team": "NOP",
-        "z03": {
-          "fgm": 27,
-          "fga": 48
-        },
-        "z310": {
-          "fgm": 2,
-          "fga": 19
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 3
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "carrica01",
-        "name": "Bub Carrington",
-        "team": "WAS",
-        "z03": {
-          "fgm": 1,
-          "fga": 3
-        },
-        "z310": {
-          "fgm": 1,
-          "fga": 5
-        },
-        "z1016": {
-          "fgm": 2,
-          "fga": 6
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 5
-        }
-      },
-      {
         "slug": "paytoga02",
         "name": "Gary Payton II",
         "team": "GSW",
         "z03": {
-          "fgm": 18,
-          "fga": 27
+          "fgm": 20,
+          "fga": 29
         },
         "z310": {
           "fgm": 15,
@@ -5791,6 +5812,27 @@
         "z1016": {
           "fgm": 0,
           "fga": 0
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "martial01",
+        "name": "Alijah Martin",
+        "team": "TOR",
+        "z03": {
+          "fgm": 20,
+          "fga": 29
+        },
+        "z310": {
+          "fgm": 4,
+          "fga": 7
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 1
         },
         "z16xp": {
           "fgm": 0,
@@ -5833,27 +5875,6 @@
         "z1016": {
           "fgm": 0,
           "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "claxtni01",
-        "name": "Nic Claxton",
-        "team": "CHI",
-        "z03": {
-          "fgm": 28,
-          "fga": 42
-        },
-        "z310": {
-          "fgm": 14,
-          "fga": 25
-        },
-        "z1016": {
-          "fgm": 2,
-          "fga": 5
         },
         "z16xp": {
           "fgm": 0,
@@ -5945,24 +5966,24 @@
         }
       },
       {
-        "slug": "martial01",
-        "name": "Alijah Martin",
-        "team": "TOR",
+        "slug": "willibr03",
+        "name": "Brandon Williams",
+        "team": "GSW",
         "z03": {
-          "fgm": 20,
-          "fga": 29
+          "fgm": 14,
+          "fga": 25
         },
         "z310": {
-          "fgm": 4,
-          "fga": 7
+          "fgm": 33,
+          "fga": 64
         },
         "z1016": {
-          "fgm": 0,
-          "fga": 1
+          "fgm": 4,
+          "fga": 13
         },
         "z16xp": {
-          "fgm": 0,
-          "fga": 0
+          "fgm": 1,
+          "fga": 5
         }
       },
       {
@@ -5987,24 +6008,24 @@
         }
       },
       {
-        "slug": "aytonde01",
-        "name": "Deandre Ayton",
-        "team": "WAS",
+        "slug": "ejiofzu01",
+        "name": "Zuby Ejiofor",
+        "team": "ATL",
         "z03": {
-          "fgm": 28,
-          "fga": 35
+          "fgm": 25,
+          "fga": 36
         },
         "z310": {
-          "fgm": 7,
-          "fga": 16
+          "fgm": 1,
+          "fga": 7
         },
         "z1016": {
-          "fgm": 2,
-          "fga": 4
+          "fgm": 0,
+          "fga": 1
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 1
+          "fga": 0
         }
       },
       {
@@ -6029,23 +6050,149 @@
         }
       },
       {
-        "slug": "willibr03",
-        "name": "Brandon Williams",
-        "team": "GSW",
+        "slug": "diengou01",
+        "name": "Ousmane Dieng",
+        "team": "MIL",
         "z03": {
-          "fgm": 12,
-          "fga": 23
+          "fgm": 9,
+          "fga": 12
         },
         "z310": {
-          "fgm": 32,
-          "fga": 63
+          "fgm": 5,
+          "fga": 12
         },
         "z1016": {
           "fgm": 3,
-          "fga": 11
+          "fga": 7
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 1
+        }
+      },
+      {
+        "slug": "aytonde01",
+        "name": "Deandre Ayton",
+        "team": "WAS",
+        "z03": {
+          "fgm": 28,
+          "fga": 35
+        },
+        "z310": {
+          "fgm": 7,
+          "fga": 16
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 4
         },
         "z16xp": {
           "fgm": 0,
+          "fga": 1
+        }
+      },
+      {
+        "slug": "bonaad01",
+        "name": "Adem Bona",
+        "team": "PHI",
+        "z03": {
+          "fgm": 22,
+          "fga": 37
+        },
+        "z310": {
+          "fgm": 3,
+          "fga": 10
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 1
+        }
+      },
+      {
+        "slug": "kispeco01",
+        "name": "Corey Kispert",
+        "team": "ATL",
+        "z03": {
+          "fgm": 17,
+          "fga": 26
+        },
+        "z310": {
+          "fgm": 7,
+          "fga": 11
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "middlkh01",
+        "name": "Khris Middleton",
+        "team": "WAS",
+        "z03": {
+          "fgm": 1,
+          "fga": 1
+        },
+        "z310": {
+          "fgm": 5,
+          "fga": 9
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 5
+        },
+        "z16xp": {
+          "fgm": 4,
+          "fga": 9
+        }
+      },
+      {
+        "slug": "kolekty01",
+        "name": "Tyler Kolek",
+        "team": "NYK",
+        "z03": {
+          "fgm": 13,
+          "fga": 17
+        },
+        "z310": {
+          "fgm": 6,
+          "fga": 14
+        },
+        "z1016": {
+          "fgm": 3,
+          "fga": 8
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "vucevni01",
+        "name": "Nikola Vučević",
+        "team": "ORL",
+        "z03": {
+          "fgm": 7,
+          "fga": 10
+        },
+        "z310": {
+          "fgm": 10,
+          "fga": 18
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 8
+        },
+        "z16xp": {
+          "fgm": 1,
           "fga": 4
         }
       },
@@ -6071,90 +6218,6 @@
         }
       },
       {
-        "slug": "middlkh01",
-        "name": "Khris Middleton",
-        "team": "WAS",
-        "z03": {
-          "fgm": 1,
-          "fga": 1
-        },
-        "z310": {
-          "fgm": 5,
-          "fga": 9
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 5
-        },
-        "z16xp": {
-          "fgm": 4,
-          "fga": 9
-        }
-      },
-      {
-        "slug": "bonaad01",
-        "name": "Adem Bona",
-        "team": "PHI",
-        "z03": {
-          "fgm": 21,
-          "fga": 35
-        },
-        "z310": {
-          "fgm": 3,
-          "fga": 9
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 1
-        }
-      },
-      {
-        "slug": "ejiofzu01",
-        "name": "Zuby Ejiofor",
-        "team": "ATL",
-        "z03": {
-          "fgm": 23,
-          "fga": 33
-        },
-        "z310": {
-          "fgm": 1,
-          "fga": 7
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 1
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "diengou01",
-        "name": "Ousmane Dieng",
-        "team": "MIL",
-        "z03": {
-          "fgm": 8,
-          "fga": 11
-        },
-        "z310": {
-          "fgm": 5,
-          "fga": 12
-        },
-        "z1016": {
-          "fgm": 3,
-          "fga": 7
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 1
-        }
-      },
-      {
         "slug": "richaja02",
         "name": "Jase Richardson",
         "team": "ORL",
@@ -6163,162 +6226,15 @@
           "fga": 13
         },
         "z310": {
-          "fgm": 10,
-          "fga": 25
-        },
-        "z1016": {
-          "fgm": 4,
-          "fga": 8
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 1
-        }
-      },
-      {
-        "slug": "dickgr01",
-        "name": "Gradey Dick",
-        "team": "LAC",
-        "z03": {
-          "fgm": 17,
+          "fgm": 12,
           "fga": 27
         },
-        "z310": {
-          "fgm": 12,
-          "fga": 25
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 5
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 3
-        }
-      },
-      {
-        "slug": "kolekty01",
-        "name": "Tyler Kolek",
-        "team": "NYK",
-        "z03": {
-          "fgm": 13,
-          "fga": 17
-        },
-        "z310": {
-          "fgm": 5,
-          "fga": 12
-        },
-        "z1016": {
-          "fgm": 3,
-          "fga": 8
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "vucevni01",
-        "name": "Nikola Vučević",
-        "team": "ORL",
-        "z03": {
-          "fgm": 6,
-          "fga": 7
-        },
-        "z310": {
-          "fgm": 10,
-          "fga": 17
-        },
-        "z1016": {
-          "fgm": 2,
-          "fga": 8
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 4
-        }
-      },
-      {
-        "slug": "cliffni01",
-        "name": "Nique Clifford",
-        "team": "2TM",
-        "z03": {
-          "fgm": 8,
-          "fga": 17
-        },
-        "z310": {
-          "fgm": 9,
-          "fga": 18
-        },
         "z1016": {
           "fgm": 4,
-          "fga": 8
+          "fga": 9
         },
         "z16xp": {
-          "fgm": 2,
-          "fga": 2
-        }
-      },
-      {
-        "slug": "bryanth01",
-        "name": "Thomas Bryant",
-        "team": "CLE",
-        "z03": {
-          "fgm": 20,
-          "fga": 28
-        },
-        "z310": {
-          "fgm": 3,
-          "fga": 5
-        },
-        "z1016": {
           "fgm": 1,
-          "fga": 3
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 1
-        }
-      },
-      {
-        "slug": "kispeco01",
-        "name": "Corey Kispert",
-        "team": "ATL",
-        "z03": {
-          "fgm": 16,
-          "fga": 24
-        },
-        "z310": {
-          "fgm": 7,
-          "fga": 10
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 1
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "johnsch06",
-        "name": "Chaney Johnson",
-        "team": "BKN",
-        "z03": {
-          "fgm": 8,
-          "fga": 14
-        },
-        "z310": {
-          "fgm": 4,
-          "fga": 12
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 5
-        },
-        "z16xp": {
-          "fgm": 0,
           "fga": 1
         }
       },
@@ -6344,6 +6260,132 @@
         }
       },
       {
+        "slug": "dickgr01",
+        "name": "Gradey Dick",
+        "team": "LAC",
+        "z03": {
+          "fgm": 17,
+          "fga": 27
+        },
+        "z310": {
+          "fgm": 12,
+          "fga": 25
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 5
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 3
+        }
+      },
+      {
+        "slug": "cliffni01",
+        "name": "Nique Clifford",
+        "team": "2TM",
+        "z03": {
+          "fgm": 8,
+          "fga": 17
+        },
+        "z310": {
+          "fgm": 9,
+          "fga": 18
+        },
+        "z1016": {
+          "fgm": 4,
+          "fga": 8
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 2
+        }
+      },
+      {
+        "slug": "carteje01",
+        "name": "Jevon Carter",
+        "team": "ORL",
+        "z03": {
+          "fgm": 1,
+          "fga": 1
+        },
+        "z310": {
+          "fgm": 2,
+          "fga": 5
+        },
+        "z1016": {
+          "fgm": 3,
+          "fga": 7
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 1
+        }
+      },
+      {
+        "slug": "bryanth01",
+        "name": "Thomas Bryant",
+        "team": "CLE",
+        "z03": {
+          "fgm": 20,
+          "fga": 28
+        },
+        "z310": {
+          "fgm": 3,
+          "fga": 5
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 3
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 1
+        }
+      },
+      {
+        "slug": "johnsch06",
+        "name": "Chaney Johnson",
+        "team": "BKN",
+        "z03": {
+          "fgm": 8,
+          "fga": 14
+        },
+        "z310": {
+          "fgm": 4,
+          "fga": 12
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 5
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 1
+        }
+      },
+      {
+        "slug": "watfotr01",
+        "name": "Trendon Watford",
+        "team": "NOP",
+        "z03": {
+          "fgm": 13,
+          "fga": 20
+        },
+        "z310": {
+          "fgm": 4,
+          "fga": 11
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 1
+        }
+      },
+      {
         "slug": "cainja01",
         "name": "Jamal Cain",
         "team": "ORL",
@@ -6362,6 +6404,27 @@
         "z16xp": {
           "fgm": 0,
           "fga": 0
+        }
+      },
+      {
+        "slug": "rileywi01",
+        "name": "Will Riley",
+        "team": "WAS",
+        "z03": {
+          "fgm": 15,
+          "fga": 19
+        },
+        "z310": {
+          "fgm": 4,
+          "fga": 12
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 2
         }
       },
       {
@@ -6386,45 +6449,24 @@
         }
       },
       {
-        "slug": "carteje01",
-        "name": "Jevon Carter",
-        "team": "ORL",
+        "slug": "willigr01",
+        "name": "Grant Williams",
+        "team": "CHA",
         "z03": {
-          "fgm": 0,
-          "fga": 0
+          "fgm": 8,
+          "fga": 9
         },
         "z310": {
           "fgm": 2,
-          "fga": 5
+          "fga": 4
         },
         "z1016": {
-          "fgm": 3,
-          "fga": 7
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 1
-        }
-      },
-      {
-        "slug": "watfotr01",
-        "name": "Trendon Watford",
-        "team": "NOP",
-        "z03": {
-          "fgm": 13,
-          "fga": 19
-        },
-        "z310": {
-          "fgm": 3,
-          "fga": 10
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z16xp": {
           "fgm": 1,
-          "fga": 1
+          "fga": 3
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 4
         }
       },
       {
@@ -6449,27 +6491,6 @@
         }
       },
       {
-        "slug": "rileywi01",
-        "name": "Will Riley",
-        "team": "WAS",
-        "z03": {
-          "fgm": 14,
-          "fga": 18
-        },
-        "z310": {
-          "fgm": 4,
-          "fga": 12
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 1
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 2
-        }
-      },
-      {
         "slug": "prospol01",
         "name": "Olivier-Maxence Prosper",
         "team": "MEM",
@@ -6488,6 +6509,48 @@
         "z16xp": {
           "fgm": 0,
           "fga": 4
+        }
+      },
+      {
+        "slug": "jovicni01",
+        "name": "Nikola Jović",
+        "team": "MIA",
+        "z03": {
+          "fgm": 5,
+          "fga": 9
+        },
+        "z310": {
+          "fgm": 6,
+          "fga": 10
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 1
+        }
+      },
+      {
+        "slug": "aldamsa01",
+        "name": "Santi Aldama",
+        "team": "DAL",
+        "z03": {
+          "fgm": 10,
+          "fga": 14
+        },
+        "z310": {
+          "fgm": 9,
+          "fga": 17
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 2
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 1
         }
       },
       {
@@ -6512,6 +6575,27 @@
         }
       },
       {
+        "slug": "mcgowbr01",
+        "name": "Bryce McGowens",
+        "team": "NOP",
+        "z03": {
+          "fgm": 8,
+          "fga": 12
+        },
+        "z310": {
+          "fgm": 7,
+          "fga": 12
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 2
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 1
+        }
+      },
+      {
         "slug": "alvarjo01",
         "name": "Jose Alvarado",
         "team": "NYK",
@@ -6533,66 +6617,24 @@
         }
       },
       {
-        "slug": "willigr01",
-        "name": "Grant Williams",
-        "team": "CHA",
+        "slug": "vandeja01",
+        "name": "Jarred Vanderbilt",
+        "team": "LAL",
         "z03": {
-          "fgm": 7,
-          "fga": 8
+          "fgm": 10,
+          "fga": 15
         },
         "z310": {
-          "fgm": 2,
-          "fga": 3
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 3
-        },
-        "z16xp": {
-          "fgm": 2,
+          "fgm": 4,
           "fga": 4
-        }
-      },
-      {
-        "slug": "jovicni01",
-        "name": "Nikola Jović",
-        "team": "MIA",
-        "z03": {
-          "fgm": 5,
-          "fga": 9
-        },
-        "z310": {
-          "fgm": 5,
-          "fga": 9
         },
         "z1016": {
           "fgm": 0,
-          "fga": 1
+          "fga": 0
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 1
-        }
-      },
-      {
-        "slug": "aldamsa01",
-        "name": "Santi Aldama",
-        "team": "DAL",
-        "z03": {
-          "fgm": 9,
-          "fga": 13
-        },
-        "z310": {
-          "fgm": 9,
-          "fga": 16
-        },
-        "z1016": {
-          "fgm": 2,
-          "fga": 2
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 1
+          "fga": 0
         }
       },
       {
@@ -6610,27 +6652,6 @@
         "z1016": {
           "fgm": 1,
           "fga": 1
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "vandeja01",
-        "name": "Jarred Vanderbilt",
-        "team": "LAL",
-        "z03": {
-          "fgm": 10,
-          "fga": 14
-        },
-        "z310": {
-          "fgm": 3,
-          "fga": 3
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
         },
         "z16xp": {
           "fgm": 0,
@@ -6656,6 +6677,27 @@
         "z16xp": {
           "fgm": 0,
           "fga": 0
+        }
+      },
+      {
+        "slug": "nancepe01",
+        "name": "Pete Nance",
+        "team": "MIL",
+        "z03": {
+          "fgm": 6,
+          "fga": 7
+        },
+        "z310": {
+          "fgm": 4,
+          "fga": 6
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 2
         }
       },
       {
@@ -6722,27 +6764,6 @@
         }
       },
       {
-        "slug": "mcgowbr01",
-        "name": "Bryce McGowens",
-        "team": "NOP",
-        "z03": {
-          "fgm": 8,
-          "fga": 12
-        },
-        "z310": {
-          "fgm": 7,
-          "fga": 12
-        },
-        "z1016": {
-          "fgm": 2,
-          "fga": 2
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 1
-        }
-      },
-      {
         "slug": "millele01",
         "name": "Leonard Miller",
         "team": "CHI",
@@ -6806,6 +6827,27 @@
         }
       },
       {
+        "slug": "sassema01",
+        "name": "Marcus Sasser",
+        "team": "DAL",
+        "z03": {
+          "fgm": 3,
+          "fga": 4
+        },
+        "z310": {
+          "fgm": 4,
+          "fga": 5
+        },
+        "z1016": {
+          "fgm": 4,
+          "fga": 7
+        },
+        "z16xp": {
+          "fgm": 2,
+          "fga": 6
+        }
+      },
+      {
         "slug": "hardati02",
         "name": "Tim Hardaway Jr.",
         "team": "MIA",
@@ -6848,24 +6890,45 @@
         }
       },
       {
-        "slug": "sassema01",
-        "name": "Marcus Sasser",
-        "team": "DAL",
+        "slug": "diawamo01",
+        "name": "Mohamed Diawara",
+        "team": "NYK",
         "z03": {
-          "fgm": 3,
-          "fga": 4
+          "fgm": 7,
+          "fga": 9
         },
         "z310": {
-          "fgm": 4,
-          "fga": 5
+          "fgm": 0,
+          "fga": 2
         },
         "z1016": {
-          "fgm": 4,
-          "fga": 6
+          "fgm": 0,
+          "fga": 0
         },
         "z16xp": {
-          "fgm": 2,
-          "fga": 6
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "mashaja01",
+        "name": "Jahmai Mashack",
+        "team": "MEM",
+        "z03": {
+          "fgm": 1,
+          "fga": 8
+        },
+        "z310": {
+          "fgm": 1,
+          "fga": 2
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 1
         }
       },
       {
@@ -6890,6 +6953,27 @@
         }
       },
       {
+        "slug": "landajo01",
+        "name": "Jock Landale",
+        "team": "ATL",
+        "z03": {
+          "fgm": 14,
+          "fga": 20
+        },
+        "z310": {
+          "fgm": 6,
+          "fga": 12
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
         "slug": "dixjo01",
         "name": "Josh Dix",
         "team": "OKC",
@@ -6911,27 +6995,6 @@
         }
       },
       {
-        "slug": "diawamo01",
-        "name": "Mohamed Diawara",
-        "team": "NYK",
-        "z03": {
-          "fgm": 7,
-          "fga": 9
-        },
-        "z310": {
-          "fgm": 0,
-          "fga": 2
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
         "slug": "kentja01",
         "name": "Jayson Kent",
         "team": "POR",
@@ -6941,27 +7004,6 @@
         },
         "z310": {
           "fgm": 1,
-          "fga": 5
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 2
-        }
-      },
-      {
-        "slug": "nancepe01",
-        "name": "Pete Nance",
-        "team": "MIL",
-        "z03": {
-          "fgm": 6,
-          "fga": 7
-        },
-        "z310": {
-          "fgm": 4,
           "fga": 5
         },
         "z1016": {
@@ -6995,24 +7037,45 @@
         }
       },
       {
-        "slug": "mashaja01",
-        "name": "Jahmai Mashack",
-        "team": "MEM",
+        "slug": "barlodo01",
+        "name": "Dominick Barlow",
+        "team": "PHI",
         "z03": {
-          "fgm": 1,
-          "fga": 8
+          "fgm": 33,
+          "fga": 44
         },
         "z310": {
-          "fgm": 1,
-          "fga": 2
+          "fgm": 6,
+          "fga": 12
         },
         "z1016": {
           "fgm": 0,
-          "fga": 1
+          "fga": 0
         },
         "z16xp": {
           "fgm": 0,
           "fga": 1
+        }
+      },
+      {
+        "slug": "nurkiju01",
+        "name": "Jusuf Nurkić",
+        "team": "UTA",
+        "z03": {
+          "fgm": 8,
+          "fga": 12
+        },
+        "z310": {
+          "fgm": 10,
+          "fga": 15
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 2
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
         }
       },
       {
@@ -7055,27 +7118,6 @@
         "z16xp": {
           "fgm": 0,
           "fga": 2
-        }
-      },
-      {
-        "slug": "landajo01",
-        "name": "Jock Landale",
-        "team": "ATL",
-        "z03": {
-          "fgm": 13,
-          "fga": 17
-        },
-        "z310": {
-          "fgm": 6,
-          "fga": 12
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 1
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
         }
       },
       {
@@ -7184,45 +7226,24 @@
         }
       },
       {
-        "slug": "barlodo01",
-        "name": "Dominick Barlow",
+        "slug": "philola01",
+        "name": "Labaron Philon Jr.",
         "team": "PHI",
         "z03": {
-          "fgm": 32,
-          "fga": 43
+          "fgm": 1,
+          "fga": 1
         },
         "z310": {
-          "fgm": 6,
-          "fga": 11
+          "fgm": 11,
+          "fga": 22
         },
         "z1016": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 1
-        }
-      },
-      {
-        "slug": "nurkiju01",
-        "name": "Jusuf Nurkić",
-        "team": "UTA",
-        "z03": {
           "fgm": 8,
-          "fga": 12
-        },
-        "z310": {
-          "fgm": 10,
-          "fga": 13
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 1
+          "fga": 14
         },
         "z16xp": {
-          "fgm": 0,
-          "fga": 0
+          "fgm": 2,
+          "fga": 3
         }
       },
       {
@@ -7247,24 +7268,66 @@
         }
       },
       {
-        "slug": "philola01",
-        "name": "Labaron Philon Jr.",
-        "team": "PHI",
+        "slug": "wisemja01",
+        "name": "James Wiseman",
+        "team": "NYK",
         "z03": {
-          "fgm": 0,
-          "fga": 0
+          "fgm": 15,
+          "fga": 22
         },
         "z310": {
-          "fgm": 10,
-          "fga": 19
+          "fgm": 5,
+          "fga": 9
         },
         "z1016": {
-          "fgm": 7,
-          "fga": 13
+          "fgm": 1,
+          "fga": 3
         },
         "z16xp": {
-          "fgm": 2,
-          "fga": 3
+          "fgm": 0,
+          "fga": 1
+        }
+      },
+      {
+        "slug": "nelsogr02",
+        "name": "Grant Nelson",
+        "team": "BKN",
+        "z03": {
+          "fgm": 8,
+          "fga": 11
+        },
+        "z310": {
+          "fgm": 3,
+          "fga": 4
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "adamsst01",
+        "name": "Steven Adams",
+        "team": "HOU",
+        "z03": {
+          "fgm": 12,
+          "fga": 20
+        },
+        "z310": {
+          "fgm": 4,
+          "fga": 9
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
         }
       },
       {
@@ -7282,6 +7345,27 @@
         "z1016": {
           "fgm": 1,
           "fga": 2
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "harpero02",
+        "name": "Ron Harper Jr.",
+        "team": "BOS",
+        "z03": {
+          "fgm": 3,
+          "fga": 4
+        },
+        "z310": {
+          "fgm": 4,
+          "fga": 6
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 1
         },
         "z16xp": {
           "fgm": 0,
@@ -7310,27 +7394,6 @@
         }
       },
       {
-        "slug": "jackstr02",
-        "name": "Trayce Jackson-Davis",
-        "team": "TOR",
-        "z03": {
-          "fgm": 13,
-          "fga": 18
-        },
-        "z310": {
-          "fgm": 7,
-          "fga": 12
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 2
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
         "slug": "simsje01",
         "name": "Jericho Sims",
         "team": "MIL",
@@ -7352,16 +7415,16 @@
         }
       },
       {
-        "slug": "wisemja01",
-        "name": "James Wiseman",
-        "team": "NYK",
+        "slug": "jackstr02",
+        "name": "Trayce Jackson-Davis",
+        "team": "TOR",
         "z03": {
-          "fgm": 14,
-          "fga": 20
+          "fgm": 13,
+          "fga": 18
         },
         "z310": {
-          "fgm": 4,
-          "fga": 7
+          "fgm": 7,
+          "fga": 12
         },
         "z1016": {
           "fgm": 1,
@@ -7369,7 +7432,49 @@
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 1
+          "fga": 0
+        }
+      },
+      {
+        "slug": "smithto05",
+        "name": "Tolu Smith",
+        "team": "DET",
+        "z03": {
+          "fgm": 12,
+          "fga": 20
+        },
+        "z310": {
+          "fgm": 4,
+          "fga": 7
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "pullizy01",
+        "name": "Zyon Pullin",
+        "team": "MIN",
+        "z03": {
+          "fgm": 3,
+          "fga": 6
+        },
+        "z310": {
+          "fgm": 8,
+          "fga": 12
+        },
+        "z1016": {
+          "fgm": 8,
+          "fga": 11
+        },
+        "z16xp": {
+          "fgm": 3,
+          "fga": 3
         }
       },
       {
@@ -7499,20 +7604,41 @@
         }
       },
       {
-        "slug": "nelsogr02",
-        "name": "Grant Nelson",
-        "team": "BKN",
+        "slug": "pippesc02",
+        "name": "Scotty Pippen Jr.",
+        "team": "MEM",
         "z03": {
-          "fgm": 7,
-          "fga": 10
+          "fgm": 4,
+          "fga": 5
         },
         "z310": {
-          "fgm": 1,
-          "fga": 2
+          "fgm": 8,
+          "fga": 18
         },
         "z1016": {
+          "fgm": 1,
+          "fga": 3
+        },
+        "z16xp": {
           "fgm": 0,
-          "fga": 1
+          "fga": 0
+        }
+      },
+      {
+        "slug": "jacksja02",
+        "name": "Jaren Jackson Jr.",
+        "team": "UTA",
+        "z03": {
+          "fgm": 2,
+          "fga": 4
+        },
+        "z310": {
+          "fgm": 14,
+          "fga": 27
+        },
+        "z1016": {
+          "fgm": 6,
+          "fga": 10
         },
         "z16xp": {
           "fgm": 0,
@@ -7538,27 +7664,6 @@
         "z16xp": {
           "fgm": 0,
           "fga": 1
-        }
-      },
-      {
-        "slug": "adamsst01",
-        "name": "Steven Adams",
-        "team": "HOU",
-        "z03": {
-          "fgm": 10,
-          "fga": 18
-        },
-        "z310": {
-          "fgm": 4,
-          "fga": 9
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 1
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
         }
       },
       {
@@ -7625,66 +7730,24 @@
         }
       },
       {
-        "slug": "harpero02",
-        "name": "Ron Harper Jr.",
-        "team": "BOS",
+        "slug": "laniech01",
+        "name": "Chaz Lanier",
+        "team": "DET",
         "z03": {
           "fgm": 3,
-          "fga": 4
+          "fga": 3
         },
         "z310": {
-          "fgm": 4,
-          "fga": 6
+          "fgm": 1,
+          "fga": 2
         },
         "z1016": {
           "fgm": 1,
+          "fga": 2
+        },
+        "z16xp": {
+          "fgm": 0,
           "fga": 1
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "pullizy01",
-        "name": "Zyon Pullin",
-        "team": "MIN",
-        "z03": {
-          "fgm": 3,
-          "fga": 6
-        },
-        "z310": {
-          "fgm": 8,
-          "fga": 12
-        },
-        "z1016": {
-          "fgm": 8,
-          "fga": 10
-        },
-        "z16xp": {
-          "fgm": 2,
-          "fga": 2
-        }
-      },
-      {
-        "slug": "pippesc02",
-        "name": "Scotty Pippen Jr.",
-        "team": "MEM",
-        "z03": {
-          "fgm": 4,
-          "fga": 5
-        },
-        "z310": {
-          "fgm": 8,
-          "fga": 18
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 2
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
         }
       },
       {
@@ -7706,6 +7769,48 @@
         "z16xp": {
           "fgm": 0,
           "fga": 1
+        }
+      },
+      {
+        "slug": "conlemi01",
+        "name": "Mike Conley",
+        "team": "BOS",
+        "z03": {
+          "fgm": 1,
+          "fga": 2
+        },
+        "z310": {
+          "fgm": 2,
+          "fga": 6
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "dadiepa01",
+        "name": "Pacôme Dadiet",
+        "team": "NYK",
+        "z03": {
+          "fgm": 10,
+          "fga": 13
+        },
+        "z310": {
+          "fgm": 0,
+          "fga": 4
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 3
         }
       },
       {
@@ -7751,66 +7856,45 @@
         }
       },
       {
-        "slug": "dadiepa01",
-        "name": "Pacôme Dadiet",
-        "team": "NYK",
+        "slug": "edwarju01",
+        "name": "Justin Edwards",
+        "team": "PHI",
         "z03": {
-          "fgm": 10,
-          "fga": 13
+          "fgm": 5,
+          "fga": 6
         },
         "z310": {
-          "fgm": 0,
-          "fga": 4
-        },
-        "z1016": {
           "fgm": 0,
           "fga": 1
         },
-        "z16xp": {
+        "z1016": {
           "fgm": 1,
           "fga": 3
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 2
         }
       },
       {
-        "slug": "smithto05",
-        "name": "Tolu Smith",
-        "team": "DET",
+        "slug": "smithdr01",
+        "name": "Dru Smith",
+        "team": "MIA",
         "z03": {
-          "fgm": 12,
-          "fga": 20
-        },
-        "z310": {
           "fgm": 2,
           "fga": 4
         },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "laniech01",
-        "name": "Chaz Lanier",
-        "team": "DET",
-        "z03": {
-          "fgm": 3,
-          "fga": 3
-        },
         "z310": {
           "fgm": 0,
-          "fga": 0
+          "fga": 5
         },
         "z1016": {
-          "fgm": 1,
-          "fga": 2
+          "fgm": 0,
+          "fga": 1
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 1
+          "fga": 0
         }
       },
       {
@@ -7835,45 +7919,24 @@
         }
       },
       {
-        "slug": "jacksja02",
-        "name": "Jaren Jackson Jr.",
-        "team": "UTA",
+        "slug": "leverca01",
+        "name": "Caris LeVert",
+        "team": "MIL",
         "z03": {
-          "fgm": 2,
-          "fga": 3
-        },
-        "z310": {
-          "fgm": 11,
-          "fga": 20
-        },
-        "z1016": {
-          "fgm": 4,
+          "fgm": 5,
           "fga": 7
         },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "conlemi01",
-        "name": "Mike Conley",
-        "team": "BOS",
-        "z03": {
-          "fgm": 1,
-          "fga": 2
-        },
         "z310": {
-          "fgm": 2,
-          "fga": 6
+          "fgm": 1,
+          "fga": 5
         },
         "z1016": {
-          "fgm": 0,
-          "fga": 1
+          "fgm": 2,
+          "fga": 2
         },
         "z16xp": {
           "fgm": 0,
-          "fga": 0
+          "fga": 1
         }
       },
       {
@@ -7961,27 +8024,6 @@
         }
       },
       {
-        "slug": "edwarju01",
-        "name": "Justin Edwards",
-        "team": "PHI",
-        "z03": {
-          "fgm": 5,
-          "fga": 6
-        },
-        "z310": {
-          "fgm": 0,
-          "fga": 1
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 3
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 1
-        }
-      },
-      {
         "slug": "brownko01",
         "name": "Kobe Brown",
         "team": "IND",
@@ -8038,27 +8080,6 @@
         "z1016": {
           "fgm": 0,
           "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "smithdr01",
-        "name": "Dru Smith",
-        "team": "MIA",
-        "z03": {
-          "fgm": 2,
-          "fga": 4
-        },
-        "z310": {
-          "fgm": 0,
-          "fga": 2
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 1
         },
         "z16xp": {
           "fgm": 0,
@@ -8129,6 +8150,48 @@
         }
       },
       {
+        "slug": "anderky01",
+        "name": "Kyle Anderson",
+        "team": "TOR",
+        "z03": {
+          "fgm": 4,
+          "fga": 6
+        },
+        "z310": {
+          "fgm": 3,
+          "fga": 10
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 5
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 1
+        }
+      },
+      {
+        "slug": "thomaca02",
+        "name": "Cam Thomas",
+        "team": "UTA",
+        "z03": {
+          "fgm": 4,
+          "fga": 5
+        },
+        "z310": {
+          "fgm": 3,
+          "fga": 7
+        },
+        "z1016": {
+          "fgm": 4,
+          "fga": 11
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 1
+        }
+      },
+      {
         "slug": "tshieos01",
         "name": "Oscar Tshiebwe",
         "team": "HOU",
@@ -8168,6 +8231,27 @@
         "z16xp": {
           "fgm": 0,
           "fga": 0
+        }
+      },
+      {
+        "slug": "porteke02",
+        "name": "Kevin Porter Jr.",
+        "team": "ORL",
+        "z03": {
+          "fgm": 2,
+          "fga": 4
+        },
+        "z310": {
+          "fgm": 3,
+          "fga": 7
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 5
+        },
+        "z16xp": {
+          "fgm": 4,
+          "fga": 6
         }
       },
       {
@@ -8213,27 +8297,6 @@
         }
       },
       {
-        "slug": "anderky01",
-        "name": "Kyle Anderson",
-        "team": "TOR",
-        "z03": {
-          "fgm": 3,
-          "fga": 5
-        },
-        "z310": {
-          "fgm": 3,
-          "fga": 9
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 5
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 1
-        }
-      },
-      {
         "slug": "cenacch01",
         "name": "Chris Cenac Jr.",
         "team": "BOS",
@@ -8276,58 +8339,16 @@
         }
       },
       {
-        "slug": "thomaca02",
-        "name": "Cam Thomas",
-        "team": "UTA",
+        "slug": "thierad01",
+        "name": "Adou Thiero",
+        "team": "LAL",
         "z03": {
-          "fgm": 3,
-          "fga": 4
-        },
-        "z310": {
-          "fgm": 3,
-          "fga": 6
-        },
-        "z1016": {
           "fgm": 4,
-          "fga": 11
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 1
-        }
-      },
-      {
-        "slug": "leverca01",
-        "name": "Caris LeVert",
-        "team": "MIL",
-        "z03": {
-          "fgm": 5,
-          "fga": 7
-        },
-        "z310": {
-          "fgm": 1,
-          "fga": 4
-        },
-        "z1016": {
-          "fgm": 2,
-          "fga": 2
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 1
-        }
-      },
-      {
-        "slug": "champju01",
-        "name": "Justin Champagnie",
-        "team": "WAS",
-        "z03": {
-          "fgm": 8,
-          "fga": 10
+          "fga": 9
         },
         "z310": {
           "fgm": 2,
-          "fga": 3
+          "fga": 6
         },
         "z1016": {
           "fgm": 0,
@@ -8353,6 +8374,27 @@
         "z1016": {
           "fgm": 0,
           "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "champju01",
+        "name": "Justin Champagnie",
+        "team": "WAS",
+        "z03": {
+          "fgm": 8,
+          "fga": 10
+        },
+        "z310": {
+          "fgm": 2,
+          "fga": 3
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 0
         },
         "z16xp": {
           "fgm": 0,
@@ -8423,6 +8465,27 @@
         }
       },
       {
+        "slug": "okorieb01",
+        "name": "Ebuka Okorie",
+        "team": "DET",
+        "z03": {
+          "fgm": 4,
+          "fga": 7
+        },
+        "z310": {
+          "fgm": 8,
+          "fga": 14
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 2
+        }
+      },
+      {
         "slug": "leonsma01",
         "name": "Malevy Leons",
         "team": "GSW",
@@ -8432,27 +8495,6 @@
         },
         "z310": {
           "fgm": 0,
-          "fga": 6
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "thierad01",
-        "name": "Adou Thiero",
-        "team": "LAL",
-        "z03": {
-          "fgm": 3,
-          "fga": 8
-        },
-        "z310": {
-          "fgm": 2,
           "fga": 6
         },
         "z1016": {
@@ -8525,27 +8567,6 @@
         "z16xp": {
           "fgm": 0,
           "fga": 0
-        }
-      },
-      {
-        "slug": "porteke02",
-        "name": "Kevin Porter Jr.",
-        "team": "ORL",
-        "z03": {
-          "fgm": 2,
-          "fga": 4
-        },
-        "z310": {
-          "fgm": 3,
-          "fga": 6
-        },
-        "z1016": {
-          "fgm": 2,
-          "fga": 5
-        },
-        "z16xp": {
-          "fgm": 3,
-          "fga": 5
         }
       },
       {
@@ -8675,24 +8696,24 @@
         }
       },
       {
-        "slug": "okorieb01",
-        "name": "Ebuka Okorie",
-        "team": "DET",
+        "slug": "manntr01",
+        "name": "Tre Mann",
+        "team": "WAS",
         "z03": {
-          "fgm": 4,
-          "fga": 7
+          "fgm": 2,
+          "fga": 5
         },
         "z310": {
-          "fgm": 4,
-          "fga": 9
+          "fgm": 0,
+          "fga": 1
         },
         "z1016": {
           "fgm": 1,
           "fga": 1
         },
         "z16xp": {
-          "fgm": 1,
-          "fga": 1
+          "fgm": 0,
+          "fga": 0
         }
       },
       {
@@ -8780,27 +8801,6 @@
         }
       },
       {
-        "slug": "manntr01",
-        "name": "Tre Mann",
-        "team": "WAS",
-        "z03": {
-          "fgm": 2,
-          "fga": 5
-        },
-        "z310": {
-          "fgm": 0,
-          "fga": 1
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 1
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
         "slug": "leonaka01",
         "name": "Kawhi Leonard",
         "team": "TOR",
@@ -8819,6 +8819,27 @@
         "z16xp": {
           "fgm": 2,
           "fga": 5
+        }
+      },
+      {
+        "slug": "flemira01",
+        "name": "Rasheer Fleming",
+        "team": "PHX",
+        "z03": {
+          "fgm": 3,
+          "fga": 3
+        },
+        "z310": {
+          "fgm": 0,
+          "fga": 3
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
         }
       },
       {
@@ -8885,27 +8906,6 @@
         }
       },
       {
-        "slug": "flemira01",
-        "name": "Rasheer Fleming",
-        "team": "PHX",
-        "z03": {
-          "fgm": 3,
-          "fga": 3
-        },
-        "z310": {
-          "fgm": 0,
-          "fga": 3
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 1
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
         "slug": "carrca01",
         "name": "Cameron Carr",
         "team": "LAL",
@@ -8927,6 +8927,69 @@
         }
       },
       {
+        "slug": "dennira01",
+        "name": "RayJ Dennis",
+        "team": "ATL",
+        "z03": {
+          "fgm": 0,
+          "fga": 2
+        },
+        "z310": {
+          "fgm": 2,
+          "fga": 4
+        },
+        "z1016": {
+          "fgm": 4,
+          "fga": 7
+        },
+        "z16xp": {
+          "fgm": 1,
+          "fga": 1
+        }
+      },
+      {
+        "slug": "smithma02",
+        "name": "Malachi Smith",
+        "team": "TOR",
+        "z03": {
+          "fgm": 1,
+          "fga": 3
+        },
+        "z310": {
+          "fgm": 0,
+          "fga": 1
+        },
+        "z1016": {
+          "fgm": 4,
+          "fga": 4
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "cissemo01",
+        "name": "Moussa Cissé",
+        "team": "DAL",
+        "z03": {
+          "fgm": 4,
+          "fga": 5
+        },
+        "z310": {
+          "fgm": 1,
+          "fga": 2
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
         "slug": "delarse01",
         "name": "Sergio de Larrea",
         "team": "DAL",
@@ -8945,27 +9008,6 @@
         "z16xp": {
           "fgm": 0,
           "fga": 2
-        }
-      },
-      {
-        "slug": "cissemo01",
-        "name": "Moussa Cissé",
-        "team": "DAL",
-        "z03": {
-          "fgm": 4,
-          "fga": 5
-        },
-        "z310": {
-          "fgm": 0,
-          "fga": 1
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
         }
       },
       {
@@ -9008,27 +9050,6 @@
         "z16xp": {
           "fgm": 0,
           "fga": 0
-        }
-      },
-      {
-        "slug": "dennira01",
-        "name": "RayJ Dennis",
-        "team": "ATL",
-        "z03": {
-          "fgm": 0,
-          "fga": 2
-        },
-        "z310": {
-          "fgm": 2,
-          "fga": 4
-        },
-        "z1016": {
-          "fgm": 2,
-          "fga": 5
-        },
-        "z16xp": {
-          "fgm": 1,
-          "fga": 1
         }
       },
       {
@@ -9088,6 +9109,27 @@
         "z1016": {
           "fgm": 0,
           "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "knechda01",
+        "name": "Dalton Knecht",
+        "team": "NYK",
+        "z03": {
+          "fgm": 1,
+          "fga": 2
+        },
+        "z310": {
+          "fgm": 1,
+          "fga": 1
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 0
         },
         "z16xp": {
           "fgm": 0,
@@ -9221,16 +9263,16 @@
         }
       },
       {
-        "slug": "knechda01",
-        "name": "Dalton Knecht",
-        "team": "NYK",
+        "slug": "loveca01",
+        "name": "Caleb Love",
+        "team": "PHI",
         "z03": {
-          "fgm": 1,
-          "fga": 1
+          "fgm": 0,
+          "fga": 0
         },
         "z310": {
           "fgm": 1,
-          "fga": 1
+          "fga": 2
         },
         "z1016": {
           "fgm": 0,
@@ -9263,20 +9305,20 @@
         }
       },
       {
-        "slug": "smithma02",
-        "name": "Malachi Smith",
-        "team": "TOR",
+        "slug": "broomjo01",
+        "name": "Johni Broome",
+        "team": "MIN",
         "z03": {
-          "fgm": 1,
+          "fgm": 2,
           "fga": 3
         },
         "z310": {
-          "fgm": 0,
-          "fga": 0
+          "fgm": 1,
+          "fga": 2
         },
         "z1016": {
-          "fgm": 4,
-          "fga": 4
+          "fgm": 0,
+          "fga": 0
         },
         "z16xp": {
           "fgm": 0,
@@ -9344,6 +9386,27 @@
         "z16xp": {
           "fgm": 0,
           "fga": 1
+        }
+      },
+      {
+        "slug": "finnedo01",
+        "name": "Dorian Finney-Smith",
+        "team": "ATL",
+        "z03": {
+          "fgm": 1,
+          "fga": 1
+        },
+        "z310": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
         }
       },
       {
@@ -9431,16 +9494,16 @@
         }
       },
       {
-        "slug": "broomjo01",
-        "name": "Johni Broome",
-        "team": "MIN",
+        "slug": "bittlna01",
+        "name": "Nate Bittle",
+        "team": "TOR",
         "z03": {
-          "fgm": 2,
-          "fga": 3
+          "fgm": 1,
+          "fga": 1
         },
         "z310": {
-          "fgm": 1,
-          "fga": 2
+          "fgm": 0,
+          "fga": 1
         },
         "z1016": {
           "fgm": 0,
@@ -9466,27 +9529,6 @@
         "z1016": {
           "fgm": 1,
           "fga": 2
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "loveca01",
-        "name": "Caleb Love",
-        "team": "PHI",
-        "z03": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z310": {
-          "fgm": 0,
-          "fga": 1
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
         },
         "z16xp": {
           "fgm": 0,
@@ -9533,27 +9575,6 @@
         "z16xp": {
           "fgm": 1,
           "fga": 2
-        }
-      },
-      {
-        "slug": "finnedo01",
-        "name": "Dorian Finney-Smith",
-        "team": "ATL",
-        "z03": {
-          "fgm": 1,
-          "fga": 1
-        },
-        "z310": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
         }
       },
       {
@@ -9605,6 +9626,27 @@
         "z03": {
           "fgm": 0,
           "fga": 1
+        },
+        "z310": {
+          "fgm": 1,
+          "fga": 1
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "jonesis01",
+        "name": "Isaac Jones",
+        "team": "DET",
+        "z03": {
+          "fgm": 1,
+          "fga": 2
         },
         "z310": {
           "fgm": 1,
@@ -9683,69 +9725,6 @@
         }
       },
       {
-        "slug": "jamesbr02",
-        "name": "Bronny James",
-        "team": "LAL",
-        "z03": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z310": {
-          "fgm": 1,
-          "fga": 1
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 1
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "nickety01",
-        "name": "Tyler Nickel",
-        "team": "NYK",
-        "z03": {
-          "fgm": 1,
-          "fga": 1
-        },
-        "z310": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "bittlna01",
-        "name": "Nate Bittle",
-        "team": "TOR",
-        "z03": {
-          "fgm": 1,
-          "fga": 1
-        },
-        "z310": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
         "slug": "cartede02",
         "name": "Devin Carter",
         "team": "BOS",
@@ -9767,12 +9746,54 @@
         }
       },
       {
-        "slug": "jonesis01",
-        "name": "Isaac Jones",
-        "team": "DET",
+        "slug": "jamesbr02",
+        "name": "Bronny James",
+        "team": "LAL",
+        "z03": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z310": {
+          "fgm": 1,
+          "fga": 1
+        },
+        "z1016": {
+          "fgm": 1,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "castlco01",
+        "name": "Colin Castleton",
+        "team": "ORL",
+        "z03": {
+          "fgm": 4,
+          "fga": 4
+        },
+        "z310": {
+          "fgm": 0,
+          "fga": 2
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 1
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "nickety01",
+        "name": "Tyler Nickel",
+        "team": "NYK",
         "z03": {
           "fgm": 1,
-          "fga": 2
+          "fga": 1
         },
         "z310": {
           "fgm": 0,
@@ -9815,27 +9836,6 @@
         "z03": {
           "fgm": 1,
           "fga": 2
-        },
-        "z310": {
-          "fgm": 0,
-          "fga": 1
-        },
-        "z1016": {
-          "fgm": 0,
-          "fga": 1
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
-        "slug": "castlco01",
-        "name": "Colin Castleton",
-        "team": "ORL",
-        "z03": {
-          "fgm": 4,
-          "fga": 4
         },
         "z310": {
           "fgm": 0,
@@ -10019,6 +10019,27 @@
         }
       },
       {
+        "slug": "mitchdi01",
+        "name": "Dillon Mitchell",
+        "team": "BOS",
+        "z03": {
+          "fgm": 1,
+          "fga": 1
+        },
+        "z310": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
         "slug": "weslebl01",
         "name": "Blake Wesley",
         "team": "LAC",
@@ -10033,6 +10054,27 @@
         "z1016": {
           "fgm": 0,
           "fga": 0
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "okparfe01",
+        "name": "Felix Okpara",
+        "team": "WAS",
+        "z03": {
+          "fgm": 1,
+          "fga": 1
+        },
+        "z310": {
+          "fgm": 0,
+          "fga": 1
+        },
+        "z1016": {
+          "fgm": 2,
+          "fga": 2
         },
         "z16xp": {
           "fgm": 0,
@@ -10103,27 +10145,6 @@
         }
       },
       {
-        "slug": "okparfe01",
-        "name": "Felix Okpara",
-        "team": "WAS",
-        "z03": {
-          "fgm": 0,
-          "fga": 0
-        },
-        "z310": {
-          "fgm": 0,
-          "fga": 1
-        },
-        "z1016": {
-          "fgm": 1,
-          "fga": 1
-        },
-        "z16xp": {
-          "fgm": 0,
-          "fga": 0
-        }
-      },
-      {
         "slug": "ryanco01",
         "name": "Cormac Ryan",
         "team": "MIL",
@@ -10176,6 +10197,27 @@
         "z310": {
           "fgm": 0,
           "fga": 2
+        },
+        "z1016": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z16xp": {
+          "fgm": 0,
+          "fga": 0
+        }
+      },
+      {
+        "slug": "wilsoja03",
+        "name": "Jalen Wilson",
+        "team": "ATL",
+        "z03": {
+          "fgm": 0,
+          "fga": 0
+        },
+        "z310": {
+          "fgm": 0,
+          "fga": 0
         },
         "z1016": {
           "fgm": 0,
