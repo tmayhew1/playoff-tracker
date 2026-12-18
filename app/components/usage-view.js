@@ -55,7 +55,7 @@ const DOT_R = 0.7, TAP_R = 3.4, PLOT_H = 70;
 // 7px type on white, where amber-500 is too pale to read.
 const CAP_LINE = "#d97706";
 
-function UsageScatter({ rows, model, mu, lambda, selected, onSelect, seasonLabel, scopeLabel }) {
+function UsageScatter({ rows, model, mu, lambda, perGame, selected, onSelect, seasonLabel, scopeLabel }) {
   const svgRef = useRef(null);
   const [menu, setMenu] = useState(null);
   const [hover, setHover] = useState(null);
@@ -118,6 +118,12 @@ function UsageScatter({ rows, model, mu, lambda, selected, onSelect, seasonLabel
   };
 
   const shown = selected || hover;
+  // The readout follows the table's Tot / /G switch, so the same player reads
+  // the same number in the plot and in his row.
+  const signed = (v) => {
+    const x = perGame ? (shown.gp > 0 ? v / shown.gp : 0) : v;
+    return (x > 0 ? "+" : "") + fmtNum(x, perGame ? 2 : 1);
+  };
   const sel = shown ? view.dots.find((d) => d.r.key === shown.key) : null;
 
   return (
@@ -250,10 +256,10 @@ function UsageScatter({ rows, model, mu, lambda, selected, onSelect, seasonLabel
               {fmtNum(shown.ptsPerM, 3)} PTS/min on {fmtNum(shown.usgPerM, 3)} poss/min · line says {fmtNum(shown.pred, 3)}
             </span>
             <span className="tabular-nums">
-              <span className="text-stone-400">VA</span> <span className={shown.va < 0 ? "text-red-600" : "text-stone-700"}>{(shown.va > 0 ? "+" : "") + fmtNum(shown.va, 1)}</span>
-              {" · "}<span className="text-stone-400">USG</span> <span className={shown.usgVa < 0 ? "text-red-600" : "text-stone-700"}>{(shown.usgVa > 0 ? "+" : "") + fmtNum(shown.usgVa, 1)}</span>
-              {" · "}<span className="text-stone-400">CAP</span> <span className={shown.capVa < 0 ? "text-red-600" : "text-stone-700"}>{(shown.capVa > 0 ? "+" : "") + fmtNum(shown.capVa, 1)}</span>
-              {" · "}<span className="text-stone-400">λ</span> <span className={shown.splitVa < 0 ? "text-red-600" : "text-stone-700"}>{(shown.splitVa > 0 ? "+" : "") + fmtNum(shown.splitVa, 1)}</span>
+              <span className="text-stone-400">VA</span> <span className={shown.va < 0 ? "text-red-600" : "text-stone-700"}>{signed(shown.va)}</span>
+              {" · "}<span className="text-stone-400">USG</span> <span className={shown.usgVa < 0 ? "text-red-600" : "text-stone-700"}>{signed(shown.usgVa)}</span>
+              {" · "}<span className="text-stone-400">CAP</span> <span className={shown.capVa < 0 ? "text-red-600" : "text-stone-700"}>{signed(shown.capVa)}</span>
+              {" · "}<span className="text-stone-400">λ</span> <span className={shown.splitVa < 0 ? "text-red-600" : "text-stone-700"}>{signed(shown.splitVa)}</span>
             </span>
           </div>
         ) : (
@@ -280,7 +286,7 @@ export function UsageView() {
   // header used to sort by name; every other column still sorts.)
   const arm = usePlayerArm();
   const scopeName = { rs: "regular", po: "playoffs", combined: "combined" };
-  const [perGame, setPerGame] = useState(false);
+  const [perGame, setPerGame] = useState(true);
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState(null);
   // Column sort: every column is tappable; first tap uses the column's
@@ -293,14 +299,14 @@ export function UsageView() {
   const [sort, setSort] = useState({ key: "delta", dir: -1 });
   // Which alternative baseline Δ measures against the standard one. Both
   // alternatives always have their own column; this only picks which gap is
-  // spelled out and sortable. Opens on the capped candidate — the one being
-  // reviewed.
-  const [deltaVs, setDeltaVs] = useState("cap"); // "cap" | "usg" | "spl"
+  // spelled out and sortable. Opens on λ at the USG-ADJ setting, with the
+  // Split columns and per-game numbers (Trey's chosen defaults).
+  const [deltaVs, setDeltaVs] = useState("spl"); // "cap" | "usg" | "spl"
   // Which trio of candidate columns the table shows: the three whole baselines,
   // or the split of today's own volume term into what it pays for efficiency
   // and what it pays for load. Nine columns is what fits a phone; twelve is a
   // spreadsheet nobody can read.
-  const [colView, setColView] = useState("base"); // "base" | "split"
+  const [colView, setColView] = useState("split"); // "base" | "split"
   // The volume credit λ. 1 is plain VA exactly, 0 charges purely per
   // possession used. Opens where the USG-ADJ switch itself sits, so the λ
   // column reads as what that switch does until the dial is moved.
@@ -517,6 +523,7 @@ export function UsageView() {
           model={lgaUsg.usgModel}
           mu={lga.laPTSperM}
           lambda={lambda}
+          perGame={perGame}
           selected={picked}
           onSelect={setPicked}
           seasonLabel={sel}
