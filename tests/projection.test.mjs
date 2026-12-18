@@ -295,7 +295,11 @@ test("live rosters move players to their current team, by name", async () => {
     // Antonio, and the box scores place him there (app/api/_lib/in-season.js).
     assert.equal(by.wembavi01, "SAS");
     assert.deepEqual(d.unprojected.SAS, ["Brand New Rookie"]);
-    assert.equal(by.peterdr01, null);
+    // The guard: Darryn's UTA roster line must not pull Drew to Utah by
+    // initial and surname. Where Drew does land depends on the baked box
+    // scores (he has played 2026-27 games), so the test pins only that it
+    // is not Utah.
+    assert.notEqual(by.peterdr01, "UTA");
     const dp = d.players.find((p) => p.name === "Darryn Peterson");
     assert.ok(dp?.rookie && dp.team === "UTA" && dp.pick === 2, JSON.stringify(dp));
   } finally {
