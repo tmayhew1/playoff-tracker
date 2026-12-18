@@ -25,7 +25,7 @@ Status key: **FIXED** (in this change) · **OPEN** (real, not fixed here) ·
 | T9 | **Stat / distance chips** | `CategoryContext` | filters the whole card to one component | `selectedSeg` |
 | T10 | **Category row tap** | `VABreakdown`, `VACategoryBreakdown` | opens the context card; swaps the spark line | `selectedCategory` / `openCat` |
 | T11 | **Game / series drill** | `VABreakdown` | which stat line the card is about | `selectedGame`, `selectedSeriesIdx` |
-| T12 | **Tot / /G** | `usage-view.js:444` | the scale of the seven point columns | `perGame` (local) |
+| T12 | **Tot / /G** | `usage-view.js:444` | the scale of the seven point columns and the plot readout's four VA figures (default /G) | `perGame` (local) |
 | T13 | Sort headers, arming filters (G, MP, Player, team), Plot on/off, λ dial, Expand/Collapse All, compare `matchMode` | various | ordering / filtering / disclosure only | — |
 | T14 | **Seasons / Careers** | `va-breakdown.js:1829` (`CategoryContext`) | whether the all-time board ranks single player-seasons or whole careers | `boardMode` |
 
