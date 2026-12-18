@@ -346,7 +346,9 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
               </div>
               <div className="flex items-center gap-2 text-[9px] uppercase tracking-wider text-stone-400 py-1 border-b border-stone-200">
                 <span className="w-5 text-right">#</span>
-                <span className="w-10">Team</span>
+                {/* Under a team filter every row is that team, and the chip
+                    in the month heading clears it: the column only takes room. */}
+                {!team && <span className="w-10">Team</span>}
                 {arm.header("flex-1")}
                 <span className="w-5 text-right">G</span>
                 <span className="hidden sm:block w-8 text-right">MPG</span>
@@ -389,7 +391,7 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
                         className={`relative w-full flex items-center gap-2 text-[10px] py-1 text-left cursor-pointer ${isOpen ? "bg-stone-100/60" : ""}`}
                       >
                         <span className="w-5 text-right tabular-nums text-stone-400">{i + 1}</span>
-                        <button
+                        {!team && <button
                           onClick={(e) => {
                             e.stopPropagation();
                             onTeam?.(team === p.team ? null : p.team);
@@ -397,7 +399,7 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
                           style={{ backgroundColor: withAlpha(tc, 0.14), color: teamInk(p.team), borderColor: withAlpha(tc, 0.4) }}
                           className="w-10 text-[9px] font-bold uppercase tracking-wider px-1 py-0.5 text-center border"
                           aria-label={team === p.team ? "Show every team" : `Show only ${p.team}`}
-                        >{p.team}</button>
+                        >{p.team}</button>}
                         <span className="flex-1 truncate text-stone-800">
                           <span className="text-stone-400 mr-1">{isOpen ? "▾" : "▸"}</span>
                           <span className={arm.nameClass({ name: p.name, slug: p.slug || null })}>{p.name}</span>
@@ -474,7 +476,9 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
                   {showAll ? "Show top 10" : `Show all (${filtered.length})`}
                 </button>
               )}
-              <div className="text-[9px] text-stone-400 mt-1.5 text-center italic">Sorted by Value Added per game · tap a row for VA breakdown, a team to filter</div>
+              <div className="text-[9px] text-stone-400 mt-1.5 text-center italic">{team
+                ? "Sorted by Value Added per game · tap a row for VA breakdown"
+                : "Sorted by Value Added per game · tap a row for VA breakdown, a team to filter"}</div>
             </div>
           )}
         </div>
