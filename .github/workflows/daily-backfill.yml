@@ -62,6 +62,16 @@ jobs:
           DAILY_OFFSEASON_REFRESH: ${{ inputs.offseason_refresh || 'false' }}
         run: Rscript scripts/R/daily_backfill.R
 
+      # Quarter splits for the newest season's playoff games (the box score's
+      # period label). Incremental: only games not yet in periods-<season>.json
+      # are fetched, so outside the playoffs this is one file read. Older
+      # seasons are backfilled by bake-period-boxes.yml.
+      - name: Bake playoff quarter splits
+        continue-on-error: true
+        run: |
+          s=$(ls app/data/history-*.json | sed -E 's/.*history-([0-9]{4}-[0-9]{2})\.json/\1/' | sort | tail -1)
+          Rscript scripts/R/fetch_period_boxes.R "$s"
+
       # The USG-ADJ scoring baselines (app/data/usage-model.json) are fit from
       # the regular-season tables the step above just re-baked, so they are
       # re-fit in the same run rather than left a day behind the data — and so
@@ -135,4 +145,4 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Daily historical backfill (R) [skip ci]"
-          file_pattern: "app/data/history-*.json app/data/leaderboard-*.json app/data/regular-season-*.json app/data/league-averages.json app/data/playoff-league-averages.json app/data/usage-model.json app/data/def-ratings.json app/data/shooting-*.json app/data/nights/*.json public/regular-season-games/"
+          file_pattern: "app/data/history-*.json app/data/leaderboard-*.json app/data/regular-season-*.json app/data/league-averages.json app/data/playoff-league-averages.json app/data/usage-model.json app/data/def-ratings.json app/data/shooting-*.json app/data/periods-*.json app/data/nights/*.json public/regular-season-games/"
