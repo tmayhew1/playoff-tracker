@@ -352,9 +352,14 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
                 {arm.header("flex-1")}
                 <span className="w-5 text-right">G</span>
                 <span className="hidden sm:block w-8 text-right">MPG</span>
+                {/* Wider than a phone, the rest of Season Leaders' line:
+                    efficiency, steals and blocks per game. */}
                 <span className="w-8 text-right">PPG</span>
+                <span className="hidden sm:block w-9 text-right">EFF</span>
                 <span className="w-7 text-right">RPG</span>
                 <span className="w-7 text-right">APG</span>
+                <span className="hidden sm:block w-7 text-right">SPG</span>
+                <span className="hidden sm:block w-7 text-right">BPG</span>
                 <span className="hidden sm:block w-12 text-right">TOT VA</span>
                 <span className="w-9 text-right">VA/G</span>
               </div>
@@ -407,8 +412,11 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
                         <span className="w-5 text-right tabular-nums text-stone-500">{p.gp}</span>
                         <span className="hidden sm:block w-8 text-right tabular-nums text-stone-600">{fmtNum(p.mpg, 1)}</span>
                         <span className="w-8 text-right tabular-nums text-stone-700">{fmtNum(p.ppg, 1)}</span>
+                        <span className={`hidden sm:block w-9 text-right tabular-nums ${p.eff < 0 ? "text-red-600" : "text-stone-600"}`}>{fmtNum(p.eff / p.gp, 1)}</span>
                         <span className="w-7 text-right tabular-nums text-stone-600">{fmtNum(p.rpg, 1)}</span>
                         <span className="w-7 text-right tabular-nums text-stone-600">{fmtNum(p.apg, 1)}</span>
+                        <span className="hidden sm:block w-7 text-right tabular-nums text-stone-600">{fmtNum(p.stl / p.gp, 1)}</span>
+                        <span className="hidden sm:block w-7 text-right tabular-nums text-stone-600">{fmtNum(p.blk / p.gp, 1)}</span>
                         <span className={`hidden sm:block w-12 text-right tabular-nums ${p.va < 0 ? "text-red-600" : "text-stone-600"}`}>{fmtNum(p.va, 1)}</span>
                         <span className={`w-9 text-right tabular-nums font-bold ${p.vapg < 0 ? "text-red-600" : "text-stone-900"}`}>{fmtNum(p.vapg, 2)}</span>
                       </div>
