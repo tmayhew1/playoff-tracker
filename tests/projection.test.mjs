@@ -539,3 +539,19 @@ test("the All-Star window stops at the picks, and closes once they're made", asy
   const after = at(["2026-12-01", last, "2027-03-01"]);
   assert.deepEqual([after.g, after.left, after.teamGames, after.mp], [2, 0, 2, 60]);
 });
+
+test("the games already played carry this season's defense", async () => {
+  const { withSeasonToDate } = await import("../app/api/_lib/in-season.js");
+  const { defVAInfo } = await import("../app/lib/defense-math.js");
+  const { lgaForSeason } = await import("../app/scoring.js");
+  const model = JSON.parse(fs.readFileSync(new URL("../app/data/in-season-model.json", import.meta.url)));
+  const star = PROJ.players[0];
+  const y = { g: 20, mp: 700, pts: 500, ast: 120, stl: 30, blk: 10, tov: 50, drb: 120, orb: 20, fgm: 180, fga: 360, tpm: 60, tpa: 160, ftm: 80, fta: 100 };
+  const toDate = { season: "2026-27", through: "2026-12-01", games: [], players: [{ ...y, name: star.name, slug: star.slug, team: "BOS" }], records: { BOS: { g: 20 } } };
+  const defs = { "2026-27": { inProgress: true, rs: { [star.slug]: 104 }, team: Object.fromEntries(["BOS", "NYK", "LAL", "GSW", "DEN", "OKC", "SAS", "HOU"].map((t) => [t, { drtg: 114, stlpm: 0.03, blkpm: 0.02, g: 20 }])) } };
+  const run = (d) => withSeasonToDate([{ ...star, team: "BOS" }], toDate, model, PROJ, d)[0].ytdDva;
+  const want = defVAInfo({ ...y, slug: star.slug, team: "BOS" }, y.mp, lgaForSeason("2026-27"), defs, "2026-27").dva;
+  assert.ok(want > 0 && Math.abs(run(defs) - want) <= 0.051);
+  // No rating yet: null, and the page falls back to the projected defense.
+  assert.equal(run({}), null);
+});

@@ -1,6 +1,7 @@
 import { normalizeName } from "../../lib/format";
 import { missShrink, updatePlayer } from "../../lib/in-season";
 import { ALL_STAR_PICKS } from "../../lib/awards";
+import { defVAInfo } from "../../lib/defense-math";
 import { playerTotals, teamRecords } from "../../lib/season-to-date";
 import { lgaForSeason, valueAdd } from "../../scoring";
 
@@ -88,10 +89,12 @@ function linesAtPicks(toDate, through) {
   return _atPicks.get(toDate);
 }
 
-export function withSeasonToDate(players, toDate, model, baked) {
+// `defs` is data/def-ratings.json: this season's D Ratings price the defense
+// in the games already played (`ytdDva`, the same number Explore's VA+ shows).
+export function withSeasonToDate(players, toDate, model, baked, defs = null) {
   const lga = lgaForSeason(baked.base);
   const { lines, used } = matchLines(players, toDate);
-  const out = players.map((p, i) => place(p, lines[i], toDate, model, baked, lga));
+  const out = players.map((p, i) => place(p, lines[i], toDate, model, baked, lga, defs));
   // The rest of the league's minutes: players the projection has no line for.
   for (const r of toDate.players) {
     if (used.has(r) || r.mp < MIN_UNPROJECTED) continue;
@@ -109,12 +112,12 @@ export function withSeasonToDate(players, toDate, model, baked) {
       exp: null, dpm: null, unprojected: true, last: null,
       row: prior, va: valueAdd(prior, lga), mpg: mp / g,
     };
-    out.push(place(base, r, toDate, model, baked, lga, Math.round((g / played) * 82)));
+    out.push(place(base, r, toDate, model, baked, lga, defs, Math.round((g / played) * 82)));
   }
   return out.filter((p) => p.row.g > 0);
 }
 
-function place(p, ytd, toDate, model, baked, lga, healthyG = p.injury?.healthyG ?? p.row.g) {
+function place(p, ytd, toDate, model, baked, lga, defs, healthyG = p.injury?.healthyG ?? p.row.g) {
   const team = p.team || ytd?.team || null;
   const played = teamGames(p, ytd, toDate);
   const outGames = p.injury?.toMiss || 0;
@@ -122,12 +125,15 @@ function place(p, ytd, toDate, model, baked, lga, healthyG = p.injury?.healthyG 
   const row = roundRow(u.row);
   const y = ytd ? pickRow(ytd) : null;
   const ytdVa = y ? r1(valueAdd(y, lga)) : 0;
+  // Null without a rating this season: the projected defense stands in.
+  const slug = ytd?.slug || p.slug;
+  const d = y && defs && slug ? defVAInfo({ ...y, slug, team: ytd.team }, y.mp, lgaForSeason(toDate.season), defs, toDate.season, "rs")?.dva : null;
   return {
     ...p,
     team,
     preseason: { row: p.row, va: p.va },
     contextVa: p.soloVa != null ? r1(p.va - p.soloVa) : null,
-    ytd: y, ytdVa,
+    ytd: y, ytdVa, ytdDva: d == null ? null : r1(d),
     rest: roundRow(u.rest), restVa: u.restG > 0 ? r1(valueAdd(u.rest, lga)) : 0,
     maxRest: Math.max(0, 82 - played - outGames),
     picks: picksWindow(p, ytd, ytdVa, team, played, outGames, toDate, lga),

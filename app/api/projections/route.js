@@ -175,6 +175,15 @@ async function readInSeasonModel() {
   }
 }
 
+// This season's D Ratings, for the defense in the games already played.
+async function readDefRatings() {
+  try {
+    return JSON.parse(await readFile(join(process.cwd(), "app", "data", "def-ratings.json"), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
 async function readInjuries() {
   try {
     return JSON.parse(await readFile(join(process.cwd(), "app", "data", "injuries.json"), "utf8"));
@@ -225,7 +234,7 @@ export async function GET() {
   // projection who is playing joins the board.
   let inSeason = null;
   if (toDate?.players?.length && inSeasonModel) {
-    players = withSeasonToDate(players, toDate, inSeasonModel, baked);
+    players = withSeasonToDate(players, toDate, inSeasonModel, baked, await readDefRatings());
     const placed = new Set(players.filter((p) => p.unprojected).map((p) => normalizeName(p.name)));
     for (const t of Object.keys(unprojected)) {
       unprojected[t] = unprojected[t].filter((n) => !placed.has(normalizeName(n)));
