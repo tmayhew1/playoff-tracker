@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gamesWithBoxes, inSeasonLga, inSeasonUsageModel, playerTotals, teamDefense, teamRecords, wholeDayFinals, withGames } from "../app/lib/season-to-date.js";
 import { addRows, missShrink, updatePlayer, updateTeam } from "../app/lib/in-season.js";
+import { injuryGames } from "../app/lib/injuries.js";
 import { simulateAwards } from "../app/lib/projection-model.js";
 import { playoffsBegun, seasonOf } from "../app/lib/regular-season-games.js";
 import { USG_FTA_W, lgaForSeason, usageModelFor, valueAdd } from "../app/scoring.js";
@@ -225,4 +226,50 @@ test("teamDefense: each team's actual defensive rating and stock rates so far", 
   assert.equal(out.AAA.stlpm, 8 / 240);
   assert.equal(out.BBB.blkpm, 2 / 240);
   assert.equal(out.AAA.g, 1);
+});
+
+const SEASON = { seasonStart: "2026-10-20", seasonEnd: "2027-04-11", schedule: 82 };
+
+test("an injury costs the games missed, not the ones already played", () => {
+  // Hurt in December after 30 of his team's 31: one missed, two more to come.
+  const hurt = injuryGames({ return: "2026-12-29" }, SEASON, { team: 31, own: 30 });
+  assert.deepEqual(hurt, { missed: 3, toMiss: 2 });
+  // Out since opening night: every game before the return.
+  const since = injuryGames({ return: "2026-12-29" }, SEASON, { team: 31, own: 0 });
+  assert.deepEqual(since, { missed: 33, toMiss: 2 });
+  assert.deepEqual(injuryGames({ return: "2026-12-29" }, SEASON), { missed: 33, toMiss: 33 });
+  // Back before now: nothing left to miss.
+  assert.equal(injuryGames({ return: "2026-12-01" }, SEASON, { team: 31, own: 13 }).toMiss, 0);
+  // Out for the season after 20 games.
+  assert.deepEqual(injuryGames({ out: "season" }, SEASON, { team: 31, own: 20 }), { missed: 62, toMiss: 51 });
+});
+
+test("no injured player's games missed and games projected pass the schedule", async () => {
+  const realFetch = globalThis.fetch;
+  const { GET } = await import("../app/api/projections/route.js");
+  const load = async (details) => {
+    globalThis.fetch = async (url) => {
+      if (!String(url).endsWith("/injuries")) throw new Error("offline");
+      return new Response(JSON.stringify({ injuries: [{ injuries: [{ status: "Out", date: "2027-04-01T18:00Z", athlete: { displayName: "Shai Gilgeous-Alexander" }, details }] }] }));
+    };
+    return (await GET()).json();
+  };
+  try {
+    const d = await load({ type: "Knee", returnDate: "2027-03-01" });
+    const sga = d.players.find((p) => p.slug === "gilgesh01");
+    assert.ok(sga.ytd.g > 0);
+    for (const p of d.players.filter((x) => x.injury)) {
+      assert.ok(p.injury.missed + p.row.g <= 82, `${p.name}: ${p.injury.missed} missed, ${p.row.g} projected`);
+      assert.ok(p.rest.g <= p.maxRest, p.name);
+    }
+    // Out for the season: the games he played, and no more.
+    const o = await load({ type: "Knee", fantasyStatus: { abbreviation: "OFS" } });
+    const out = o.players.filter((p) => p.name === "Shai Gilgeous-Alexander");
+    assert.equal(out.length, 1);
+    assert.equal(out[0].row.g, out[0].ytd.g);
+    assert.equal(out[0].rest.g, 0);
+    assert.ok(Object.values(o.injuredOut).flat().some((x) => x.name === "Shai Gilgeous-Alexander"));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });

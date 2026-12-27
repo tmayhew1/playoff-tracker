@@ -6,7 +6,7 @@ import { projectRookies, rookieClassNames } from "../_lib/rookies";
 import { mergeInjuries, parseEspnInjuries, withInjuries } from "../../lib/injuries";
 import { lgaForSeason, valueAdd } from "../../scoring";
 import { seasonToDateWithFinals } from "../_lib/season-to-date";
-import { withSeasonToDate } from "../_lib/in-season";
+import { gamesSoFar, withSeasonToDate } from "../_lib/in-season";
 
 export const runtime = "nodejs";
 export const maxDuration = 15;
@@ -210,10 +210,11 @@ export async function GET() {
   const season = { seasonStart: curated?.seasonStart, seasonEnd: curated?.seasonEnd, schedule: 82 };
   if (curated || live) {
     const lga = lgaForSeason(baked.base);
-    players = withInjuries(players, mergeInjuries(curated, live || []), season, (row) => valueAdd(row, lga));
-    // Out for the season: off the board, named under the team.
+    players = withInjuries(players, mergeInjuries(curated, live || []), season, (row) => valueAdd(row, lga), toDate?.players?.length && inSeasonModel ? gamesSoFar(players, toDate) : null);
+    // Out for the season: named under the team, and off the board unless he
+    // played before getting hurt (those games are his season).
     for (const p of players) {
-      if (p.row.g > 0) continue;
+      if (p.row.g > 0 && !p.injury?.out) continue;
       (injuredOut[p.team || "FA"] ||= []).push({ name: p.name, injury: p.injury.injury, note: p.injury.note });
     }
     players = players.filter((p) => p.row.g > 0);
@@ -224,7 +225,7 @@ export async function GET() {
   // projection who is playing joins the board.
   let inSeason = null;
   if (toDate?.players?.length && inSeasonModel) {
-    players = withSeasonToDate(players, toDate, inSeasonModel, baked, season);
+    players = withSeasonToDate(players, toDate, inSeasonModel, baked);
     const placed = new Set(players.filter((p) => p.unprojected).map((p) => normalizeName(p.name)));
     for (const t of Object.keys(unprojected)) {
       unprojected[t] = unprojected[t].filter((n) => !placed.has(normalizeName(n)));
