@@ -330,7 +330,7 @@ const PICK = {
     tilesNote: (bt) => `Where the real MVP ranked, ${bt.seasons} seasons, each scored by a model fit on the others.`,
   },
   roy: {
-    title: "Rookie of the Year", col: "ROY%", vote: true, minutes: true,
+    title: "Rookie of the Year", col: "ROY%", vote: true,
     note: () => "Every player in his first NBA season · ranked by ROY odds, from VA+ and minutes per game",
     meta: (S) => (S.winner ? `ROY: ${S.winner.name} · ranked #${S.winner.rank} of ${S.rookies}` : `${S.rookies} rookies`),
     tag: () => "ROY",
@@ -381,7 +381,7 @@ function PickBoard({ award, data, season, onSeason, focus = null, onGo = null })
       <div className="mb-4 border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
           <div className="subhead">{cfg.title} · {cur}</div>
-          <div className="text-[9px] italic text-stone-400 mt-0.5">{cfg.note(m, cur >= m.ruleSince)} · tap a player for the season line</div>
+          <div className="text-[9px] italic text-stone-400 mt-0.5">{cfg.note(m, cur >= m.ruleSince)} · VA+ per game · tap a player for the season line</div>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 text-[9px] uppercase tracking-wider text-stone-400 py-1 px-1.5 sm:px-2 border-b border-stone-200">
           <span className="w-5 sm:w-6 text-right">#</span>
@@ -389,8 +389,8 @@ function PickBoard({ award, data, season, onSeason, focus = null, onGo = null })
           {arm.header("flex-1")}
           <span className="w-10 text-right text-stone-900 font-semibold">{cfg.col} ▾</span>
           {cfg.vote && <span className="w-8 text-right">Vote</span>}
-          <span className="w-11 text-right">VA+</span>
-          <span className={`${cfg.minutes ? "w-8" : "w-6"} text-right`}>{cfg.minutes ? "MIN" : "G"}</span>
+          <span className="w-11 text-right" title="VA+ per game">VA+</span>
+          <span className="w-6 text-right">G</span>
         </div>
         {list.map((r, k) => {
           const tc = teamColor(r.team), isOpen = open === r.slug, picked = !!r.pick;
@@ -415,10 +415,8 @@ function PickBoard({ award, data, season, onSeason, focus = null, onGo = null })
                   </span>
                   <span className="w-10 text-right tabular-nums font-bold text-stone-900">{pct(r.p)}</span>
                   {cfg.vote && <span className="w-8 text-right tabular-nums text-stone-500">{voteCell(r.vote)}</span>}
-                  <span className={`w-11 text-right tabular-nums ${r.vaPlus < 0 ? "text-red-600" : "text-stone-700"}`}>{num(r.vaPlus)}</span>
-                  {cfg.minutes
-                    ? <span className="w-8 text-right tabular-nums text-stone-500">{f1(r.line[0])}</span>
-                    : <span className="w-6 text-right tabular-nums text-stone-500">{r.g}</span>}
+                  <span className={`w-11 text-right tabular-nums ${r.vaPlusPg < 0 ? "text-red-600" : "text-stone-700"}`}>{num(r.vaPlusPg, 1)}</span>
+                  <span className="w-6 text-right tabular-nums text-stone-500">{r.g}</span>
                 </div>
               </div>
               {isOpen && (

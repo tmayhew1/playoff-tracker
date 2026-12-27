@@ -468,8 +468,8 @@ export function LookAhead({ target = null, onTargetHandled = null }) {
 
 
 // The projected awards, laid out like the Awards tab's boards: one sub-page per
-// award, each player's odds beside their projected VA+ and games (minutes for
-// ROY, the season so far beside the preseason bar for MIP), tap a player for
+// award, each player's odds beside their projected VA+ per game and games (for
+// MIP, VA per game so far beside the preseason and career-best bar), tap a player for
 // the projected line. MIP only once games have been played: before that every
 // player is exactly on their projection.
 const AWARD_SUBS = [["mvp", "MVP"], ["mip", "MIP"], ["roy", "ROY"], ["allnba", "All-NBA"], ["allstar", "All-Star"]];
@@ -477,13 +477,12 @@ const BOARD = {
   mvp: { title: "Most Valuable Player", col: "MVP%", odds: (r) => r.mvp, note: "The likeliest winners · 65-game rule applied" },
   mip: { title: "Most Improved", col: "MIP%", improvers: true,
     note: "VA per game so far against the preseason projection or the player’s best earlier season, whichever is higher · rookies excluded · half the leader’s games and above zero to count" },
-  roy: { title: "Rookie of the Year", col: "ROY%", odds: (r) => r.roy, rookies: true, minutes: true, note: "Every projected rookie · from VA+ and minutes per game" },
+  roy: { title: "Rookie of the Year", col: "ROY%", odds: (r) => r.roy, rookies: true, note: "Every projected rookie · from VA+ and minutes per game" },
   allnba: { title: "All-NBA", col: "Odds", odds: (r) => r.allNba, note: "The fifteen likeliest, five a team · positionless, as voted since 2023-24 · 65-game rule applied" },
   allstar: { title: "All-Star", col: "Odds", odds: (r, split) => (split ? r.allStarConf : r.allStar), cut: ALL_STAR_PLACES,
     note: (split) => (split ? `Chance of a selection · ${ALL_STAR_PLACES / 2} West, ${ALL_STAR_PLACES / 2} East` : `Chance of a selection · ${ALL_STAR_PLACES} places, either conference`) },
 };
 const BOARD_SHOWN = 30;
-const fmtInt = (x) => `${x < 0 ? "−" : ""}${fmtNum(Math.abs(x), 0)}`;
 const fmtSigned = (x) => (Number.isFinite(x) ? `${x < 0 ? "−" : ""}${fmtNum(Math.abs(x), 1)}` : "–");
 
 function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, setSub, open, setOpen }) {
@@ -530,7 +529,7 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, set
       <div className="border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
           <div className="subhead">{cfg.title} · {LOOK_AHEAD_SEASON}</div>
-          <div className="text-[9px] italic text-stone-400 mt-0.5">{typeof cfg.note === "function" ? cfg.note(split) : cfg.note}{cfg.improvers ? "" : ` · share of ${fmtNum(SIMS)} simulated seasons`}{usgAdj ? " · priced on LG AVG" : ""} · tap a player for the projected line</div>
+          <div className="text-[9px] italic text-stone-400 mt-0.5">{typeof cfg.note === "function" ? cfg.note(split) : cfg.note}{cfg.improvers ? "" : ` · share of ${fmtNum(SIMS)} simulated seasons · VA+ per game`}{usgAdj ? " · priced on LG AVG" : ""} · tap a player for the projected line</div>
           {cur === "allstar" && (
             <div className="mt-1.5 flex border border-stone-300" role="group" aria-label="All-Star places">
               {[[true, `${ALL_STAR_PLACES / 2} West / ${ALL_STAR_PLACES / 2} East`], [false, `${ALL_STAR_PLACES} Total`]].map(([v, label]) => (
@@ -547,13 +546,13 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, set
           <span className="w-10 text-right text-stone-900 font-semibold">{cfg.col} ▾</span>
           {cfg.improvers
             ? <>
-              <span className="w-11 text-right" title="Preseason projected VA per game">Pre/G</span>
-              <span className="w-11 text-right" title="VA per game in the player's best earlier season">Best/G</span>
-              <span className="w-11 text-right" title="VA per game so far">Now/G</span>
+              <span className="w-11 text-right" title="Preseason projected VA per game">Proj</span>
+              <span className="w-11 text-right" title="VA per game in the player's best earlier season">Best</span>
+              <span className="w-11 text-right" title="VA per game so far">VA</span>
             </>
             : <>
-              <span className="w-11 text-right">VA+</span>
-              <span className={`${cfg.minutes ? "w-8" : "w-6"} text-right`}>{cfg.minutes ? "MIN" : "G"}</span>
+              <span className="w-11 text-right" title="Projected VA+ per game">VA+</span>
+              <span className="w-11 text-right" title="Projected games">Proj G</span>
             </>}
         </div>
         {groups.map((g, gi) => (
@@ -596,10 +595,8 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, set
                           <span className={`w-11 text-right tabular-nums ${now != null && now < 0 ? "text-red-600" : now != null && now > bar ? "text-emerald-700" : "text-stone-700"}`}>{now == null ? "–" : fmtSigned(now)}</span>
                         </>;
                       })() : <>
-                        <span className={`w-11 text-right tabular-nums ${vp < 0 ? "text-red-600" : "text-stone-700"}`}>{fmtInt(vp)}</span>
-                        {cfg.minutes
-                          ? <span className="w-8 text-right tabular-nums text-stone-500">{fmt1(p.mpg)}</span>
-                          : <span className="w-6 text-right tabular-nums text-stone-500">{p.row.g}</span>}
+                        <span className={`w-11 text-right tabular-nums ${vp < 0 ? "text-red-600" : "text-stone-700"}`}>{fmtSigned(vp / p.row.g)}</span>
+                        <span className="w-11 text-right tabular-nums text-stone-500">{p.row.g}</span>
                       </>}
                     </div>
                   </div>
