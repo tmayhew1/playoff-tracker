@@ -746,7 +746,7 @@ const CONTEXT_LONG = { min: "minutes", usg: "shots & turnovers", ast: "assists",
 function injuryText(inj) {
   if (inj.out) return "out for the season";
   if (!inj.toMiss) return `missed ${inj.missedSoFar} G so far`;
-  return `out about ${inj.toMiss}${inj.started ? " more" : ""} G${inj.return ? ` · Ret. ${shortDate(inj.return)}` : ""}`;
+  return `OUT ~ ${inj.toMiss} G${inj.return ? ` · Ret. ${shortDate(inj.return)}` : ""}`;
 }
 
 function Cards({ p, sim, lga }) {

@@ -172,7 +172,7 @@ export function withInjuries(players, injuries, season, vaOf = null, playedOf = 
       mpg: row.g > 0 ? Math.round((row.mp / row.g) * 10) / 10 : p.mpg,
       injury: {
         injury: e.injury, note: e.note || null, out: e.out || null, return: e.out ? null : e.return,
-        missed, toMiss, missedSoFar: Math.max(0, soFar.team - soFar.own), started: soFar.team > 0,
+        missed, toMiss, missedSoFar: Math.max(0, soFar.team - soFar.own),
         healthyG: p.row.g, healthyVa: p.va, asOf: e.asOf || null, source: e.source,
       },
     };
