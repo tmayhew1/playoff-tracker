@@ -380,8 +380,14 @@ export const tierOf = (mpg) => {
 //   roy      { beta: [b, c] } — among players flagged `rookie`, a ballot on
 //            b·VA/100 + c·(min/10, scaled by games under half a season), the
 //            ROY board's two inputs. No games rule: it doesn't apply to ROY.
-//   allStar  { beta, places } — every player's b·VA/100 plus logistic noise,
-//            top `places` selected: the selection logit, one draw at a time.
+//   allStar  { beta, places } — every player's b·(VA by the picks / his team's
+//            games by then) plus logistic noise, top `places` selected: the
+//            selection logit, one draw at a time. A player's `picks`
+//            { teamGames, left, g, va } says what that window holds: his
+//            team's games in it, the most he can still play in it, and what he
+//            has already done in it. Of the games drawn for the rest of the
+//            season, the window gets its even share. Without `picks` (no games
+//            played yet) the whole season stands in, per scheduled game.
 //            From the same draw, half the places per conference among
 //            players with a `conf` (the real roster's 12 East, 12 West).
 //
@@ -408,7 +414,7 @@ function histogram(sorted, lo, hi) {
 export function simulateAwards(players, model, pool, { sims = 2000, seed = 2627, schedule = 82, roy = null, allStar = null } = {}) {
   const rand = rng(seed);
   const n = players.length;
-  const tally = players.map(() => ({ mvp: 0, allNba: 0, first: 0, roy: 0, allStar: 0, allStarConf: 0, rankSum: 0, ranked: 0, vas: [] }));
+  const tally = players.map(() => ({ mvp: 0, allNba: 0, first: 0, roy: 0, allStar: 0, allStarConf: 0, picksG: 0, rankSum: 0, ranked: 0, vas: [] }));
   const rookies = roy ? players.map((p, i) => (p.rookie ? i : -1)).filter((i) => i >= 0) : [];
   const vpg = players.map((p) => (p.g > 0 ? p.va / p.g : 0));
   // The range can be reported on another baseline than the ballot's (VA where
@@ -418,6 +424,7 @@ export function simulateAwards(players, model, pool, { sims = 2000, seed = 2627,
   // rookie projections have made, which run wider than a veteran's.
   const tierPool = players.map((p) => (p.pool?.length ? p.pool : pool[tierOf(p.mpg ?? 0)] || pool[0] || [[0, 1]]));
   const simVa = new Float64Array(n), simG = new Float64Array(n);
+  const starX = new Float64Array(n), starG = new Float64Array(n);
   for (let s = 0; s < sims; s++) {
     for (let i = 0; i < n; i++) {
       const tp = tierPool[i];
@@ -426,6 +433,14 @@ export function simulateAwards(players, model, pool, { sims = 2000, seed = 2627,
       const g = Math.min(p.maxG ?? schedule, Math.max(0, Math.round(p.g * gr)));
       simG[i] = g + (y?.g || 0);
       simVa[i] = (vpg[i] + d) * g + (y?.va || 0);
+      if (allStar) {
+        const w = p.picks;
+        // `g` runs over the maxG games left; the window holds `left` of them.
+        const gw = w ? (p.maxG > 0 ? g * Math.min(1, w.left / p.maxG) : 0) : g;
+        starG[i] = gw + (w ? w.g : 0);
+        starX[i] = ((vpg[i] + d) * gw + (w ? w.va : 0)) / (w ? w.teamGames : schedule);
+        tally[i].picksG += starG[i];
+      }
       tally[i].vas.push((rpg[i] + d) * g + (y ? y.rangeVa ?? y.va : 0));
     }
     const ballot = [];
@@ -452,7 +467,7 @@ export function simulateAwards(players, model, pool, { sims = 2000, seed = 2627,
     }
     if (allStar) {
       const sel = [];
-      for (let i = 0; i < n; i++) if (simG[i] > 0) sel.push([allStar.beta * (simVa[i] / 100) + logisticNoise(rand()), i]);
+      for (let i = 0; i < n; i++) if (starG[i] > 0) sel.push([allStar.beta * starX[i] + logisticNoise(rand()), i]);
       sel.sort((x, y) => y[0] - x[0]);
       for (let r = 0; r < Math.min(allStar.places, sel.length); r++) tally[sel[r][1]].allStar++;
       const left = {};
@@ -476,6 +491,7 @@ export function simulateAwards(players, model, pool, { sims = 2000, seed = 2627,
       roy: t.roy / sims,
       allStar: t.allStar / sims,
       allStarConf: t.allStarConf / sims,
+      picksG: allStar ? t.picksG / sims : null,
       meanRank: t.ranked ? t.rankSum / t.ranked : null,
       eligible: t.ranked / sims,
       vaLo: q(0.1), vaHi: q(0.9),

@@ -119,6 +119,22 @@ test("ROY goes only to rookies and All-Star fills its places", () => {
   }
 });
 
+test("All-Star odds read only the games before the picks", () => {
+  const flat = [[[0, 1]], [[0, 1]], [[0, 1]], [[0, 1]]];
+  const run = (star) => simulateAwards([
+    { key: "star", mpg: 32, ...star },
+    ...Array.from({ length: 30 }, (_, i) => ({ key: `p${i}`, mpg: 32, g: 52, va: 52 * 9, maxG: 52, ytd: { g: 30, va: 270 }, picks: { teamGames: 50, left: 20, g: 30, va: 270 } })),
+  ], PROJ.mvp.model, flat, { sims: 400, allStar: { beta: 0.5, places: 12 } })[0];
+  const base = { g: 30, va: 30 * 15, maxG: 52, ytd: { g: 18, va: 18 * 15 }, picks: { teamGames: 50, left: 20, g: 18, va: 18 * 15 } };
+  // 18 played plus 20/52 of the 30 still projected.
+  assert.ok(Math.abs(run(base).picksG - (18 + 30 * 20 / 52)) < 1e-9);
+  // Out until after the picks: only what he has done counts, whatever comes later.
+  const out = { ...base, picks: { ...base.picks, left: 0 } };
+  assert.equal(run(out).picksG, 18);
+  assert.equal(run({ ...out, va: 9999 }).allStar, run(out).allStar);
+  assert.ok(run(out).allStar < run(base).allStar);
+});
+
 test("MIP reads only the games played against the preseason bar, never a rookie", () => {
   const mip = { beta: 21.78, floor: 20 };
   const players = [
@@ -501,4 +517,25 @@ test("wins: the league still adds up, and the model beats last season's record",
 test("wins: projected defense is baked for every returning player", () => {
   assert.ok(PROJ.players.every((p) => Number.isFinite(p.dpm)));
   assert.ok(vaPlus(100, 0.1, 1000) === 200);
+});
+
+test("the All-Star window stops at the picks, and closes once they're made", async () => {
+  const { withSeasonToDate } = await import("../app/api/_lib/in-season.js");
+  const { ALL_STAR_PICKS } = await import("../app/lib/awards.js");
+  const { through: last, teamGames } = ALL_STAR_PICKS["2026-27"];
+  const model = JSON.parse(fs.readFileSync(new URL("../app/data/in-season-model.json", import.meta.url)));
+  const line = { mp: 30, pts: 25, ast: 5, stl: 1, blk: 0, tov: 2, drb: 5, orb: 1, fgm: 9, fga: 18, tpm: 3, tpa: 8, ftm: 4, fta: 5 };
+  const star = PROJ.players[0];
+  const game = (date) => ({ date, home: { tri: "BOS", score: 110 }, away: { tri: "NYK", score: 100 }, box: { home: { tri: "BOS", players: [{ name: star.name, ...line }] }, away: { tri: "NYK", players: [] } } });
+  const at = (dates, injury) => {
+    const games = dates.map(game), n = dates.length;
+    const ytd = { name: star.name, team: "BOS", g: n, ...Object.fromEntries(Object.entries(line).map(([k, v]) => [k, v * n])) };
+    const toDate = { season: "2026-27", through: dates.at(-1), games, players: [ytd], records: { BOS: { g: n } } };
+    return withSeasonToDate([{ ...star, team: "BOS", injury }], toDate, model, PROJ)[0].picks;
+  };
+  assert.equal(at(["2026-12-01", "2026-12-03"]).left, teamGames - 2);
+  assert.equal(at(["2026-12-01", "2026-12-03"], { toMiss: 10 }).left, teamGames - 12);
+  // Two games by the picks, one after: only the two count, and none are left.
+  const after = at(["2026-12-01", last, "2027-03-01"]);
+  assert.deepEqual([after.g, after.left, after.teamGames, after.mp], [2, 0, 2, 60]);
 });

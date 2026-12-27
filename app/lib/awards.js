@@ -18,6 +18,15 @@ export const MVP_WINNERS = {
   "2024-25": "gilgesh01", "2025-26": "gilgesh01",
 };
 
+// All-Stars are picked midseason, so their odds read only the games before the
+// picks. Reserves are named about this many days before the game (Feb 1 to 4
+// in 2022-26; the 2018 and 2017 games ran a week longer).
+export const ALL_STAR_LEAD_DAYS = 17;
+// The season under way: the last day that counts, for a game on Feb 21, 2027
+// (nba.com/news/nba-all-star-faq-2027), and the games a team has usually
+// played by then (47 to 52 in every full season since 2016-17).
+export const ALL_STAR_PICKS = { "2026-27": { through: "2027-02-04", teamGames: 50 } };
+
 // nba.com/news/history-most-improved-player-award-winners (first given 1985-86).
 export const MIP_WINNERS = {
   "1985-86": "roberal01", "1986-87": "ellisda01", "1987-88": "duckwke01", "1988-89": "johnske02",

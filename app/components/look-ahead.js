@@ -9,6 +9,7 @@ import { SeasonTiles } from "./season-tiles";
 import { useSeasonLga, useVAMode } from "../lib/va-mode";
 import { allNbaTeams, mipBar, mipOdds, posGroup, projectWins, simulateAwards, vaPlus } from "../lib/projection-model";
 import { updateTeam } from "../lib/in-season";
+import { ALL_STAR_PICKS } from "../lib/awards";
 import { TEAM_CONF } from "../teams";
 import { scrollBehavior } from "../lib/motion";
 import { usePlayerArm } from "../lib/player-nav";
@@ -104,7 +105,8 @@ function simAwards(data, players) {
   // (lib/projection-model.js simulateAwards, `ytd`).
   const entry = (p) => (p.rest
     ? { g: p.rest.g, va: ballot(p.restVa, p.rest.mp, p), rangeVa: p.restVa, maxG: p.maxRest, shrink: p.shrink,
-      ytd: p.ytd ? { g: p.ytd.g, va: ballot(p.ytdVa, p.ytd.mp, p), rangeVa: p.ytdVa } : null }
+      ytd: p.ytd ? { g: p.ytd.g, va: ballot(p.ytdVa, p.ytd.mp, p), rangeVa: p.ytdVa } : null,
+      picks: p.picks ? { ...p.picks, va: ballot(p.picks.va, p.picks.mp, p) } : null }
     : { g: p.row.g, va: ballotVa(p), rangeVa: p.va });
   const res = simulateAwards(field.map((p) => ({ key: p.slug, ...entry(p), mpg: p.mpg, rookie: !!p.rookie, conf: TEAM_CONF[p.team] || null, pool: p.rookie ? rookiePool : null })),
     am ? { a: am.mvp.beta } : data.mvp.model, data.pool,
@@ -168,7 +170,8 @@ function byNow(a, b) {
 
 // Every projected player's simulated odds, for the award boxes on a 2026-27
 // player card (award-boxes.js, which loads this chunk only when one opens).
-// A player outside the simulated field is at zero; a rookie also has ROY.
+// A player outside the simulated field is at zero; a rookie also has ROY. The
+// All-Star odds are the board's default view, 12 a conference.
 let _odds = null;
 export function lookAheadOdds() {
   return (_odds ||= fetchBakedJson("/api/projections").then((data) => {
@@ -176,7 +179,7 @@ export function lookAheadOdds() {
     return Object.fromEntries(data.players.map((p) => {
       const r = bySlug[p.slug];
       const mip = mipBy?.get(p.slug) ?? null;
-      return [p.slug, { mvp: r?.mvp || 0, mip, roy: p.rookie ? r?.roy || 0 : null, allnba: r?.allNba || 0, allstar: r?.allStar || 0, simulated: !!r }];
+      return [p.slug, { mvp: r?.mvp || 0, mip, roy: p.rookie ? r?.roy || 0 : null, allnba: r?.allNba || 0, allstar: r?.allStarConf || 0, simulated: !!r }];
     }));
   }).catch((e) => { _odds = null; throw e; }));
 }
@@ -480,7 +483,7 @@ const BOARD = {
   roy: { title: "Rookie of the Year", col: "ROY%", odds: (r) => r.roy, rookies: true, note: "Every projected rookie · from VA+ and minutes per game" },
   allnba: { title: "All-NBA", col: "Odds", odds: (r) => r.allNba, note: "The fifteen likeliest, five a team · positionless, as voted since 2023-24 · 65-game rule applied" },
   allstar: { title: "All-Star", col: "Odds", odds: (r, split) => (split ? r.allStarConf : r.allStar), cut: ALL_STAR_PLACES,
-    note: (split) => (split ? `Chance of a selection · ${ALL_STAR_PLACES / 2} West, ${ALL_STAR_PLACES / 2} East` : `Chance of a selection · ${ALL_STAR_PLACES} places, either conference`) },
+    note: (split) => `Chance of a selection, from VA+ in games through ${shortDate(ALL_STAR_PICKS[LOOK_AHEAD_SEASON].through)}, about when the picks are made · ${split ? `${ALL_STAR_PLACES / 2} West, ${ALL_STAR_PLACES / 2} East` : `${ALL_STAR_PLACES} places, either conference`}` },
 };
 const BOARD_SHOWN = 30;
 const fmtSigned = (x) => (Number.isFinite(x) ? `${x < 0 ? "−" : ""}${fmtNum(Math.abs(x), 1)}` : "–");
@@ -600,7 +603,7 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, set
                       </>}
                     </div>
                   </div>
-                  {isOpen && <ProjectedLine p={p} sim={r} lga={lga} />}
+                  {isOpen && <ProjectedLine p={p} sim={r} lga={lga} allStar={cur === "allstar" ? odds : null} />}
                 </div>
               );
             })}
@@ -667,7 +670,9 @@ function LeaderRow({ p, rank, maxAbs, lga, sim, isOpen, onToggle, activeTeam = n
 
 // The expanded row: the projected per-game line beside the season it grew
 // from, and the 80% range of the simulated VA.
-function ProjectedLine({ p, sim, lga }) {
+// `allStar` is the All-Star board's own odds, so the card under a row matches
+// the row whichever way the 24 places are split; elsewhere it is 12 a conference.
+function ProjectedLine({ p, sim, lga, allStar = null }) {
   const L = p.last;
   const line = (r, g) => [
     ["MIN", r.mp / g], ["PTS", r.pts / g], ["REB", (r.drb + r.orb) / g], ["AST", r.ast / g],
@@ -706,7 +711,7 @@ function ProjectedLine({ p, sim, lga }) {
           </tbody>
         </table>
       </div>
-      <Cards p={p} sim={sim} lga={lga} />
+      <Cards p={p} sim={sim} lga={lga} allStar={allStar} />
       {/* Every season the projection grew from, each a tap from its card. */}
       <SeasonTiles slug={p.slug} name={p.name} />
     </div>
@@ -754,7 +759,7 @@ function injuryText(inj) {
   return `OUT ~ ${inj.toMiss} G${inj.return ? ` · Ret. ${shortDate(inj.return)}` : ""}`;
 }
 
-function Cards({ p, sim, lga }) {
+function Cards({ p, sim, lga, allStar = null }) {
   const goToAward = useContext(AwardGo);
   const L = p.last, inj = p.injury;
   // What sharing a roster did: every pooled resource, biggest move first, and
@@ -771,7 +776,8 @@ function Cards({ p, sim, lga }) {
   // Every VA on a card is per game, like the VA/G column; totals are in the tooltips.
   const g = p.row.g;
   // Every player's status card carries the games the projection expects.
-  const est = `est. ${g} G`;
+  // On the All-Star board, also the games that count toward the picks.
+  const est = `est. ${g} G${allStar != null && p.picks && sim?.picksG != null ? ` · ${Math.round(sim.picksG)} by All-Star picks` : ""}`;
   const vpTot = def != null ? vaPlus(p.va, p.dpm, p.row.mp) : null;
   return (
     <div className="mt-1.5 flex flex-wrap gap-1">
@@ -795,7 +801,7 @@ function Cards({ p, sim, lga }) {
       ) : def != null && <Defense def={def} g={g} vpTot={vpTot} rookie={p.dpm == null} />}
       {sim?.hist && <Spread sim={sim} g={g} tc={tc} />}
       {(sim || p.mip > 0) && (() => {
-        const odds = [["MVP", sim?.mvp], ["MIP", p.mip], ["ROY", p.rookie ? sim?.roy : 0], ["All-NBA", sim?.allNba], ["All-Star", sim?.allStar]].filter(([, x]) => x > 0.005);
+        const odds = [["MVP", sim?.mvp], ["MIP", p.mip], ["ROY", p.rookie ? sim?.roy : 0], ["All-NBA", sim?.allNba], ["All-Star", allStar ?? sim?.allStarConf]].filter(([, x]) => x > 0.005);
         return odds.length > 0 && (
           // One quiet strip: each award a muted label over its odds, split by
           // hairlines — a tap still opens that award's board.
@@ -931,7 +937,7 @@ function Method({ data }) {
       )}
       {data.inSeason && <InSeasonMethod ins={data.inSeason} />}
       <p><span className="font-semibold text-stone-800">The price.</span> The projected line is scored with the same Value Added formula as every other season here, against the {data.base} league.</p>
-      <p><span className="font-semibold text-stone-800">The awards.</span> The same models as the Awards tab, run on the projected season. Each simulated season draws every player’s miss from the real misses this projection made in past seasons — per-game VA and games missed together — and then draws each ballot from the player’s VA+: MVP from a logit on VA+, fit on {data.awardModels ? "every winner since 1980-81" : `all ${m.seasons} winners since 1980-81 (on plain VA)`}, with the 65-game rule; All-NBA as the top fifteen of that ballot{data.awardModels ? <>; Rookie of the Year among the projected rookies from VA+ and minutes per game; and All-Star as the {ALL_STAR_PLACES} likeliest selections from a logit on VA+, each fit on the real picks</> : ""}.{data.awardModels?.mip
+      <p><span className="font-semibold text-stone-800">The awards.</span> The same models as the Awards tab, run on the projected season. Each simulated season draws every player’s miss from the real misses this projection made in past seasons — per-game VA and games missed together — and then draws each ballot from the player’s VA+: MVP from a logit on VA+, fit on {data.awardModels ? "every winner since 1980-81" : `all ${m.seasons} winners since 1980-81 (on plain VA)`}, with the 65-game rule; All-NBA as the top fifteen of that ballot{data.awardModels ? <>; Rookie of the Year among the projected rookies from VA+ and minutes per game; and All-Star as the {ALL_STAR_PLACES / 2} likeliest selections in each conference from a logit on VA+ in the games before the picks (through {fmtDate(ALL_STAR_PICKS[LOOK_AHEAD_SEASON].through)}, about {ALL_STAR_PICKS[LOOK_AHEAD_SEASON].teamGames} a team), each fit on the real picks. Games after the picks don’t count toward an All-Star place, but games missed before them do: a strong rate over 20 to 25 games has made the team, less often than the same rate over 45</> : ""}.{data.awardModels?.mip
         ? data.inSeason
           ? <> Most Improved is not simulated: it is the Awards tab’s model on the season as it stands — each returning player’s VA per game in the games actually played (plain VA, as that model was fit) against a bar, the higher of the VA per game the preseason projection gave them and the VA per game of their best earlier season (one with at least a quarter the games of that season’s leader), as the ratio (so far + {data.awardModels.mip.floor}) / (bar + {data.awardModels.mip.floor}), among players with at least half the games of the league’s leader so far and above zero VA. The in-season projection of the games still to come plays no part. Rookies are left out: there is no preseason line to improve on. Fit on every winner since 1985-86, with the projection made the summer before each season.</>
           : <> Most Improved opens once games have been played: it measures the season against this projection, so until then every player is exactly on it.</>

@@ -18,7 +18,7 @@ import { usePlayerArm } from "../lib/player-nav";
 //            the per-game ratio to the higher of the two
 //   ROY      every first-year player, from VA+ and minutes per game
 //   All-NBA  each player's chance of a place, from season VA+
-//   All-Star the same, against each season's All-Star roster
+//   All-Star the same, from the games before the picks
 
 const STAT_KEYS = ["MIN", "PTS", "REB", "AST", "STL", "BLK", "TOV", "FG%", "3P%", "FT%"];
 // "mip" is the model's order; tapping Over/G or Over sorts by that instead,
@@ -30,6 +30,7 @@ const num = (x, d = 0) => `${x < 0 ? "−" : ""}${fmtNum(Math.abs(x), d)}`;
 const signed = (x, d = 0) => `${x > 0 ? "+" : ""}${num(x, d)}`;
 const f1 = (x) => (x == null ? "–" : fmtNum(x, 1));
 const yy = (s) => `’${s.slice(5)}`;
+const shortDate = (s) => new Date(`${s}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 // A player's share of the real vote: blank for none, "<1%" for a stray ballot.
 const voteCell = (v) => (!v ? "" : v < 0.005 ? "<1%" : `${Math.round(v * 100)}%`);
 
@@ -347,11 +348,11 @@ const PICK = {
   },
   allstar: {
     title: "All-Star", col: "Odds",
-    note: () => "Chance of an All-Star selection, from season VA+ · selections tagged",
+    note: (m, ruled, S) => `Chance of an All-Star selection, from ${S.through ? `VA+ in games through ${shortDate(S.through)}, about when the picks were made` : "season VA+"} · selections tagged`,
     meta: (S) => (S.partial ? `${S.places} places assumed · roster only partly known (tournament format)` : `${S.places} selected`),
     tag: () => "★",
     tiles: (bt) => [["Hit rate", `${Math.round(bt.rate * 100)}%`], ["Picks", `${bt.hits}/${bt.places}`], ["Seasons", bt.seasons]],
-    tilesNote: () => "Of each season’s likeliest players (as many as were selected), the share actually selected, each season scored by a model fit on the others. 1998-99 had no game; 2024-25 on, the tournament-format rosters are only partly known and aren’t scored.",
+    tilesNote: () => "Of each season’s likeliest players (as many as were selected), the share actually selected, each season scored by a model fit on the others. Seasons before 1999-00 have no box scores here and aren’t scored; nor are 2024-25 on, whose tournament-format rosters are only partly known.",
   },
 };
 
@@ -381,7 +382,7 @@ function PickBoard({ award, data, season, onSeason, focus = null, onGo = null })
       <div className="mb-4 border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
           <div className="subhead">{cfg.title} · {cur}</div>
-          <div className="text-[9px] italic text-stone-400 mt-0.5">{cfg.note(m, cur >= m.ruleSince)} · VA+ per game · tap a player for the season line</div>
+          <div className="text-[9px] italic text-stone-400 mt-0.5">{cfg.note(m, cur >= m.ruleSince, S)} · VA+ per game · tap a player for the season line</div>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 text-[9px] uppercase tracking-wider text-stone-400 py-1 px-1.5 sm:px-2 border-b border-stone-200">
           <span className="w-5 sm:w-6 text-right">#</span>
@@ -438,6 +439,15 @@ function PickBoard({ award, data, season, onSeason, focus = null, onGo = null })
                           <td className="text-right px-1">{f1(r.vaPlusPg)}</td>
                           {r.line.map((v, j) => <td key={j} className="text-right px-1">{f1(v)}</td>)}
                         </tr>
+                        {r.picks && (
+                          // What the All-Star odds read: the games before the picks.
+                          <tr className="text-stone-500">
+                            <td className="text-left pr-1 whitespace-nowrap">to {shortDate(S.through)}</td>
+                            <td className="text-right px-1">{r.picks[0]}</td>
+                            <td className="text-right px-1">{f1(r.picks[1])}</td>
+                            {r.picks[2].map((v, j) => <td key={j} className="text-right px-1">{f1(v)}</td>)}
+                          </tr>
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -494,9 +504,9 @@ function PickMethod({ award, model }) {
             </>
           ) : (
             <>
-              <p><span className="font-semibold text-stone-800">Odds.</span> Each player’s chance of {award === "allnba" ? "an All-NBA place" : "an All-Star selection"}: a logistic model on season VA+ (per 82 games), with each season’s odds scaled to add up to its real number of places{award === "allnba" ? " (10 before 1988-89, 15 since)" : " (that season’s roster; 24 where it isn’t fully known)"}. Fit on {bt.seasons} seasons of real {award === "allnba" ? "teams" : "rosters"} from Basketball-Reference. VA+ beat plain VA, VA per game, games played and combinations of them{award === "allnba" ? "; filling places by position (two guards, two forwards, a center per team before 2023-24) added nothing" : ""}.</p>
+              <p><span className="font-semibold text-stone-800">Odds.</span> Each player’s chance of {award === "allnba" ? "an All-NBA place" : "an All-Star selection"}: a logistic model on {award === "allnba" ? "season VA+ (per 82 games)" : "VA+ in the games before the picks, per game his team had played (17 days before the All-Star game, about when reserves are named)"}, with each season’s odds scaled to add up to its real number of places{award === "allnba" ? " (10 before 1988-89, 15 since)" : " (that season’s roster; 24 where it isn’t fully known)"}. Fit on {bt.seasons} seasons of real {award === "allnba" ? "teams" : "rosters"} from Basketball-Reference. {award === "allnba" ? "VA+ beat plain VA, VA per game, games played and combinations of them; filling places by position (two guards, two forwards, a center per team before 2023-24) added nothing." : "Dividing by team games means missed games count against a player. Judging on VA+ per game alone, past a 20 or 25 game minimum, picked the real rosters less well. Seasons before 1999-00 have no box scores here, so they’re scored on the whole season and not fit on."}</p>
               <p><span className="font-semibold text-stone-800">Who’s counted.</span> Each season’s {model.pool} best by VA+, plus anyone picked from outside them{award === "allnba" ? `; from ${model.ruleSince} on, only those who played ${model.minGames} games` : ""}.</p>
-              <p><span className="font-semibold text-stone-800">Blind spots.</span> {award === "allstar" ? "All-Stars are chosen in February from half a season, by fans, players and coaches, a conference at a time; this reads the whole season. Injury replacements count as selections." : "Voters weigh team success and reputation, which VA+ doesn’t see."}</p>
+              <p><span className="font-semibold text-stone-800">Blind spots.</span> {award === "allstar" ? "Fans, players and coaches choose, a conference at a time; reputation and team record aren’t in this. Injury replacements count as selections. D Rating is the whole season’s, since there’s no midseason figure." : "Voters weigh team success and reputation, which VA+ doesn’t see."}</p>
             </>
           )}
         </div>
