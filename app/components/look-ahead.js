@@ -8,7 +8,7 @@ import { Name, TeamChip } from "./player-chips";
 import { SeasonTiles } from "./season-tiles";
 import { useSeasonLga, useVAMode } from "../lib/va-mode";
 import { allNbaTeams, mipBar, mipOdds, posGroup, projectWins, simulateAwards, vaPlus } from "../lib/projection-model";
-import { updateTeam } from "../lib/in-season";
+import { preseasonView, updateTeam } from "../lib/in-season";
 import { ALL_STAR_PICKS } from "../lib/awards";
 import { TEAM_CONF } from "../teams";
 import { scrollBehavior } from "../lib/motion";
@@ -390,7 +390,7 @@ export function LookAhead({ target = null, onTargetHandled = null }) {
         })}
       </div>
 
-      <AwardsBoard awards={awards} pBySlug={pBySlug} lga={lga} hasModels={!!data.awardModels} hasMip={!!(data.awardModels?.mip && data.inSeason)} usgAdj={usgAdj}
+      <AwardsBoard awards={awards} pBySlug={pBySlug} lga={lga} hasModels={!!data.awardModels} hasMip={!!(data.awardModels?.mip && data.inSeason)} pool={data.pool} usgAdj={usgAdj}
         sub={awardSub} setSub={setAwardSub} open={awardOpen} setOpen={setAwardOpen} />
 
       {/* Projected leaders */}
@@ -501,7 +501,7 @@ const BOARD = {
 const BOARD_SHOWN = 30;
 const fmtSigned = (x) => (Number.isFinite(x) ? `${x < 0 ? "−" : ""}${fmtNum(Math.abs(x), 1)}` : "–");
 
-function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, setSub, open, setOpen }) {
+function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, pool, usgAdj, sub, setSub, open, setOpen }) {
   // Tap Player, then a name, to open that player's season so far in By Player.
   const arm = usePlayerArm();
   // All-Star: 12 a conference, as the roster is picked, or the 24 likeliest league-wide.
@@ -545,7 +545,7 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, set
       <div className="border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
           <div className="subhead">{cfg.title} · {LOOK_AHEAD_SEASON}</div>
-          <div className="text-[9px] italic text-stone-400 mt-0.5">{typeof cfg.note === "function" ? cfg.note(split) : cfg.note}{cfg.improvers ? "" : ` · share of ${fmtNum(SIMS)} simulated seasons · VA+ per game`}{usgAdj ? " · priced on LG AVG" : ""} · tap a player for the projected line</div>
+          <div className="text-[9px] italic text-stone-400 mt-0.5">{typeof cfg.note === "function" ? cfg.note(split) : cfg.note}{cfg.improvers ? "" : ` · share of ${fmtNum(SIMS)} simulated seasons · VA+ per game`}{usgAdj ? " · priced on LG AVG" : ""} · tap a player for the {cfg.improvers ? "preseason" : "projected"} line</div>
           {cur === "allstar" && (
             <div className="mt-1.5 flex border border-stone-300" role="group" aria-label="All-Star places">
               {[[true, `${ALL_STAR_PLACES / 2} West / ${ALL_STAR_PLACES / 2} East`], [false, `${ALL_STAR_PLACES} Total`]].map(([v, label]) => (
@@ -616,7 +616,9 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, set
                       </>}
                     </div>
                   </div>
-                  {isOpen && <ProjectedLine p={p} sim={r} lga={lga} allStar={cur === "allstar" ? odds : null} />}
+                  {isOpen && (cfg.improvers
+                    ? <PreseasonLine p={p} sim={r} lga={lga} pool={pool} />
+                    : <ProjectedLine p={p} sim={r} lga={lga} allStar={cur === "allstar" ? odds : null} />)}
                 </div>
               );
             })}
@@ -681,11 +683,24 @@ function LeaderRow({ p, rank, maxAbs, lga, sim, isOpen, onToggle, activeTeam = n
 }
 
 
+// The MIP board's expanded row: the same card on the preseason projection, the
+// number the board measures a player against, with no game of this season in
+// it. The range is drawn the way it was before opening night; the award odds
+// stay today's, as on their boards.
+function PreseasonLine({ p, sim, lga, pool }) {
+  const pre = useMemo(() => preseasonView(p), [p]);
+  const range = useMemo(() => (pre && pool
+    ? simulateAwards([{ key: p.slug, g: pre.row.g, va: pre.va, mpg: pre.mpg }], { a: 0 }, pool, { sims: SIMS })[0] : null), [p, pre, pool]);
+  if (!pre) return <ProjectedLine p={p} sim={sim} lga={lga} />;
+  return <ProjectedLine p={{ ...pre, vaShown: valueAdd(pre.row, lga) }} lga={lga} label="’27 preseason"
+    sim={{ ...sim, hist: range?.hist, va20: range?.va20, va80: range?.va80 }} />;
+}
+
 // The expanded row: the projected per-game line beside the season it grew
 // from, and the 80% range of the simulated VA.
 // `allStar` is the All-Star board's own odds, so the card under a row matches
 // the row whichever way the 24 places are split; elsewhere it is 12 a conference.
-function ProjectedLine({ p, sim, lga, allStar = null }) {
+function ProjectedLine({ p, sim, lga, allStar = null, label = "’27 proj" }) {
   const L = p.last;
   const line = (r, g) => [
     ["MIN", r.mp / g], ["PTS", r.pts / g], ["REB", (r.drb + r.orb) / g], ["AST", r.ast / g],
@@ -706,7 +721,7 @@ function ProjectedLine({ p, sim, lga, allStar = null }) {
           </thead>
           <tbody>
             <tr className="font-bold text-stone-900">
-              <td className="text-left pr-1 whitespace-nowrap">’27 proj</td>
+              <td className="text-left pr-1 whitespace-nowrap">{label}</td>
               {proj.map(([k, v]) => <td key={k} className="text-right px-1">{fmt1(v)}</td>)}
             </tr>
             {ytd && (

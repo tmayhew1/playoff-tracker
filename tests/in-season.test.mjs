@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gamesWithBoxes, inSeasonLga, inSeasonUsageModel, playerTotals, teamDefense, teamRecords, wholeDayFinals, withGames } from "../app/lib/season-to-date.js";
-import { addRows, missShrink, updatePlayer, updateTeam } from "../app/lib/in-season.js";
+import { addRows, missShrink, preseasonView, updatePlayer, updateTeam } from "../app/lib/in-season.js";
 import { injuryGames } from "../app/lib/injuries.js";
 import { simulateAwards } from "../app/lib/projection-model.js";
 import { playoffsBegun, seasonOf } from "../app/lib/regular-season-games.js";
@@ -272,4 +272,21 @@ test("no injured player's games missed and games projected pass the schedule", a
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+test("the preseason view drops this season's games, defense and injuries, and keeps every per-game number", () => {
+  const p = {
+    slug: "a", dpm: 0.01, contextVa: 30, row: { g: 60, mp: 2100, pts: 1600 }, va: 900,
+    preseason: { row: { g: 50, mp: 1600, pts: 1000 }, va: 450 },
+    rest: { g: 31, mp: 1000 }, ytd: { g: 29, mp: 1000, pts: 800 }, ytdDva: 12, injury: { healthyG: 75 },
+  };
+  const v = preseasonView(p);
+  assert.equal(v.row.g, 75);
+  assert.equal(v.row.pts / v.row.g, 20);
+  assert.equal(v.va / v.row.g, 9);
+  assert.equal(v.contextVa / v.row.g, 30 / 50);
+  assert.equal(v.mpg, 32);
+  assert.ok(v.rest === null && v.ytdDva === null && v.injury === null);
+  assert.equal(v.ytd, p.ytd);
+  assert.equal(preseasonView({ row: p.row }), null);
 });
