@@ -46,11 +46,25 @@ test("MIP odds only go to players who finished above zero VA", () => {
     for (const [i] of S.mip) {
       const r = MIP.rows[i];
       if (r[at("slug")] === S.winner?.slug) continue;
-      assert.ok(r[at("actual")] > 0, `${season} ${r[0]} at ${r[at("actual")]} VA`);
+      // Per game: the season total is rounded, so a hair above zero reads 0.
+      assert.ok(r[at("actualPg")] > 0, `${season} ${r[0]} at ${r[at("actualPg")]} VA/G`);
     }
   }
   // Reggie Bullock, 2023-24: -2.4 VA/G, far above a -5.8 projection — not listed.
   assert.ok(!MIP.seasons["2023-24"].mip.some(([i]) => MIP.rows[i][at("slug")] === "bullore01"));
+});
+
+test("MIP measures against the higher of the expected line and the best earlier season", () => {
+  const { floor } = MIP.model;
+  for (let i = 0; i < MIP.rows.length; i++) {
+    const r = row(i);
+    if (r.bestSeason) assert.ok(r.bestSeason < r.season, `${r.season} ${r.name} best from ${r.bestSeason}`);
+    const bar = Math.max(r.projPg, r.bestPg ?? -Infinity);
+    if (bar + floor < 1) continue;
+    assert.ok(Math.abs(r.ratio - (r.actualPg + floor) / (bar + floor)) < 5e-3, `${r.season} ${r.name}`);
+  }
+  // Stephen Curry's best season going into 2026-27.
+  assert.equal(AWARDS.careerBest.curryst01[0], "2015-16");
 });
 
 test("the ratio favours a role player's leap over a star's of the same size", () => {

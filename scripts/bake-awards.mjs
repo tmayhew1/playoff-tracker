@@ -58,25 +58,38 @@
 // The MIP model is a conditional logit — one winner per season — on a single
 // number, the per-game ratio
 //
-//     (actual VA/G + c) / (expected VA/G + c)
+//     (actual VA/G + c) / (bar + c)
 //
-// over players who played at least half as many games as the season's leader
-// and finished the season above zero VA — a player still below average isn't
-// the league's most improved, however far below expectation they started
-// (Reggie Bullock 2023-24: -7.4 to -2.4 VA/G led the board before this rule).
-// Every winner since 1985-86 cleared it.
-// VA is measured against an average player, so expected VA is zero or
-// negative for most role players and a bare ratio is meaningless; the floor c
-// fixes that, and is chosen by leave-one-season-out from FLOOR_GRID. Tested
-// the same way, the ratio beat the total and per-game deltas, a fitted blend
-// of the two, and either delta with the player's expected level beside it.
+// where the bar is the higher of the expected VA/G and the VA/G of the
+// player's best earlier season (mipBar). The projection reads three seasons
+// back, so against it alone a star returning to form looks like a leap; the
+// career best is what makes it one or not. Of 41 winners only Julius Randle
+// (2020-21) finished below his. A best season counts only if the player played
+// at least a quarter as many games as that season's leader (any cutoff from
+// none to half did about as well), and only from 1980-81 on, where the data
+// starts. Held out a season at a time, the bar put the winner in the top five
+// in 30 of 41 seasons, against 23 for the projection alone (mean winner odds
+// 8.0% against 5.3%). A second coefficient on the career best, a flag or a
+// penalty for falling short of it, and years of experience were each tested
+// beside the projection and did no better.
+//
+// The model runs over players who played at least half as many games as the
+// season's leader and finished the season above zero VA — a player still below
+// average isn't the league's most improved, however far below expectation they
+// started (Reggie Bullock 2023-24: -7.4 to -2.4 VA/G led the board before this
+// rule). Every winner since 1985-86 cleared it. VA is measured against an
+// average player, so expected VA is zero or negative for most role players and
+// a bare ratio is meaningless; the floor c fixes that, and is chosen by
+// leave-one-season-out from FLOOR_GRID. Tested the same way, on the projection
+// alone, the ratio beat the total and per-game deltas, a fitted blend of the
+// two, and either delta with the player's expected level beside it.
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { lgaForSeason, valueAdd } from "../app/scoring.js";
 import { defVAInfo } from "../app/lib/defense-math.js";
-import { AWARD_MIN_GAMES, TIME_HISTORY, leagueContext, nextSeason, poolTeams, projectPlayer, scheduleLength } from "../app/lib/projection-model.js";
+import { AWARD_MIN_GAMES, TIME_HISTORY, leagueContext, mipBar, nextSeason, poolTeams, projectPlayer, scheduleLength } from "../app/lib/projection-model.js";
 import { AWARD_RULE_SINCE, MIP_WINNERS, MVP_WINNERS } from "../app/lib/awards.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -119,6 +132,21 @@ const line = (r) => {
     r.fga > 0 ? (100 * r.fgm) / r.fga : NaN, r.tpa > 0 ? (100 * r.tpm) / r.tpa : NaN, r.fta > 0 ? (100 * r.ftm) / r.fta : NaN].map(r1);
 };
 
+// Each player's best season by VA/G among their seasons before `before` (all of
+// them when null), counting only those with at least a quarter the games of that
+// season's leader. Null when none count.
+const leaderG = Object.fromEntries(SEASONS.map((s) => [s, Math.max(...rowsBy[s].map((r) => r.g))]));
+function bestSeason(car, before = null) {
+  let best = null;
+  for (const { season, row } of car) {
+    if (before && season >= before) break;
+    if (row.g < leaderG[season] / 4) continue;
+    const pg = valueAdd(row, lgaForSeason(season)) / row.g;
+    if (!best || pg > best.pg) best = { season, team: row.team, g: row.g, pg, line: line(row) };
+  }
+  return best;
+}
+
 // --- Every season, projected the summer before ---------------------------------
 const bySeason = {};
 for (const season of SEASONS.slice(1)) {
@@ -140,6 +168,7 @@ for (const season of SEASONS.slice(1)) {
       g: a.g, projG: q.g, actual, proj,
       e: q.g ? proj / q.g : 0, a: actual / a.g,
       last: { season: last.season, team: last.row.team, g: last.row.g, va: valueAdd(last.row, lgaForSeason(last.season)), line: line(last.row) },
+      best: bestSeason(r.car, season),
       eLine: line(q), aLine: line(a),
     };
   });
@@ -153,7 +182,7 @@ for (const season of SEASONS.slice(1)) {
 
 // --- The MIP model ---------------------------------------------------------------
 const sum = (xs) => xs.reduce((s, x) => s + x, 0);
-const logRatio = (c) => (r) => Math.log(Math.max(0.05, r.a + c) / Math.max(0.05, r.e + c));
+const logRatio = (c) => (r) => Math.log(Math.max(0.05, r.a + c) / Math.max(0.05, mipBar(r.e, r.best?.pg) + c));
 const fields = Object.entries(WINNERS).map(([season, slug]) => {
   const pool = bySeason[season].filter((r) => r.eligible || r.slug === slug);
   const win = pool.findIndex((r) => r.slug === slug);
@@ -227,7 +256,8 @@ for (const rows of Object.values(bySeason)) {
 
 // Rows are arrays, keyed by FIELDS, so the payload stays small.
 const FIELDS = ["name", "team", "season", "slug", "exp", "g", "projG", "actual", "proj", "actualPg", "projPg",
-  "ratio", "mip", "eLine", "aLine", "lastSeason", "lastTeam", "lastG", "lastVa", "lastLine", "vote"];
+  "ratio", "mip", "eLine", "aLine", "lastSeason", "lastTeam", "lastG", "lastVa", "lastLine", "vote",
+  "bestSeason", "bestTeam", "bestG", "bestPg", "bestLine"];
 // A player's share of an award's vote that season (0 for none), from the bake.
 const voteShare = (season, award) => new Map((VOTES[season]?.voting?.[award] || []).map((v) => [v.slug, v.share ?? 0]));
 const rnd = (x, d) => (x == null ? null : Math.round(x * 10 ** d) / 10 ** d);
@@ -238,7 +268,8 @@ const ref = (r) => {
     idx.set(k, rows.length);
     rows.push([r.name, r.team, r.season, r.slug, r.exp, r.g, Math.round(r.projG), Math.round(r.actual), Math.round(r.proj),
       rnd(r.a, 2), rnd(r.e, 2), rnd(Math.exp(r.lr), 3), rnd(r.mip, 4), r.eLine, r.aLine,
-      r.last.season, r.last.team, r.last.g, Math.round(r.last.va), r.last.line, rnd(voteShare(r.season, "mip").get(r.slug) || 0, 3)]);
+      r.last.season, r.last.team, r.last.g, Math.round(r.last.va), r.last.line, rnd(voteShare(r.season, "mip").get(r.slug) || 0, 3),
+      r.best?.season ?? null, r.best?.team ?? null, r.best?.g ?? null, rnd(r.best?.pg, 2), r.best?.line ?? null]);
   }
   return idx.get(k);
 };
@@ -265,6 +296,14 @@ for (const [season, rs] of Object.entries(bySeason)) {
     }
   }
   seasons[season] = S;
+}
+
+// The bar's other half for the season the Look Ahead projects: each projected
+// player's best season so far, slug -> [season, VA/G].
+const careerBest = {};
+for (const { slug } of PROJ.players) {
+  const b = careers.has(slug) ? bestSeason(careers.get(slug)) : null;
+  if (b) careerBest[slug] = [b.season, rnd(b.pg, 2)];
 }
 
 const mip = {
@@ -511,7 +550,7 @@ for (const [k, board] of [[4, allnba], [6, allstar], [8, roy]]) {
 }
 
 const bakedAt = new Date().toISOString().slice(0, 10);
-fs.writeFileSync(OUT, JSON.stringify({ bakedAt, mvp, mip, roy, allnba, allstar }));
+fs.writeFileSync(OUT, JSON.stringify({ bakedAt, mvp, mip, roy, allnba, allstar, careerBest }));
 fs.writeFileSync(ODDS_OUT, JSON.stringify({ bakedAt, odds }));
 console.log(`${OUT}: ${(fs.statSync(OUT).size / 1024).toFixed(0)} KB · ${ODDS_OUT}: ${(fs.statSync(ODDS_OUT).size / 1024).toFixed(0)} KB`);
 console.log("MIP", { floor: FLOOR, beta: rnd(BETA, 3), ...backtest });

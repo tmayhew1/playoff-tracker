@@ -14,7 +14,8 @@ import { usePlayerArm } from "../lib/player-nav";
 //
 //   MVP      a logit on each season's VA+, fit on every winner
 //   MIP      each returning player's actual VA beside the summer-before
-//            projection, ranked by a model on the per-game ratio
+//            projection and their best earlier season, ranked by a model on
+//            the per-game ratio to the higher of the two
 //   ROY      every first-year player, from VA+ and minutes per game
 //   All-NBA  each player's chance of a place, from season VA+
 //   All-Star the same, against each season's All-Star roster
@@ -22,7 +23,7 @@ import { usePlayerArm } from "../lib/player-nav";
 const STAT_KEYS = ["MIN", "PTS", "REB", "AST", "STL", "BLK", "TOV", "FG%", "3P%", "FT%"];
 // "mip" is the model's order; tapping Over/G or Over sorts by that instead,
 // and tapping it again comes back.
-const SORT_NOTE = { mip: "Ranked by MIP odds", pg: "Sorted by VA per game over expected", tot: "Sorted by VA over expected" };
+const SORT_NOTE = { mip: "Ranked by MIP odds, from VA per game against the expected line or the player’s best earlier season, whichever is higher", pg: "Sorted by VA per game over expected", tot: "Sorted by VA over expected" };
 
 const pct = (p) => (p == null ? "–" : p >= 0.995 ? ">99%" : p < 0.005 ? "<1%" : `${Math.round(p * 100)}%`);
 const num = (x, d = 0) => `${x < 0 ? "−" : ""}${fmtNum(Math.abs(x), d)}`;
@@ -240,15 +241,17 @@ function MipRow({ r, isWinner, width, gap, isOpen, onToggle, onGo, nameClass = "
   );
 }
 
-// The Look Ahead's expanded row, with the season it grew from on top: last
-// active season, this season's expected line, this season's actual. Games and
+// The Look Ahead's expanded row, with the seasons it is judged against on top:
+// the player's best earlier season, last active season, this season's expected line, this season's actual. Games and
 // VA per game (the per-game line's VA, headed just "VA") lead, so the gap the
 // board ranks on is in the line itself. An actual
 // cell turns green or red when it beats or trails expected by a tenth or more
 // (turnovers count the other way).
 function Lines({ r, onGo }) {
+  // The best earlier season gets its own line unless it's the one on top.
   const lines = [
-    { key: "prev", label: `${yy(r.lastSeason)} ${r.lastTeam}`, g: r.lastG, va: r.lastG ? r.lastVa / r.lastG : null, stats: r.lastLine, cls: "text-stone-400" },
+    ...(r.bestSeason && r.bestSeason !== r.lastSeason ? [{ key: "best", label: `${yy(r.bestSeason)} ${r.bestTeam} best`, g: r.bestG, va: r.bestPg, stats: r.bestLine, cls: "text-stone-400" }] : []),
+    { key: "prev", label: `${yy(r.lastSeason)} ${r.lastTeam}${r.bestSeason === r.lastSeason ? " best" : ""}`, g: r.lastG, va: r.lastG ? r.lastVa / r.lastG : null, stats: r.lastLine, cls: "text-stone-400" },
     { key: "exp", label: `${yy(r.season)} expected`, g: r.projG, va: r.projPg, stats: r.eLine, cls: "text-stone-500" },
     { key: "act", label: `${yy(r.season)} actual`, g: r.g, va: r.actualPg, stats: r.aLine, cls: "font-bold text-stone-900" },
   ];
@@ -303,7 +306,8 @@ function MipMethod({ model }) {
       {show && (
         <div className="px-3 pb-3 text-[10px] text-stone-600 leading-relaxed space-y-2">
           <p><span className="font-semibold text-stone-800">Expected.</span> The Look Ahead model’s projection from the summer before: the last three seasons’ per-minute rates and percentages, shrunk toward position and aged, plus projected minutes and games, placed on the roster the player actually played for. It’s priced against the previous season’s league, the way the Look Ahead backtest is. Actual is the season’s VA against that season’s league.</p>
-          <p><span className="font-semibold text-stone-800">MIP %.</span> Each player’s chance of winning that season’s award, from one number: the per-game ratio (actual VA/G + {model.floor}) ÷ (expected VA/G + {model.floor}), put through a logistic model fit on all {model.backtest.seasons} winners. VA is measured against an average player, so most role players are expected at or below zero; the +{model.floor} floor keeps the ratio meaningful for them, and the model chose it. Going from 0 to 8 VA/G scores ×1.40 while a star going from 17 to 26 scores ×1.24, so a role player’s leap counts for more than a star’s. The ratio beat the total gain, the per-game gain, a blend of the two, and either gain with the player’s starting level beside it.</p>
+          <p><span className="font-semibold text-stone-800">MIP %.</span> Each player’s chance of winning that season’s award, from one number: the per-game ratio (actual VA/G + {model.floor}) ÷ (bar + {model.floor}), put through a logistic model fit on all {model.backtest.seasons} winners. VA is measured against an average player, so most role players are expected at or below zero; the +{model.floor} floor keeps the ratio meaningful for them, and the model chose it. Going from 0 to 8 VA/G scores ×1.40 while a star going from 17 to 26 scores ×1.24, so a role player’s leap counts for more than a star’s. The ratio beat the total gain, the per-game gain, a blend of the two, and either gain with the player’s starting level beside it.</p>
+          <p><span className="font-semibold text-stone-800">The bar.</span> The higher of the expected VA/G and the VA/G of the player’s best earlier season, so a star getting back to his old level hasn’t improved, only returned. A best season counts if the player played at least a quarter as many games as that season’s leader. Seasons before 1980-81 aren’t in the data, so a 1980s veteran’s best can be missing. Adding the career best moved the real winner into the top five in {model.backtest.top5} of {model.backtest.seasons} seasons, from 23 on the expected line alone.</p>
           <p><span className="font-semibold text-stone-800">Who’s counted.</span> MIP % and Over/G rank players who played at least half as many games as that season’s leader in games played, and MIP % only those who finished above zero VA: a player still below average isn’t the most improved, however far below expectation they started. Over ranks everyone. Rookies have no prior season and aren’t listed.</p>
           <p><span className="font-semibold text-stone-800">Blind spots.</span> The projection’s constants were fit on these same seasons, so it is a little kinder to the model than a true out-of-sample run. VA is box-score offense first, so a defensive leap (Dyson Daniels, 2024-25) ranks lower than it deserves, and a winner whose projection was already high (Julius Randle, 2020-21) is the model’s biggest miss.</p>
         </div>
@@ -326,7 +330,7 @@ const PICK = {
     tilesNote: (bt) => `Where the real MVP ranked, ${bt.seasons} seasons, each scored by a model fit on the others.`,
   },
   roy: {
-    title: "Rookie of the Year", col: "ROY%", vote: true, minutes: true,
+    title: "Rookie of the Year", col: "ROY%", vote: true,
     note: () => "Every player in his first NBA season · ranked by ROY odds, from VA+ and minutes per game",
     meta: (S) => (S.winner ? `ROY: ${S.winner.name} · ranked #${S.winner.rank} of ${S.rookies}` : `${S.rookies} rookies`),
     tag: () => "ROY",
@@ -377,7 +381,7 @@ function PickBoard({ award, data, season, onSeason, focus = null, onGo = null })
       <div className="mb-4 border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
           <div className="subhead">{cfg.title} · {cur}</div>
-          <div className="text-[9px] italic text-stone-400 mt-0.5">{cfg.note(m, cur >= m.ruleSince)} · tap a player for the season line</div>
+          <div className="text-[9px] italic text-stone-400 mt-0.5">{cfg.note(m, cur >= m.ruleSince)} · VA+ per game · tap a player for the season line</div>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 text-[9px] uppercase tracking-wider text-stone-400 py-1 px-1.5 sm:px-2 border-b border-stone-200">
           <span className="w-5 sm:w-6 text-right">#</span>
@@ -385,8 +389,8 @@ function PickBoard({ award, data, season, onSeason, focus = null, onGo = null })
           {arm.header("flex-1")}
           <span className="w-10 text-right text-stone-900 font-semibold">{cfg.col} ▾</span>
           {cfg.vote && <span className="w-8 text-right">Vote</span>}
-          <span className="w-11 text-right">VA+</span>
-          <span className={`${cfg.minutes ? "w-8" : "w-6"} text-right`}>{cfg.minutes ? "MIN" : "G"}</span>
+          <span className="w-11 text-right" title="VA+ per game">VA+</span>
+          <span className="w-6 text-right">G</span>
         </div>
         {list.map((r, k) => {
           const tc = teamColor(r.team), isOpen = open === r.slug, picked = !!r.pick;
@@ -411,10 +415,8 @@ function PickBoard({ award, data, season, onSeason, focus = null, onGo = null })
                   </span>
                   <span className="w-10 text-right tabular-nums font-bold text-stone-900">{pct(r.p)}</span>
                   {cfg.vote && <span className="w-8 text-right tabular-nums text-stone-500">{voteCell(r.vote)}</span>}
-                  <span className={`w-11 text-right tabular-nums ${r.vaPlus < 0 ? "text-red-600" : "text-stone-700"}`}>{num(r.vaPlus)}</span>
-                  {cfg.minutes
-                    ? <span className="w-8 text-right tabular-nums text-stone-500">{f1(r.line[0])}</span>
-                    : <span className="w-6 text-right tabular-nums text-stone-500">{r.g}</span>}
+                  <span className={`w-11 text-right tabular-nums ${r.vaPlusPg < 0 ? "text-red-600" : "text-stone-700"}`}>{num(r.vaPlusPg, 1)}</span>
+                  <span className="w-6 text-right tabular-nums text-stone-500">{r.g}</span>
                 </div>
               </div>
               {isOpen && (
