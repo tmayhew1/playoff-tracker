@@ -235,8 +235,12 @@ test("injuries: DiVincenzo is projected for the end of the season only", async (
     // Out for the season: off the board, named under the team.
     assert.ok(!d.players.some((p) => p.name === "Ariel Hukporti"));
     assert.ok(Object.values(d.injuredOut).flat().some((x) => x.name === "Ariel Hukporti"));
-    // Every injured player loses games against the healthy projection.
-    assert.ok(d.players.filter((p) => p.injury).every((p) => p.row.g < p.injury.healthyG));
+    // Every injury takes games off the player's preseason line. (Not off the
+    // season line: one who is back can play his way past the healthy estimate.)
+    for (const p of d.players.filter((x) => x.injury)) {
+      const g = (p.preseason || p).row.g;
+      assert.ok(g < p.injury.healthyG, `${p.name}: ${g} vs ${p.injury.healthyG}`);
+    }
   } finally {
     globalThis.fetch = realFetch;
   }
