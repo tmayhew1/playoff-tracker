@@ -122,6 +122,19 @@ test("All-NBA and All-Star odds add up to each season's places, and every pick i
   }
 });
 
+test("All-Star odds read the games before the picks wherever there are box scores", () => {
+  const at = (season, slug) => STAR.seasons[season].rows.find((r) => r[col(STAR, "slug")] === slug);
+  for (const [season, S] of Object.entries(STAR.seasons)) {
+    assert.equal(!!S.through, season >= "1999-00", season);
+    if (!S.through) continue;
+    assert.ok(S.through > `${season.slice(0, 4) * 1 + 1}-01-20` && S.through < `${season.slice(0, 4) * 1 + 1}-02-20`, `${season} ${S.through}`);
+    for (const r of S.rows) assert.ok(r[col(STAR, "picks")][0] > 0 && r[col(STAR, "picks")][0] <= r[col(STAR, "g")], `${season} ${r[0]}`);
+  }
+  // Durant, 2014-15: picked on 21 of his 27 games.
+  assert.equal(at("2014-15", "duranke01")[col(STAR, "picks")][0], 21);
+  assert.ok(STAR.model.backtest.rate >= 0.72, `All-Star hit rate ${STAR.model.backtest.rate}`);
+});
+
 test("each season's ROY odds are best first, and every winner is a rookie on the board", () => {
   for (const [season, S] of Object.entries(ROY.seasons)) {
     const p = S.rows.map((r) => r[col(ROY, "p")]);

@@ -33,14 +33,34 @@
 // from a quarter to two-thirds of the leader's games did about as well.
 // Points per game, games played and plain VA added nothing beside them.
 //
-// --- All-NBA and All-Star -----------------------------------------------------------
+// --- All-NBA ------------------------------------------------------------------------
 // Each player's chance of being selected: a logistic on season VA+ (per 82
 // games), with each season's intercept set so the odds add up to the real
-// number of places (10 All-NBA before 1988-89, 15 after; that season's All-Star
-// roster, or 24 where it's missing). VA+ beat plain VA, VA per game, games, and
-// combinations of them, and filling All-NBA by position (2 G, 2 F, 1 C a team
-// before 2023-24) added nothing. All-Star seasons whose roster parsed short
-// (the tournament format from 2025) are scored but not fit on.
+// number of places (10 before 1988-89, 15 after). VA+ beat plain VA, VA per
+// game, games, and combinations of them, and filling by position (2 G, 2 F,
+// 1 C a team before 2023-24) added nothing.
+//
+// --- All-Star -----------------------------------------------------------------------
+// The same logistic, but on the games before the picks: All-Stars are chosen
+// midseason, so what a player does after that can't count. Each season's box
+// scores (public/regular-season-games, 1999-00 on) are cut ALL_STAR_LEAD_DAYS
+// before the game, and the input is VA+ to that night per team game played by
+// then. Defense uses the season's D Rating, which has no midseason cut.
+//
+// Is a strong rate over 20 to 25 games enough? Of the picks since 1999-00, 4%
+// had played under 25 games and one in ten under 31. But fewer games did cost
+// players. Tested a season at a time, held out (597 places, log-likelihood):
+//
+//   VA+ per team game (this)                        435 hits   -775
+//   VA+ per game played, and share of team games    427        -793
+//   the same, with the share counted only to 60%    420        -824
+//   VA+ per game played, in full from 20 games      417        -821
+//   VA+ per game played, in full from 25 games      418        -818
+//
+// so a cutoff past which only the rate matters puts too many short seasons on
+// the team. Seasons before 1999-00 have no box scores here: they're scored on
+// the whole season, per scheduled game, and not fit on. Neither are seasons
+// whose roster parsed short (the tournament format from 2025).
 //
 // --- MIP --------------------------------------------------------------------------
 // Every regular season since 1981-82, each returning player's actual VA beside
@@ -90,10 +110,13 @@ import { fileURLToPath } from "node:url";
 import { lgaForSeason, valueAdd } from "../app/scoring.js";
 import { defVAInfo } from "../app/lib/defense-math.js";
 import { AWARD_MIN_GAMES, TIME_HISTORY, leagueContext, mipBar, nextSeason, poolTeams, projectPlayer, scheduleLength } from "../app/lib/projection-model.js";
-import { AWARD_RULE_SINCE, MIP_WINNERS, MVP_WINNERS } from "../app/lib/awards.js";
+import { ALL_STAR_LEAD_DAYS, AWARD_RULE_SINCE, MIP_WINNERS, MVP_WINNERS } from "../app/lib/awards.js";
+import { gamesWithBoxes, playerTotals, teamRecords } from "../app/lib/season-to-date.js";
+import { normalizeName } from "../app/lib/format.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = path.join(ROOT, "app", "data");
+const GAMES = path.join(ROOT, "public", "regular-season-games");
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DATA, f), "utf8"));
 
 const SEASONS = fs.readdirSync(DATA).map((f) => f.match(/^regular-season-(\d{4}-\d{2})\.json$/)?.[1]).filter(Boolean).sort();
@@ -481,12 +504,52 @@ function fitSel(F) {
 }
 const selProb = (pool, K, b) => { const a = calibrate(pool.map((r) => b * r.x), K); return pool.map((r) => sigmoid(a + b * r.x)); };
 
+// The All-Star game's date, from the schedule: the Sunday inside the longest
+// midseason gap between games (the break starts after a Thursday).
+const DAY = 86400000;
+const addDays = (d, n) => new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10);
+function allStarDate(games, year) {
+  const dates = [...new Set(games.map((g) => g.date))].filter((d) => d >= `${year}-01-20` && d <= `${year}-03-20`).sort();
+  let gap = 0, last = null;
+  for (let i = 1; i < dates.length; i++) {
+    const days = (Date.parse(dates[i]) - Date.parse(dates[i - 1])) / DAY;
+    if (days > gap) { gap = days; last = dates[i - 1]; }
+  }
+  return gap >= 4 ? addDays(last, (7 - new Date(last).getUTCDay()) % 7) : null;
+}
+
+// Each player's season up to the All-Star picks: { through, rows }, where a
+// row is plusBy's with `x` as VA+ per team game and `picks` the games, VA+ per
+// game and line it came from. Without box scores, the whole season per
+// scheduled game (`through` null).
+function allStarField(season) {
+  const dir = path.join(GAMES, season), year = Number(season.slice(0, 4)) + 1;
+  const index = fs.existsSync(path.join(dir, "index.json")) ? JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8")) : null;
+  const date = index?.complete ? allStarDate(index.games, year) : null;
+  if (!date) return { through: null, rows: plusBy[season].map((r) => ({ ...r, x: r.vp / scheduleLength(season) })) };
+  const through = addDays(date, -ALL_STAR_LEAD_DAYS);
+  const months = fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
+  const games = gamesWithBoxes(index, months), records = teamRecords(games, through), lga = lgaForSeason(season);
+  // Box scores carry names only; a name two players share is left out.
+  const byName = new Map(), full = new Map(rowsBy[season].map((r) => [r.slug, r]));
+  for (const r of plusBy[season]) { const k = normalizeName(r.name); byName.set(k, byName.has(k) ? null : r); }
+  const rows = [];
+  for (const t of playerTotals(games, through)) {
+    const r = byName.get(normalizeName(t.name));
+    if (!r) continue;
+    const s = full.get(r.slug), dpm = (r.vp - valueAdd(s, lga)) / s.mp;
+    const vp = valueAdd(t, lga) + dpm * t.mp;
+    rows.push({ ...r, x: vp / Math.max(records[t.team]?.g || 0, t.g), picks: [t.g, rnd(vp / t.g, 2), line(t)] });
+  }
+  return { through, rows: rows.sort((a, b) => b.x - a.x) };
+}
+
 function selectionBoard(kind) {
   const seasonsOut = {}, train = [];
   for (const season of SEASONS) {
     const e = VOTES[season];
     if (!e) continue;
-    let picks, K, partial = false;
+    let picks, K, partial = false, through = null, all = plusBy[season];
     if (kind === "allnba") {
       picks = new Map(Object.entries(e.allNba || {}).flatMap(([team, slugs]) => slugs.map((s) => [s, team])));
       K = picks.size || 15;
@@ -495,12 +558,15 @@ function selectionBoard(kind) {
       picks = new Map(e.allStar.map((s) => [s, "AS"]));
       partial = !!e.allStarPartial;
       K = partial ? 24 : picks.size;
+      ({ through, rows: all } = allStarField(season));
+      const missing = [...picks.keys()].filter((s) => !all.some((r) => r.slug === s));
+      if (through && missing.length) throw new Error(`All-Stars ${season}: no games before the picks for ${missing.join(", ")}`);
     }
-    const el = plusBy[season].filter(kind === "allnba" ? eligibleFor(season) : () => true);
-    const pool = [...el.slice(0, SEL_POOL), ...plusBy[season].filter((r) => picks.has(r.slug) && !el.slice(0, SEL_POOL).includes(r))]
+    const el = all.filter(kind === "allnba" ? eligibleFor(season) : () => true);
+    const pool = [...el.slice(0, SEL_POOL), ...all.filter((r) => picks.has(r.slug) && !el.slice(0, SEL_POOL).includes(r))]
       .map((r) => ({ ...r, y: picks.has(r.slug) ? 1 : 0 }));
-    seasonsOut[season] = { pool, K, picks, partial };
-    if (!partial && picks.size) train.push({ season, pool, K });
+    seasonsOut[season] = { pool, K, picks, partial, through };
+    if (!partial && picks.size && (kind === "allnba" || through)) train.push({ season, pool, K });
   }
   // Held out a season at a time: how many of the K likeliest were picked.
   let hits = 0, places = 0;
@@ -517,12 +583,13 @@ function selectionBoard(kind) {
     const shown = ranked.filter((e, i) => i < SEL_SHOWN || S.picks.has(e.r.slug));
     out[season] = {
       places: S.K, partial: S.partial,
-      rows: shown.map((e) => pickRow(e.r, e.p, null, S.picks.get(e.r.slug) || null)),
+      ...(kind === "allstar" ? { through: S.through } : {}),
+      rows: shown.map((e) => [...pickRow(e.r, e.p, null, S.picks.get(e.r.slug) || null), ...(kind === "allstar" ? [e.r.picks || null] : [])]),
       ranks: shown.map((e) => ranked.indexOf(e) + 1),
     };
   }
   return { model: { beta: rnd(b, 4), pool: SEL_POOL, ruleSince: AWARD_RULE_SINCE, minGames: AWARD_MIN_GAMES,
-    backtest: { seasons: train.length, hits, places, rate: rnd(hits / places, 3) } }, fields: PICK_FIELDS, seasons: out };
+    backtest: { seasons: train.length, hits, places, rate: rnd(hits / places, 3) } }, fields: kind === "allstar" ? [...PICK_FIELDS, "picks"] : PICK_FIELDS, seasons: out };
 }
 const allnba = selectionBoard("allnba");
 const allstar = selectionBoard("allstar");
