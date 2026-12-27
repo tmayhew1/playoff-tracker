@@ -6,6 +6,7 @@ import { fmtNum, teamColor, withAlpha } from "../lib/format";
 import { Name, TeamChip } from "./player-chips";
 import { scrollBehavior } from "../lib/motion";
 import { usePlayerArm } from "../lib/player-nav";
+import { mipBar } from "../lib/projection-model";
 
 // The Awards tab: one sub-page per award, each a season-by-season board of the
 // award's odds, fit on the real winners (scripts/bake-awards.mjs, served by
@@ -21,13 +22,9 @@ import { usePlayerArm } from "../lib/player-nav";
 //   All-Star the same, from the games before the picks
 
 const STAT_KEYS = ["MIN", "PTS", "REB", "AST", "STL", "BLK", "TOV", "FG%", "3P%", "FT%"];
-// "mip" is the model's order; tapping Over/G or Over sorts by that instead,
-// and tapping it again comes back.
-const SORT_NOTE = { mip: "Ranked by MIP odds, from VA per game against the expected line or the player’s best earlier season, whichever is higher", pg: "Sorted by VA per game over expected", tot: "Sorted by VA over expected" };
 
 const pct = (p) => (p == null ? "–" : p >= 0.995 ? ">99%" : p < 0.005 ? "<1%" : `${Math.round(p * 100)}%`);
 const num = (x, d = 0) => `${x < 0 ? "−" : ""}${fmtNum(Math.abs(x), d)}`;
-const signed = (x, d = 0) => `${x > 0 ? "+" : ""}${num(x, d)}`;
 const f1 = (x) => (x == null ? "–" : fmtNum(x, 1));
 const yy = (s) => `’${s.slice(5)}`;
 const shortDate = (s) => new Date(`${s}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -128,7 +125,6 @@ const WinnerTag = ({ award }) => (
 function MipBoard({ data, season, onSeason, focus = null, onGo = null }) {
   // Tap Player, then a name, to open that player's season in By Player.
   const arm = usePlayerArm();
-  const [sort, setSort] = useState("mip");
   const [open, setOpen] = useState(null);
 
   const seasons = useMemo(() => (data ? Object.keys(data.seasons).sort() : []), [data]);
@@ -139,49 +135,41 @@ function MipBoard({ data, season, onSeason, focus = null, onGo = null }) {
     return (i) => Object.fromEntries(F.map((k, j) => [k, data.rows[i][j]]));
   }, [data]);
 
-  // Arriving from a card: that season, by MIP odds, the player opened.
-  useEffect(() => {
-    if (!focus) return;
-    setSort("mip");
-  }, [focus]);
   const S = data.seasons[cur];
-  const list = S[sort].map(([i, rank]) => ({ ...row(i), rank, i }));
+  const list = S.mip.map(([i, rank]) => ({ ...row(i), rank, i }));
   useFocusRow(focus, list.map((r) => r.slug), (slug) => setOpen(list.find((r) => r.slug === slug)?.i ?? null));
-  const valOf = (r) => (sort === "mip" ? r.mip || 0 : sort === "pg" ? r.actualPg - r.projPg : r.actual - r.proj);
-  const maxVal = Math.max(1e-9, ...list.map(valOf));
+  const max = Math.max(1e-9, ...list.map((r) => r.mip || 0));
   const winSlug = S.winner?.slug;
   const pick = (s) => { onSeason(s); setOpen(null); };
-  const tapSort = (m) => setSort(sort === m ? "mip" : m);
-
-  const sortCls = (m) => `text-right whitespace-nowrap uppercase tracking-wider cursor-pointer hover:text-stone-900 ${sort === m ? "text-stone-900 font-semibold" : ""}`;
   const bt = data.model.backtest;
 
   return (
     <div>
       <SeasonPicker seasons={seasons} cur={cur} onPick={pick}>
         {S.winner
-          ? <span className="inline-block px-1.5 py-0.5 border border-amber-400 bg-amber-50 text-amber-800">MIP: {S.winner.name} · ranked #{S.winner[sort] ?? "–"} of {sort === "tot" ? S.players : sort === "mip" ? S.eligible ?? S.qualified : S.qualified}</span>
+          ? <span className="inline-block px-1.5 py-0.5 border border-amber-400 bg-amber-50 text-amber-800">MIP: {S.winner.name} · ranked #{S.winner.mip ?? "–"} of {S.eligible}</span>
           : <span className="italic text-stone-400">{S.players} returning players · before the award existed</span>}
       </SeasonPicker>
 
       <div className="mb-4 border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
           <div className="subhead">Most Improved · {cur}</div>
-          <div className="text-[9px] italic text-stone-400 mt-0.5">{SORT_NOTE[sort]} · tap a player for the expected line beside the actual</div>
+          <div className="text-[9px] italic text-stone-400 mt-0.5">VA per game against the preseason projection or the player’s best earlier season, whichever is higher · rookies excluded · half the leader’s games and above zero to count · tap a player for the preseason line</div>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 text-[9px] uppercase tracking-wider text-stone-400 py-1 px-1.5 sm:px-2 border-b border-stone-200">
           <span className="w-5 sm:w-6 text-right">#</span>
           <span className="w-8 sm:w-10">Team</span>
           {arm.header("flex-1")}
-          <button type="button" onClick={() => tapSort("mip")} aria-pressed={sort === "mip"} className={`w-10 ${sortCls("mip")}`}>MIP%{sort === "mip" ? " ▾" : ""}</button>
-          <span className="w-8 text-right">Vote</span>
-          <button type="button" onClick={() => tapSort("pg")} aria-pressed={sort === "pg"} className={`w-12 ${sortCls("pg")}`}>Over/G{sort === "pg" ? " ▾" : ""}</button>
-          <button type="button" onClick={() => tapSort("tot")} aria-pressed={sort === "tot"} className={`w-11 ${sortCls("tot")}`}>Over{sort === "tot" ? " ▾" : ""}</button>
+          <span className="w-10 text-right text-stone-900 font-semibold">MIP% ▾</span>
+          <span className="w-7 text-right">Vote</span>
+          <span className="w-8 sm:w-11 text-right" title="Preseason projected VA per game">Proj</span>
+          <span className="w-9 sm:w-11 text-right" title="VA per game in the player's best earlier season">Best</span>
+          <span className="w-8 sm:w-11 text-right" title="VA per game">VA</span>
         </div>
         {list.map((r, k) => (
           <MipRow
             key={r.i} r={r} isWinner={r.slug === winSlug}
-            width={Math.max(0, valOf(r)) / maxVal}
+            width={(r.mip || 0) / max}
             gap={k === 25}
             isOpen={open === r.i} onToggle={arm.rowClick({ name: r.name, slug: r.slug, season: cur, scope: "regular" }, () => setOpen(open === r.i ? null : r.i))}
             nameClass={arm.nameClass({ name: r.name, slug: r.slug })}
@@ -210,7 +198,10 @@ function MipBoard({ data, season, onSeason, focus = null, onGo = null }) {
 
 function MipRow({ r, isWinner, width, gap, isOpen, onToggle, onGo, nameClass = "" }) {
   const tc = teamColor(r.team);
-  const over = r.actual - r.proj, overPg = r.actualPg - r.projPg;
+  // The higher of the preseason number and the best season is the bar; the
+  // other steps back.
+  const bar = mipBar(r.projPg, r.bestPg);
+  const barCls = (v) => (v !== bar ? "text-stone-400" : v < 0 ? "text-red-600" : "text-stone-700");
   return (
     <div id={`award-row-${r.slug}`} className={`border-b border-stone-100 last:border-0 ${gap ? "border-t border-dashed border-t-stone-300" : ""}`}>
       <div className={`relative overflow-hidden ${isWinner ? "bg-amber-50" : ""}`}>
@@ -219,7 +210,7 @@ function MipRow({ r, isWinner, width, gap, isOpen, onToggle, onGo, nameClass = "
           role="button"
           tabIndex={0}
           aria-expanded={isOpen}
-          aria-label={`${r.name} — ${isOpen ? "hide" : "show"} expected and actual lines`}
+          aria-label={`${r.name} — ${isOpen ? "hide" : "show"} preseason and actual lines`}
           onClick={onToggle}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onToggle(); } }}
           className={`relative w-full flex items-center gap-1.5 sm:gap-2 text-[10px] py-1.5 px-1.5 sm:px-2 cursor-pointer`}
@@ -232,9 +223,12 @@ function MipRow({ r, isWinner, width, gap, isOpen, onToggle, onGo, nameClass = "
             {isWinner && <WinnerTag award="MIP" />}
           </span>
           <span className="w-10 text-right tabular-nums font-bold text-stone-900">{pct(r.mip)}</span>
-          <span className="w-8 text-right tabular-nums text-stone-500">{voteCell(r.vote)}</span>
-          <span className={`w-12 text-right tabular-nums ${overPg < 0 ? "text-red-600" : "text-stone-700"}`}>{signed(overPg, 2)}</span>
-          <span className={`w-11 text-right tabular-nums ${over < 0 ? "text-red-600" : "text-stone-500"}`}>{signed(over)}</span>
+          <span className="w-7 text-right tabular-nums text-stone-500">{voteCell(r.vote)}</span>
+          <span className={`w-8 sm:w-11 text-right tabular-nums ${barCls(r.projPg)}`}>{num(r.projPg, 1)}</span>
+          <span className={`w-9 sm:w-11 text-right tabular-nums leading-tight ${r.bestPg == null ? "text-stone-400" : barCls(r.bestPg)}`}>
+            {r.bestPg == null ? "–" : <>{num(r.bestPg, 1)}<span className="block text-[8px] text-stone-400 whitespace-nowrap">{r.bestSeason}</span></>}
+          </span>
+          <span className={`w-8 sm:w-11 text-right tabular-nums ${r.actualPg < 0 ? "text-red-600" : r.actualPg > bar ? "text-emerald-700" : "text-stone-700"}`}>{num(r.actualPg, 1)}</span>
         </div>
       </div>
       {isOpen && <Lines r={r} onGo={onGo} />}
@@ -243,17 +237,17 @@ function MipRow({ r, isWinner, width, gap, isOpen, onToggle, onGo, nameClass = "
 }
 
 // The Look Ahead's expanded row, with the seasons it is judged against on top:
-// the player's best earlier season, last active season, this season's expected line, this season's actual. Games and
-// VA per game (the per-game line's VA, headed just "VA") lead, so the gap the
-// board ranks on is in the line itself. An actual
-// cell turns green or red when it beats or trails expected by a tenth or more
+// the player's best earlier season, last active season, this season's preseason
+// line, this season's actual. Games and VA per game (headed just "VA") lead, so
+// the gap the board ranks on is in the line itself. An actual cell turns green
+// or red when it beats or trails the preseason line by a tenth or more
 // (turnovers count the other way).
 function Lines({ r, onGo }) {
   // The best earlier season gets its own line unless it's the one on top.
   const lines = [
     ...(r.bestSeason && r.bestSeason !== r.lastSeason ? [{ key: "best", label: `${yy(r.bestSeason)} ${r.bestTeam} best`, g: r.bestG, va: r.bestPg, stats: r.bestLine, cls: "text-stone-400" }] : []),
     { key: "prev", label: `${yy(r.lastSeason)} ${r.lastTeam}${r.bestSeason === r.lastSeason ? " best" : ""}`, g: r.lastG, va: r.lastG ? r.lastVa / r.lastG : null, stats: r.lastLine, cls: "text-stone-400" },
-    { key: "exp", label: `${yy(r.season)} expected`, g: r.projG, va: r.projPg, stats: r.eLine, cls: "text-stone-500" },
+    { key: "exp", label: `${yy(r.season)} preseason`, g: r.projG, va: r.projPg, stats: r.eLine, cls: "text-stone-500" },
     { key: "act", label: `${yy(r.season)} actual`, g: r.g, va: r.actualPg, stats: r.aLine, cls: "font-bold text-stone-900" },
   ];
   const tone = (k, e, a) => {
@@ -306,10 +300,10 @@ function MipMethod({ model }) {
       </button>
       {show && (
         <div className="px-3 pb-3 text-[10px] text-stone-600 leading-relaxed space-y-2">
-          <p><span className="font-semibold text-stone-800">Expected.</span> The Look Ahead model’s projection from the summer before: the last three seasons’ per-minute rates and percentages, shrunk toward position and aged, plus projected minutes and games, placed on the roster the player actually played for. It’s priced against the previous season’s league, the way the Look Ahead backtest is. Actual is the season’s VA against that season’s league.</p>
-          <p><span className="font-semibold text-stone-800">MIP %.</span> Each player’s chance of winning that season’s award, from one number: the per-game ratio (actual VA/G + {model.floor}) ÷ (bar + {model.floor}), put through a logistic model fit on all {model.backtest.seasons} winners. VA is measured against an average player, so most role players are expected at or below zero; the +{model.floor} floor keeps the ratio meaningful for them, and the model chose it. Going from 0 to 8 VA/G scores ×1.40 while a star going from 17 to 26 scores ×1.24, so a role player’s leap counts for more than a star’s. The ratio beat the total gain, the per-game gain, a blend of the two, and either gain with the player’s starting level beside it.</p>
-          <p><span className="font-semibold text-stone-800">The bar.</span> The higher of the expected VA/G and the VA/G of the player’s best earlier season, so a star getting back to his old level hasn’t improved, only returned. A best season counts if the player played at least a quarter as many games as that season’s leader. Seasons before 1980-81 aren’t in the data, so a 1980s veteran’s best can be missing. Adding the career best moved the real winner into the top five in {model.backtest.top5} of {model.backtest.seasons} seasons, from 23 on the expected line alone.</p>
-          <p><span className="font-semibold text-stone-800">Who’s counted.</span> MIP % and Over/G rank players who played at least half as many games as that season’s leader in games played, and MIP % only those who finished above zero VA: a player still below average isn’t the most improved, however far below expectation they started. Over ranks everyone. Rookies have no prior season and aren’t listed.</p>
+          <p><span className="font-semibold text-stone-800">Preseason projection.</span> The Look Ahead model’s projection from the summer before: the last three seasons’ per-minute rates and percentages, shrunk toward position and aged, plus projected minutes and games, placed on the roster the player actually played for. It’s priced against the previous season’s league, the way the Look Ahead backtest is. Actual is the season’s VA against that season’s league.</p>
+          <p><span className="font-semibold text-stone-800">MIP %.</span> Each player’s chance of winning that season’s award, from one number: the per-game ratio (VA/G + {model.floor}) ÷ (bar + {model.floor}), put through a logistic model fit on all {model.backtest.seasons} winners. VA is measured against an average player, so most role players project at or below zero; the +{model.floor} floor keeps the ratio meaningful for them, and the model chose it. Going from 0 to 8 VA/G scores ×1.40 while a star going from 17 to 26 scores ×1.24, so a role player’s leap counts for more than a star’s. The ratio beat the total gain, the per-game gain, a blend of the two, and either gain with the player’s starting level beside it.</p>
+          <p><span className="font-semibold text-stone-800">The bar.</span> The higher of the preseason VA/G and the VA/G of the player’s best earlier season, so a star getting back to his old level hasn’t improved, only returned. A best season counts if the player played at least a quarter as many games as that season’s leader. Seasons before 1980-81 aren’t in the data, so a 1980s veteran’s best can be missing. Adding the career best moved the real winner into the top five in {model.backtest.top5} of {model.backtest.seasons} seasons, from 23 on the projection alone.</p>
+          <p><span className="font-semibold text-stone-800">Who’s counted.</span> Players who played at least half as many games as that season’s leader in games played and finished above zero VA: a player still below average isn’t the most improved, however low the projection started. Rookies have no prior season and aren’t listed.</p>
           <p><span className="font-semibold text-stone-800">Blind spots.</span> The projection’s constants were fit on these same seasons, so it is a little kinder to the model than a true out-of-sample run. VA is box-score offense first, so a defensive leap (Dyson Daniels, 2024-25) ranks lower than it deserves, and a winner whose projection was already high (Julius Randle, 2020-21) is the model’s biggest miss.</p>
         </div>
       )}

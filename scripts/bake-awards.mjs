@@ -129,7 +129,7 @@ const ODDS_OUT = path.join(DATA, "award-odds.json");
 const WINNERS = MIP_WINNERS;
 const FLOOR_GRID = [2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50];
 const RIDGE = 0.01;
-const TOP = 25;     // rows kept per season and sort
+const TOP = 25;     // rows kept per season
 const MVP_FIELD = 30;
 
 // --- Load ----------------------------------------------------------------------
@@ -271,7 +271,7 @@ const backtest = {
 
 // --- Rank every season -----------------------------------------------------------
 for (const rows of Object.values(bySeason)) {
-  for (const r of rows) { r.lr = ratioOf(r); r.over = r.actual - r.proj; r.overPg = r.a - r.e; }
+  for (const r of rows) { r.lr = ratioOf(r); r.over = r.actual - r.proj; }
   const Q = rows.filter((r) => r.eligible), m = Math.max(...Q.map((r) => BETA * r.lr));
   const z = sum(Q.map((r) => Math.exp(BETA * r.lr - m)));
   for (const r of rows) r.mip = r.eligible ? Math.exp(BETA * r.lr - m) / z : null;
@@ -296,27 +296,18 @@ const ref = (r) => {
   }
   return idx.get(k);
 };
-const SORTS = {
-  mip: { pool: (r) => r.eligible, key: (r) => r.lr },
-  pg: { pool: (r) => r.qualified, key: (r) => r.overPg },
-  tot: { pool: () => true, key: (r) => r.over },
-};
-const ranked = (rs, sort) => rs.filter(SORTS[sort].pool).sort((a, b) => SORTS[sort].key(b) - SORTS[sort].key(a) || b.over - a.over);
 
 const seasons = {};
 for (const [season, rs] of Object.entries(bySeason)) {
   const S = { players: rs.length, qualified: rs.filter((r) => r.qualified).length, eligible: rs.filter((r) => r.eligible).length, winner: null };
-  const lists = Object.fromEntries(Object.keys(SORTS).map((k) => [k, ranked(rs, k)]));
-  for (const [k, L] of Object.entries(lists)) S[k] = L.slice(0, TOP).map((r, i) => [ref(r), i + 1]);
+  const L = rs.filter((r) => r.eligible).sort((a, b) => b.lr - a.lr || b.over - a.over);
+  S.mip = L.slice(0, TOP).map((r, i) => [ref(r), i + 1]);
   const w = WINNERS[season];
   if (w) {
-    S.winner = { slug: w, name: rs.find((r) => r.slug === w).name };
+    const i = L.findIndex((r) => r.slug === w);
+    S.winner = { slug: w, name: rs.find((r) => r.slug === w).name, mip: i >= 0 ? i + 1 : null };
     // The winner is always listed, below the cut if need be.
-    for (const [k, L] of Object.entries(lists)) {
-      const i = L.findIndex((r) => r.slug === w);
-      S.winner[k] = i >= 0 ? i + 1 : null;
-      if (i >= TOP) S[k].push([ref(L[i]), i + 1]);
-    }
+    if (i >= TOP) S.mip.push([ref(L[i]), i + 1]);
   }
   seasons[season] = S;
 }
