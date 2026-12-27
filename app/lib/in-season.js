@@ -104,3 +104,20 @@ export function updateTeam(p0, rec, model) {
   const restWins = p * Math.max(0, SCHEDULE - g);
   return { winPct: p, wins: rec.w + restWins, restWins, pMargin };
 }
+
+// A player as projected before opening night: the preseason line with nothing
+// from this season in it, for the MIP board's card. An injury since is taken
+// back out by scaling to the healthy season's games, which leaves every
+// per-game number as it was. The games so far stay on `ytd` to read beside it.
+// Null for a player with no preseason line.
+export function preseasonView(p) {
+  const pre = p.preseason;
+  if (!pre?.row?.g) return null;
+  const f = (p.injury?.healthyG ?? pre.row.g) / pre.row.g;
+  const row = Object.fromEntries(Object.entries(pre.row).map(([k, v]) => [k, Number.isFinite(v) ? v * f : v]));
+  return {
+    ...p, row, va: pre.va * f, mpg: row.mp / row.g,
+    contextVa: p.contextVa == null ? null : p.contextVa * f,
+    rest: null, ytdDva: null, picks: null, injury: null,
+  };
+}
