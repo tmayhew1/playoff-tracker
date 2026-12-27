@@ -138,16 +138,32 @@ export function mergeInjuries(curated, live, { today = new Date().toISOString().
   return by;
 }
 
+// What an injury costs, once `team` games are in and the player has appeared
+// in `own` of them: { missed, toMiss }. `toMiss` is the games still ahead of
+// the return date. `missed` is the whole season's: the games before the return
+// less the ones he played, since a player hurt in December was there in
+// November. Before opening night the two are the same.
+export function injuryGames(entry, season, { team = 0, own = 0 } = {}) {
+  const schedule = season.schedule || 82;
+  const before = entry.out === "season" ? schedule : gamesMissed(entry.return, season);
+  const played = Math.max(team, own);
+  const toMiss = Math.max(0, before - played);
+  return { missed: Math.min(before, played - own + toMiss), toMiss };
+}
+
 // Places the merged injuries on the projected players: each matched row is cut
-// to the games left (VA re-priced by `vaOf`), and the player carries `injury`
-// for the page to show. A player out for the season comes back with no games;
-// the route takes them off the board rather than leave a zero-game row.
-export function withInjuries(players, injuries, season, vaOf = null) {
+// by the games missed (VA re-priced by `vaOf`), and the player carries `injury`
+// for the page to show. `playedOf` gives a player's games so far as
+// { team, own } (none before the season starts). A player out for the season
+// without a game comes back with none; the route takes them off the board
+// rather than leave a zero-game row.
+export function withInjuries(players, injuries, season, vaOf = null, playedOf = null) {
   const schedule = season.schedule || 82;
   return players.map((p) => {
     const e = injuries.get(normalizeName(p.name));
     if (!e) return p;
-    const missed = e.out === "season" ? schedule : gamesMissed(e.return, season);
+    const soFar = playedOf?.(p) || { team: 0, own: 0 };
+    const { missed, toMiss } = injuryGames(e, season, soFar);
     if (!(missed > 0)) return p;
     const row = applyInjury(p.row, missed, schedule);
     return {
@@ -156,7 +172,8 @@ export function withInjuries(players, injuries, season, vaOf = null) {
       mpg: row.g > 0 ? Math.round((row.mp / row.g) * 10) / 10 : p.mpg,
       injury: {
         injury: e.injury, note: e.note || null, out: e.out || null, return: e.out ? null : e.return,
-        missed, healthyG: p.row.g, healthyVa: p.va, asOf: e.asOf || null, source: e.source,
+        missed, toMiss, missedSoFar: Math.max(0, soFar.team - soFar.own),
+        healthyG: p.row.g, healthyVa: p.va, asOf: e.asOf || null, source: e.source,
       },
     };
   });

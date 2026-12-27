@@ -1,5 +1,4 @@
 import { normalizeName } from "../../lib/format";
-import { gamesMissed } from "../../lib/injuries";
 import { missShrink, updatePlayer } from "../../lib/in-season";
 import { lgaForSeason, valueAdd } from "../../scoring";
 
@@ -31,8 +30,8 @@ const loose = (n) => {
   return parts.length > 1 ? `${parts[0][0]} ${parts.slice(1).join(" ")}` : null;
 };
 
-export function withSeasonToDate(players, toDate, model, baked, season) {
-  const lga = lgaForSeason(baked.base);
+// Each player's season so far, in order (null without one), and the lines used.
+function matchLines(players, toDate) {
   const byName = new Map(), byLoose = new Map();
   for (const r of toDate.players) {
     byName.set(normalizeName(r.name), r);
@@ -40,13 +39,30 @@ export function withSeasonToDate(players, toDate, model, baked, season) {
     byLoose.set(k, byLoose.has(k) ? null : r);
   }
   const used = new Set();
-  const out = players.map((p) => {
+  const lines = players.map((p) => {
     let ytd = byName.get(normalizeName(p.name)) || null;
     if (!ytd && p.team) ytd = byLoose.get(`${p.team}|${loose(p.name)}`) || null;
     if (ytd && used.has(ytd)) ytd = null;
     if (ytd) used.add(ytd);
-    return place(p, ytd, toDate, model, baked, season, lga);
+    return ytd;
   });
+  return { lines, used };
+}
+
+// The games a player's team has played: his own, if he has more (a trade).
+const teamGames = (p, ytd, toDate) => Math.max(toDate.records[p.team || ytd?.team]?.g || 0, ytd?.g || 0);
+
+// Player → { team, own }, the games so far, for lib/injuries.js withInjuries.
+export function gamesSoFar(players, toDate) {
+  const { lines } = matchLines(players, toDate);
+  const by = new Map(players.map((p, i) => [p, { team: teamGames(p, lines[i], toDate), own: lines[i]?.g || 0 }]));
+  return (p) => by.get(p);
+}
+
+export function withSeasonToDate(players, toDate, model, baked) {
+  const lga = lgaForSeason(baked.base);
+  const { lines, used } = matchLines(players, toDate);
+  const out = players.map((p, i) => place(p, lines[i], toDate, model, baked, lga));
   // The rest of the league's minutes: players the projection has no line for.
   for (const r of toDate.players) {
     if (used.has(r) || r.mp < MIN_UNPROJECTED) continue;
@@ -64,16 +80,15 @@ export function withSeasonToDate(players, toDate, model, baked, season) {
       exp: null, dpm: null, unprojected: true, last: null,
       row: prior, va: valueAdd(prior, lga), mpg: mp / g,
     };
-    out.push(place(base, r, toDate, model, baked, season, lga, Math.round((g / played) * 82)));
+    out.push(place(base, r, toDate, model, baked, lga, Math.round((g / played) * 82)));
   }
   return out.filter((p) => p.row.g > 0);
 }
 
-function place(p, ytd, toDate, model, baked, season, lga, healthyG = p.injury?.healthyG ?? p.row.g) {
+function place(p, ytd, toDate, model, baked, lga, healthyG = p.injury?.healthyG ?? p.row.g) {
   const team = p.team || ytd?.team || null;
-  const played = Math.max(toDate.records[team]?.g || 0, ytd?.g || 0);
-  const inj = p.injury;
-  const outGames = inj ? (inj.out ? 82 : Math.max(0, gamesMissed(inj.return, season) - played)) : 0;
+  const played = teamGames(p, ytd, toDate);
+  const outGames = p.injury?.toMiss || 0;
   const u = updatePlayer({ prior: p.row, healthyG, ytd, team: { played }, outGames, ctx: baked.ctx }, model);
   const row = roundRow(u.row);
   const y = ytd ? pickRow(ytd) : null;

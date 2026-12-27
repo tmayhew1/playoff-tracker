@@ -646,7 +646,7 @@ function LeaderRow({ p, rank, maxAbs, lga, sim, isOpen, onToggle, activeTeam = n
             <span className="text-stone-400 mr-1 shrink-0" aria-hidden>{isOpen ? "▾" : "▸"}</span>
             {starter ? <span className="font-bold min-w-0"><Name name={p.name} className={nameClass} /></span> : <Name name={p.name} className={nameClass} />}
             {p.rookie && <span className="ml-1 shrink-0 text-[8px] font-bold uppercase tracking-wider px-1 border border-amber-400 text-amber-700 bg-amber-50">R</span>}
-            {p.injury && <span title={`${p.injury.injury} — out ${p.injury.missed} games`} className="ml-1 shrink-0 text-[8px] font-bold uppercase tracking-wider px-1 border border-red-300 text-red-700 bg-red-50">INJ</span>}
+            {p.injury && <span title={`${p.injury.injury} — ${injuryText(p.injury)}`} className="ml-1 shrink-0 text-[8px] font-bold uppercase tracking-wider px-1 border border-red-300 text-red-700 bg-red-50">INJ</span>}
           </span>
           <span className="w-6 text-right tabular-nums text-stone-500">{p.row.g}</span>
           <span className={`w-12 text-right tabular-nums ${withVaPlus ? "text-stone-600" : "font-bold"} ${p.vaShown < 0 ? "text-red-600" : withVaPlus ? "" : "text-stone-900"}`}>{fmt1(p.vaShown)}</span>
@@ -741,6 +741,14 @@ const HEALTHY_G = 65;
 const CONTEXT_LABEL = { min: "MIN", usg: "USG", ast: "AST", drb: "DRB", orb: "ORB" };
 const CONTEXT_LONG = { min: "minutes", usg: "shots & turnovers", ast: "assists", drb: "def. rebounds", orb: "off. rebounds" };
 
+// An injury in the games it still costs, which is what the estimate beside it
+// takes off. Once the return date has passed, the games missed so far.
+function injuryText(inj) {
+  if (inj.out) return "out for the season";
+  if (!inj.toMiss) return `missed ${inj.missedSoFar} G so far`;
+  return `OUT ~ ${inj.toMiss} G${inj.return ? ` · Ret. ${shortDate(inj.return)}` : ""}`;
+}
+
 function Cards({ p, sim, lga }) {
   const goToAward = useContext(AwardGo);
   const L = p.last, inj = p.injury;
@@ -817,8 +825,8 @@ function Cards({ p, sim, lga }) {
           {/* Last season's health, with the estimated games; an injury now joins
               it on the same card. A rookie's injury, with no last season, stands alone. */}
           {(() => {
-            const injText = inj && `assumes ${inj.missed} G missed${inj.return ? ` · Ret. ${shortDate(inj.return)}` : ""}`;
-            const injTitle = inj && `${inj.injury} — ${p.row.g} of a healthy ${inj.healthyG} games (${fmt1(inj.healthyVa)} VA)${inj.note ? ` · ${inj.note}` : ""}${inj.asOf ? ` (as of ${fmtDate(inj.asOf)})` : ""}`;
+            const injText = inj && injuryText(inj);
+            const injTitle = inj && `${inj.injury} — projected for ${inj.healthyG} games (${fmt1(inj.healthyVa)} VA) before the season if healthy${inj.note ? ` · ${inj.note}` : ""}${inj.asOf ? ` (as of ${fmtDate(inj.asOf)})` : ""}`;
             const health = p.rookie ? null
               : p.missedLast ? { tag: "Out ’26", cls: TAG.red, text: "from prior years", title: "Missed all of 2025-26 — projected from earlier seasons, with the drop full-season returners have historically shown" }
               : p.lostLast ? { tag: "Hurt ’26", cls: TAG.red, text: "assumes a healthy year", title: "Last season cut short by injury — minutes and games projected from the healthy seasons before it" }
