@@ -7,7 +7,7 @@ import { fmtNum, splitName, teamColor, teamInk, withAlpha } from "../lib/format"
 import { Name, TeamChip } from "./player-chips";
 import { SeasonTiles } from "./season-tiles";
 import { useSeasonLga, useVAMode } from "../lib/va-mode";
-import { allNbaTeams, mipOdds, posGroup, projectWins, simulateAwards, vaPlus } from "../lib/projection-model";
+import { allNbaTeams, mipBar, mipOdds, posGroup, projectWins, simulateAwards, vaPlus } from "../lib/projection-model";
 import { updateTeam } from "../lib/in-season";
 import { TEAM_CONF } from "../teams";
 import { scrollBehavior } from "../lib/motion";
@@ -112,8 +112,8 @@ function simAwards(data, players) {
   return { bySlug: Object.fromEntries(res.map((r) => [r.key, r])), res };
 }
 
-// What the preseason projection expected of a player, in VA per game — the
-// bar the MIP model measures them against. None for a rookie (nothing to
+// What the preseason projection expected of a player, in VA per game — half
+// of the bar the MIP model measures them against, beside their career best. None for a rookie (nothing to
 // improve on) or a player the projection never had (no preseason read).
 export function mipExpected(p) {
   if (p.rookie || p.unprojected || !p.preseason?.row?.g) return null;
@@ -122,12 +122,13 @@ export function mipExpected(p) {
 
 // Most Improved as the season stands (lib/projection-model.js mipOdds): each
 // returning player's VA/G in the games actually played against the VA/G the
-// preseason projection expected — not the in-season projection, and nothing
+// preseason projection expected or their best earlier season, whichever is
+// higher — not the in-season projection, and nothing
 // simulated. Null before opening night or without the Awards tab's fit.
 function mipNow(data, players) {
   const model = data.awardModels?.mip;
   if (!model || !data.inSeason) return null;
-  return mipOdds(players.map((p) => ({ key: p.slug, g: p.ytd?.g || 0, va: p.ytdVa || 0, e: mipExpected(p), rookie: !!p.rookie })), model);
+  return mipOdds(players.map((p) => ({ key: p.slug, g: p.ytd?.g || 0, va: p.ytdVa || 0, e: mipExpected(p), best: model.best?.[p.slug]?.[1] ?? null, rookie: !!p.rookie })), model);
 }
 
 // Projected standings (lib/projection-model.js projectWins): each roster's
@@ -242,7 +243,7 @@ export function LookAhead({ target = null, onTargetHandled = null }) {
       .filter((p) => !live || p.team)
       // MIP odds ride on the player, so the board, the row's cards and the
       // award boxes all read the one number (null: not a candidate).
-      .map((p) => ({ ...p, vaShown: valueAdd(p.row, lga), mip: lookAheadModel(data).mip?.get(p.slug) ?? null }))
+      .map((p) => ({ ...p, vaShown: valueAdd(p.row, lga), mip: lookAheadModel(data).mip?.get(p.slug) ?? null, best: data.awardModels?.mip?.best?.[p.slug] ?? null }))
       .sort((a, b) => b.vaShown - a.vaShown);
   }, [data, lga]);
   const offRoster = useMemo(() => (data?.rosters === "live"
@@ -475,7 +476,7 @@ const AWARD_SUBS = [["mvp", "MVP"], ["mip", "MIP"], ["roy", "ROY"], ["allnba", "
 const BOARD = {
   mvp: { title: "Most Valuable Player", col: "MVP%", odds: (r) => r.mvp, note: "The likeliest winners · 65-game rule applied" },
   mip: { title: "Most Improved", col: "MIP%", improvers: true,
-    note: "VA/G so far against the preseason projection, as the season stands · rookies excluded · half the leader’s games and above zero to count" },
+    note: "VA per game so far against the preseason projection or the player’s best earlier season, whichever is higher · rookies excluded · half the leader’s games and above zero to count" },
   roy: { title: "Rookie of the Year", col: "ROY%", odds: (r) => r.roy, rookies: true, minutes: true, note: "Every projected rookie · from VA+ and minutes per game" },
   allnba: { title: "All-NBA", col: "Odds", odds: (r) => r.allNba, note: "The fifteen likeliest, five a team · positionless, as voted since 2023-24 · 65-game rule applied" },
   allstar: { title: "All-Star", col: "Odds", odds: (r, split) => (split ? r.allStarConf : r.allStar), cut: ALL_STAR_PLACES,
@@ -547,6 +548,7 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, set
           {cfg.improvers
             ? <>
               <span className="w-11 text-right" title="Preseason projected VA per game">Pre/G</span>
+              <span className="w-11 text-right" title="VA per game in the player's best earlier season">Best/G</span>
               <span className="w-11 text-right" title="VA per game so far">Now/G</span>
             </>
             : <>
@@ -583,9 +585,15 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, usgAdj, sub, set
                       <span className="w-10 text-right tabular-nums font-bold text-stone-900">{pct(odds)}</span>
                       {cfg.improvers ? (() => {
                         const pre = mipExpected(p), now = p.ytd?.g ? p.ytdVa / p.ytd.g : null;
+                        const [bestSeason, best] = p.best || [], bar = mipBar(pre, best);
+                        // The higher of the two is the bar; the other steps back.
+                        const barCls = (v) => (v !== bar ? "text-stone-400" : v < 0 ? "text-red-600" : "text-stone-700");
                         return <>
-                          <span className={`w-11 text-right tabular-nums ${pre < 0 ? "text-red-600" : "text-stone-500"}`}>{fmtSigned(pre)}</span>
-                          <span className={`w-11 text-right tabular-nums ${now != null && now < 0 ? "text-red-600" : now != null && now > pre ? "text-emerald-700" : "text-stone-700"}`}>{now == null ? "–" : fmtSigned(now)}</span>
+                          <span className={`w-11 text-right tabular-nums ${barCls(pre)}`}>{fmtSigned(pre)}</span>
+                          <span className={`w-11 text-right tabular-nums leading-tight ${best == null ? "text-stone-400" : barCls(best)}`}>
+                            {best == null ? "–" : <>{fmtSigned(best)}<span className="block text-[8px] text-stone-400">{bestSeason}</span></>}
+                          </span>
+                          <span className={`w-11 text-right tabular-nums ${now != null && now < 0 ? "text-red-600" : now != null && now > bar ? "text-emerald-700" : "text-stone-700"}`}>{now == null ? "–" : fmtSigned(now)}</span>
                         </>;
                       })() : <>
                         <span className={`w-11 text-right tabular-nums ${vp < 0 ? "text-red-600" : "text-stone-700"}`}>{fmtInt(vp)}</span>
@@ -928,7 +936,7 @@ function Method({ data }) {
       <p><span className="font-semibold text-stone-800">The price.</span> The projected line is scored with the same Value Added formula as every other season here, against the {data.base} league.</p>
       <p><span className="font-semibold text-stone-800">The awards.</span> The same models as the Awards tab, run on the projected season. Each simulated season draws every player’s miss from the real misses this projection made in past seasons — per-game VA and games missed together — and then draws each ballot from the player’s VA+: MVP from a logit on VA+, fit on {data.awardModels ? "every winner since 1980-81" : `all ${m.seasons} winners since 1980-81 (on plain VA)`}, with the 65-game rule; All-NBA as the top fifteen of that ballot{data.awardModels ? <>; Rookie of the Year among the projected rookies from VA+ and minutes per game; and All-Star as the {ALL_STAR_PLACES} likeliest selections from a logit on VA+, each fit on the real picks</> : ""}.{data.awardModels?.mip
         ? data.inSeason
-          ? <> Most Improved is not simulated: it is the Awards tab’s model on the season as it stands — each returning player’s VA per game in the games actually played (plain VA, as that model was fit) against the VA per game the preseason projection gave them, as the ratio (so far + {data.awardModels.mip.floor}) / (preseason + {data.awardModels.mip.floor}), among players with at least half the games of the league’s leader so far and above zero VA. The in-season projection of the games still to come plays no part. Rookies are left out: there is no preseason line to improve on. Fit on every winner since 1985-86, with the projection made the summer before each season.</>
+          ? <> Most Improved is not simulated: it is the Awards tab’s model on the season as it stands — each returning player’s VA per game in the games actually played (plain VA, as that model was fit) against a bar, the higher of the VA per game the preseason projection gave them and the VA per game of their best earlier season (one with at least a quarter the games of that season’s leader), as the ratio (so far + {data.awardModels.mip.floor}) / (bar + {data.awardModels.mip.floor}), among players with at least half the games of the league’s leader so far and above zero VA. The in-season projection of the games still to come plays no part. Rookies are left out: there is no preseason line to improve on. Fit on every winner since 1985-86, with the projection made the summer before each season.</>
           : <> Most Improved opens once games have been played: it measures the season against this projection, so until then every player is exactly on it.</>
         : null}</p>
       <p><span className="font-semibold text-stone-800">Injuries.</span> A player already reported out is projected for the games left after the expected return: the projected availability applied to what remains of the schedule, at the same per-game line, so someone out until March keeps their rate but loses most of their total. The minutes they give up go to their teammates in the team context. Return dates come from {data.injuries === "live" ? "ESPN’s injury report, read live, and " : ""}reporting collected {data.injuriesAsOf ? `as of ${fmtDate(data.injuriesAsOf)}` : "before the season"} (the newer of the two wins), taking the middle of a reported range; day-to-day listings are left to the projected availability. A player out for the season is off the board and named under their team.</p>

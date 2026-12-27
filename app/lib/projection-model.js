@@ -485,14 +485,21 @@ export function simulateAwards(players, model, pool, { sims = 2000, seed = 2627,
   });
 }
 
+// The VA/G a player has to beat to have improved: what the summer projection
+// expected or their best earlier season, whichever is higher. The projection
+// reads three seasons back, so on its own it calls an older star's return to
+// form (Stephen Curry, 2026-27) a leap past anything he had done.
+export const mipBar = (expected, best) => (best == null ? expected : Math.max(expected, best));
+
 // Most Improved, as the season stands: the Awards tab's MIP model
 // (scripts/bake-awards.mjs, a conditional logit on
-// b·log((VA/G + c) / (expected VA/G + c))) on each player's games so far
-// against the VA/G their preseason projection expected — no simulation, and
-// nothing from the in-season projection of the games still to come.
+// b·log((VA/G + c) / (bar + c))) on each player's games so far against their
+// bar (mipBar) — no simulation, and nothing from the in-season projection of
+// the games still to come.
 //
-// `players` are { key, g, va, e, rookie? }: games and plain VA so far, and the
-// preseason VA/G (`e`, null for a player with no preseason line). Counted, as
+// `players` are { key, g, va, e, best?, rookie? }: games and plain VA so far,
+// the preseason VA/G (`e`, null for a player with no preseason line) and the
+// VA/G of their best earlier season (`best`, null for none). Counted, as
 // on the board: not a rookie, at least half the games of the league's leader
 // so far, and above zero VA. Returns key -> P(MIP): 0 for a candidate who
 // doesn't count yet, and no entry for a rookie or a player without `e`.
@@ -503,7 +510,7 @@ export function mipOdds(players, { beta, floor }) {
     if (p.rookie || p.e == null) continue;
     out.set(p.key, 0);
     if (!(p.g > 0) || p.g < maxG / 2 || !(p.va > 0)) continue;
-    score.push([p.key, beta * Math.log(Math.max(0.05, p.va / p.g + floor) / Math.max(0.05, p.e + floor))]);
+    score.push([p.key, beta * Math.log(Math.max(0.05, p.va / p.g + floor) / Math.max(0.05, mipBar(p.e, p.best) + floor))]);
   }
   if (!score.length) return out;
   const m = Math.max(...score.map(([, u]) => u));

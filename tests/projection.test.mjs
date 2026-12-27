@@ -146,6 +146,21 @@ test("MIP reads only the games played against the preseason bar, never a rookie"
   assert.ok(Math.abs(odds.get("leap") - 1 / (1 + Math.exp(u(50, 10, 5) - u(80, 10, 2)))) < 1e-12);
 });
 
+test("a return to an old peak is not improvement: MIP's bar is the career best when that is higher", () => {
+  const mip = { beta: 22, floor: 20 };
+  const players = [
+    // Projected at 11, at 21 so far, once a 30: back toward an old peak.
+    { key: "vet", g: 20, va: 420, e: 11, best: 30 },
+    // Projected at 10, at 17 so far, never better than 9: the improver.
+    { key: "young", g: 20, va: 340, e: 10, best: 9 },
+  ];
+  const odds = mipOdds(players, mip);
+  assert.ok(odds.get("young") > 0.95, `young ${odds.get("young")}`);
+  // Without the career best the order flips.
+  const blind = mipOdds(players.map((p) => ({ ...p, best: null })), mip);
+  assert.ok(blind.get("vet") > blind.get("young"));
+});
+
 test("the range can be reported on another baseline than the ballot", () => {
   const pool = [[[0, 1]], [[0, 1]], [[0, 1]], [[0, 1]]];
   const [r] = simulateAwards([{ key: "a", g: 70, va: 700, rangeVa: 560, mpg: 34 }], PROJ.mvp.model, pool, { sims: 20 });
