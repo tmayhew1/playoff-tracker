@@ -11,8 +11,7 @@ import { lgaForSeason, valueAdd } from "../../scoring";
 //
 // Each player comes back with the season line (`row`, games played plus games
 // left), its VA, and what it was built from: `ytd` and `ytdVa` (the season so
-// far, on the projection's own baseline so it adds to the rest), `playedVa`
-// (the same games against this season's league, as Season Leaders scores them), `rest` and `restVa` (the games left), `preseason` (the line before any
+// far), `rest` and `restVa` (the games left), `preseason` (the line before any
 // game was played — the standings' prior reads it), `maxRest` (the games the
 // schedule and a known injury leave), `shrink` (how much of a preseason
 // miss is still ahead, for the simulation), and `picks` (the games that count
@@ -67,10 +66,10 @@ export function gamesSoFar(players, toDate) {
 // What a player's season holds up to the All-Star picks (lib/awards.js
 // ALL_STAR_PICKS): his team's games so far and his own, nothing projected. Once
 // the date has passed, only the games through it, with that line as `row`.
-function picksWindow(ytd, playedVa, team, played, toDate, lga) {
+function picksWindow(ytd, ytdVa, team, played, toDate, lga) {
   const at = ALL_STAR_PICKS[toDate.season];
   if (!at) return null;
-  if (toDate.through <= at.through) return { teamGames: played, g: ytd?.g || 0, mp: ytd?.mp || 0, va: playedVa };
+  if (toDate.through <= at.through) return { teamGames: played, g: ytd?.g || 0, mp: ytd?.mp || 0, va: ytdVa };
   const cut = linesAtPicks(toDate, at.through);
   const y = ytd ? cut.players.get(normalizeName(ytd.name)) : null;
   return { teamGames: Math.max(cut.records[y?.team || team]?.g || at.teamGames, y?.g || 0), g: y?.g || 0, mp: y?.mp || 0, va: y ? r1(valueAdd(pickRow(y), lga)) : 0, row: y ? pickRow(y) : null };
@@ -89,7 +88,9 @@ function linesAtPicks(toDate, through) {
 // `defs` is data/def-ratings.json: this season's D Ratings price the defense
 // in the games already played (`ytdDva`, the same number Explore's VA+ shows).
 export function withSeasonToDate(players, toDate, model, baked, defs = null) {
-  const lga = lgaForSeason(baked.base);
+  // Scored against this season's league, as Season Leaders is; the preseason
+  // line keeps its own (the last season played, the one it was projected in).
+  const lga = lgaForSeason(toDate.season), lgaPre = lgaForSeason(baked.base);
   const { lines, used } = matchLines(players, toDate);
   const out = players.map((p, i) => place(p, lines[i], toDate, model, baked, lga, defs));
   // The rest of the league's minutes: players the projection has no line for.
@@ -107,7 +108,7 @@ export function withSeasonToDate(players, toDate, model, baked, defs = null) {
     const base = {
       slug: r.slug || `x-${normalizeName(r.name).replace(/ /g, "-")}`, name: r.name, team: r.team, pos: r.pos || null,
       exp: null, dpm: null, unprojected: true, last: null,
-      row: prior, va: valueAdd(prior, lga), mpg: mp / g,
+      row: prior, va: valueAdd(prior, lgaPre), mpg: mp / g,
     };
     out.push(place(base, r, toDate, model, baked, lga, defs, Math.round((g / played) * 82)));
   }
@@ -122,19 +123,18 @@ function place(p, ytd, toDate, model, baked, lga, defs, healthyG = p.injury?.hea
   const row = roundRow(u.row);
   const y = ytd ? pickRow(ytd) : null;
   const ytdVa = y ? r1(valueAdd(y, lga)) : 0;
-  const own = lgaForSeason(toDate.season), playedVa = y ? r1(valueAdd(y, own)) : 0;
   // Null without a rating this season: the projected defense stands in.
   const slug = ytd?.slug || p.slug;
-  const d = y && defs && slug ? defVAInfo({ ...y, slug, team: ytd.team }, y.mp, own, defs, toDate.season, "rs")?.dva : null;
+  const d = y && defs && slug ? defVAInfo({ ...y, slug, team: ytd.team }, y.mp, lga, defs, toDate.season, "rs")?.dva : null;
   return {
     ...p,
     team,
     preseason: { row: p.row, va: p.va },
     contextVa: p.soloVa != null ? r1(p.va - p.soloVa) : null,
-    ytd: y, ytdVa, playedVa, ytdDva: d == null ? null : r1(d),
+    ytd: y, ytdVa, ytdDva: d == null ? null : r1(d),
     rest: roundRow(u.rest), restVa: u.restG > 0 ? r1(valueAdd(u.rest, lga)) : 0,
     maxRest: Math.max(0, 82 - played - outGames),
-    picks: picksWindow(ytd, playedVa, team, played, toDate, own),
+    picks: picksWindow(ytd, ytdVa, team, played, toDate, lga),
     shrink: Math.round(missShrink(ytd?.mp, model) * 1000) / 1000,
     row, va: r1(valueAdd(u.row, lga)),
     mpg: row.g > 0 ? r1(row.mp / row.g) : r1(u.mpg),

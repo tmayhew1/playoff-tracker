@@ -536,7 +536,7 @@ test("the All-Star window stops at the picks, and closes once they're made", asy
   assert.deepEqual([after.g, after.teamGames, after.mp, after.row.g], [2, 2, 60, 2]);
 });
 
-test("the games already played are scored against this season's league, as on Season Leaders", async () => {
+test("the season in progress is scored against this season's league, as on Season Leaders", async () => {
   const { withSeasonToDate } = await import("../app/api/_lib/in-season.js");
   const { lgaForSeason, valueAdd } = await import("../app/scoring.js");
   const model = JSON.parse(fs.readFileSync(new URL("../app/data/in-season-model.json", import.meta.url)));
@@ -546,7 +546,11 @@ test("the games already played are scored against this season's league, as on Se
   const p = withSeasonToDate([{ ...star, team: "BOS" }], toDate, model, PROJ)[0];
   const own = valueAdd(y, lgaForSeason("2026-27"));
   assert.ok(Math.abs(own - valueAdd(y, lgaForSeason(PROJ.base))) > 1, "the two leagues price him differently");
-  assert.ok(Math.abs(p.playedVa - own) <= 0.051 && Math.abs(p.picks.va - own) <= 0.051);
+  assert.ok(Math.abs(p.ytdVa - own) <= 0.051 && Math.abs(p.picks.va - own) <= 0.051);
+  // The projected season too, so it's the games played plus the games left.
+  // The preseason line keeps the league it was projected in.
+  assert.ok(Math.abs(p.va - (p.ytdVa + p.restVa)) < 3, `${p.va} vs ${p.ytdVa} + ${p.restVa}`);
+  assert.equal(p.preseason.va, star.va);
 });
 
 test("the games already played carry this season's defense", async () => {
