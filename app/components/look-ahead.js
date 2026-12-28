@@ -510,7 +510,7 @@ const BOARD = {
     note: "VA per game so far against the preseason projection or the player’s best earlier season, whichever is higher · rookies excluded · half the leader’s games and above zero to count" },
   roy: { title: "Rookie of the Year", col: "ROY%", odds: (r) => r.roy, rookies: true, note: "Every projected rookie · from VA+ and minutes per game" },
   allnba: { title: "All-NBA", col: "Odds", odds: (r) => r.allNba, byVaPlus: true,
-    note: "In order of projected VA+ per game, among players who can still reach 65 games · odds are the chance of making any of the three teams, health included" },
+    note: "Teams go by projected VA+ per game, among players who can still reach 65 games · odds are the chance of making any of the three teams, health included" },
   allstar: { title: "All-Star", col: "Odds", odds: (r, split) => (split ? r.allStarConf : r.allStar), cut: ALL_STAR_PLACES,
     note: (split, soFar) => `Chance of a selection, from VA+ in ${soFar ? "this season’s finished games, a missed game counting as zero" : "the games projected"} · ${split ? `${ALL_STAR_PLACES / 2} West, ${ALL_STAR_PLACES / 2} East` : `${ALL_STAR_PLACES} places, either conference`}` },
 };
@@ -525,6 +525,7 @@ function AwardsBoard({ awards, pBySlug, lga, lgaPre, hasModels, hasMip, pool, us
   const arm = usePlayerArm();
   // All-Star: 12 a conference, as the roster is picked, or the 24 likeliest league-wide.
   const split = useAllStarSplit();
+  const [sort, setSort] = useState({ board: null, key: null });
   const subs = (hasModels ? AWARD_SUBS : AWARD_SUBS.filter(([k]) => k === "mvp" || k === "allnba")).filter(([k]) => k !== "mip" || hasMip);
   // A board the payload can't fill (MIP before opening night) falls back to MVP.
   const cur = subs.some(([k]) => k === sub) ? sub : "mvp";
@@ -547,7 +548,24 @@ function AwardsBoard({ awards, pBySlug, lga, lgaPre, hasModels, hasMip, pool, us
     ? allNbaOrder(entries.map((e) => ({ ...e, vpg: vpOf(e.p) / e.p.row.g, canQualify: canStillQualify(e.p) })))
     : [...entries].sort((a, b) => b.odds - a.odds || vpOf(b.p) - vpOf(a.p));
   const bySplit = cur === "allstar" && split;
-  const groups = cfg.byVaPlus
+  // Every number column sorts, high to low; `value` is what it sorts on. The
+  // pick belongs to the board it was made on, so each board opens in its own order.
+  const mipNowOf = (p) => (p.ytd?.g ? p.ytdVa / p.ytd.g : null);
+  const cols = [
+    { key: "odds", label: cfg.col, width: "w-10", title: "Chance of the award", value: (e) => e.odds },
+    ...(cfg.improvers ? [
+      { key: "proj", label: "Proj", width: "w-11", title: "Preseason projected VA per game", value: (e) => mipExpected(e.p) },
+      { key: "best", label: "Best", width: "w-11", title: "VA per game in the player's best earlier season", value: (e) => e.p.best?.[1] },
+      { key: "va", label: "VA", width: "w-11", title: "VA per game so far", value: (e) => mipNowOf(e.p) },
+    ] : [
+      { key: "va", label: soFar ? "VA+" : "Proj VA+", width: vaCol, title: soFar ? "VA+ per game so far" : "Projected VA+ per game", value: (e) => (gOf(e.p) ? vpOf(e.p) / gOf(e.p) : null) },
+      { key: "g", label: soFar ? "G" : "Proj G", width: "w-11", title: soFar ? "Games played so far" : "Projected games", value: (e) => gOf(e.p) },
+    ]),
+  ];
+  const ownSort = cfg.byVaPlus ? "va" : "odds";
+  const sortKey = sort.board === cur && cols.some((c) => c.key === sort.key) ? sort.key : ownSort;
+  const strong = (k) => (sortKey === k ? "font-bold" : "");
+  const ownGroups = cfg.byVaPlus
     ? [["First Team", 0, 5], ["Second Team", 5, 10], ["Third Team", 10, 15], ["Honorable Mentions", 15, BOARD_SHOWN]]
       .map(([head, from, to]) => ({ head, rows: ranked.slice(from, to) }))
     : bySplit
@@ -556,6 +574,14 @@ function AwardsBoard({ awards, pBySlug, lga, lgaPre, hasModels, hasMip, pool, us
       rows: ranked.filter((e) => TEAM_CONF[e.p.team] === c).slice(0, BOARD_SHOWN / 2),
     }))
     : [{ rows: ranked.slice(0, BOARD_SHOWN), cut: cfg.cut }];
+  // Sorted by another column, the same players in one list: the All-NBA teams
+  // and the All-Star cut line only mean something in the board's own order.
+  // The conferences stay apart.
+  const sortValue = (e) => cols.find((c) => c.key === sortKey).value(e) ?? -Infinity;
+  const resort = (rows) => [...rows].sort((a, b) => { const x = sortValue(a), y = sortValue(b); return x === y ? 0 : y > x ? 1 : -1; });
+  const groups = sortKey === ownSort ? ownGroups
+    : bySplit ? ownGroups.map((g) => ({ ...g, cut: null, rows: resort(g.rows) }))
+    : [{ rows: resort(ownGroups.flatMap((g) => g.rows)) }];
   const max = Math.max(1e-9, ...groups.flatMap((g) => g.rows.map((e) => e.odds)));
   const subCls = (active) =>
     `text-[10px] font-bold uppercase tracking-wider px-0.5 py-2 border whitespace-nowrap ${active ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-600 border-stone-300 hover:bg-stone-50"}`;
@@ -570,7 +596,7 @@ function AwardsBoard({ awards, pBySlug, lga, lgaPre, hasModels, hasMip, pool, us
       <div className="border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
           <div className="subhead">{cfg.title} · {LOOK_AHEAD_SEASON}</div>
-          <div className="text-[9px] italic text-stone-400 mt-0.5">{typeof cfg.note === "function" ? cfg.note(split, soFar) : cfg.note}{cfg.improvers ? "" : cur === "allstar" ? " · VA+ per game" : ` · share of ${fmtNum(SIMS)} simulated seasons${cfg.byVaPlus ? "" : " · VA+ per game"}`}{usgAdj ? " · priced on LG AVG" : ""} · tap a player for the {soFar ? "season so far" : cfg.improvers ? "preseason line" : "projected line"}</div>
+          <div className="text-[9px] italic text-stone-400 mt-0.5">{typeof cfg.note === "function" ? cfg.note(split, soFar) : cfg.note}{cfg.improvers ? "" : cur === "allstar" ? " · VA+ per game" : ` · share of ${fmtNum(SIMS)} simulated seasons${cfg.byVaPlus ? "" : " · VA+ per game"}`}{usgAdj ? " · priced on LG AVG" : ""} · tap a column to sort by it, or a player for the {soFar ? "season so far" : cfg.improvers ? "preseason line" : "projected line"}</div>
           {cur === "allstar" && (
             <div className="mt-1.5 flex border border-stone-300" role="group" aria-label="All-Star places">
               {[[true, `${ALL_STAR_PLACES / 2} West / ${ALL_STAR_PLACES / 2} East`], [false, `${ALL_STAR_PLACES} Total`]].map(([v, label]) => (
@@ -584,17 +610,11 @@ function AwardsBoard({ awards, pBySlug, lga, lgaPre, hasModels, hasMip, pool, us
           <span className="w-5 sm:w-6 text-right">#</span>
           <span className="w-8 sm:w-10">Team</span>
           {arm.header("flex-1")}
-          <span className={`w-10 text-right ${cfg.byVaPlus ? "" : "text-stone-900 font-semibold"}`}>{cfg.col}{cfg.byVaPlus ? "" : " ▾"}</span>
-          {cfg.improvers
-            ? <>
-              <span className="w-11 text-right" title="Preseason projected VA per game">Proj</span>
-              <span className="w-11 text-right" title="VA per game in the player's best earlier season">Best</span>
-              <span className="w-11 text-right" title="VA per game so far">VA</span>
-            </>
-            : <>
-              <span className={`${vaCol} text-right whitespace-nowrap ${cfg.byVaPlus ? "text-stone-900 font-semibold" : ""}`} title={soFar ? "VA+ per game so far" : "Projected VA+ per game"}>{soFar ? "VA+" : "Proj VA+"}{cfg.byVaPlus ? " ▾" : ""}</span>
-              <span className="w-11 text-right" title={soFar ? "Games played so far" : "Projected games"}>{soFar ? "G" : "Proj G"}</span>
-            </>}
+          {cols.map((c) => (
+            <button key={c.key} type="button" title={c.title} aria-label={`Sort by ${c.label}`} aria-pressed={sortKey === c.key}
+              onClick={() => { setSort({ board: cur, key: c.key }); setOpen(null); }}
+              className={`${c.width} -my-1 py-1 text-right uppercase tracking-wider whitespace-nowrap ${sortKey === c.key ? "text-stone-900 font-semibold" : "hover:text-stone-600"}`}>{c.label}{sortKey === c.key ? "\u00A0▾" : ""}</button>
+          ))}
         </div>
         {groups.map((g, gi) => (
           <div key={gi} className={gi ? "border-t border-dashed border-stone-300" : ""}>
@@ -622,22 +642,22 @@ function AwardsBoard({ awards, pBySlug, lga, lgaPre, hasModels, hasMip, pool, us
                         <Name name={p.name} className={arm.nameClass({ name: p.name, slug: p.slug || null })} />
                         {p.injury && <span className="ml-1 shrink-0 text-[8px] font-bold uppercase tracking-wider px-1 border border-red-300 text-red-700 bg-red-50">INJ</span>}
                       </span>
-                      <span className={`w-10 text-right tabular-nums ${cfg.byVaPlus ? "text-stone-700" : "font-bold text-stone-900"}`}>{pct(odds)}</span>
+                      <span className={`w-10 text-right tabular-nums ${sortKey === "odds" ? "font-bold text-stone-900" : "text-stone-700"}`}>{pct(odds)}</span>
                       {cfg.improvers ? (() => {
-                        const pre = mipExpected(p), now = p.ytd?.g ? p.ytdVa / p.ytd.g : null;
+                        const pre = mipExpected(p), now = mipNowOf(p);
                         const [bestSeason, best] = p.best || [], bar = mipBar(pre, best);
                         // The higher of the two is the bar; the other steps back.
                         const barCls = (v) => (v !== bar ? "text-stone-400" : v < 0 ? "text-red-600" : "text-stone-700");
                         return <>
-                          <span className={`w-11 text-right tabular-nums ${barCls(pre)}`}>{fmtSigned(pre)}</span>
-                          <span className={`w-11 text-right tabular-nums leading-tight ${best == null ? "text-stone-400" : barCls(best)}`}>
+                          <span className={`w-11 text-right tabular-nums ${strong("proj")} ${barCls(pre)}`}>{fmtSigned(pre)}</span>
+                          <span className={`w-11 text-right tabular-nums leading-tight ${strong("best")} ${best == null ? "text-stone-400" : barCls(best)}`}>
                             {best == null ? "–" : <>{fmtSigned(best)}<span className="block text-[8px] text-stone-400">{bestSeason}</span></>}
                           </span>
-                          <span className={`w-11 text-right tabular-nums ${now != null && now < 0 ? "text-red-600" : now != null && now > bar ? "text-emerald-700" : "text-stone-700"}`}>{now == null ? "–" : fmtSigned(now)}</span>
+                          <span className={`w-11 text-right tabular-nums ${strong("va")} ${now != null && now < 0 ? "text-red-600" : now != null && now > bar ? "text-emerald-700" : "text-stone-700"}`}>{now == null ? "–" : fmtSigned(now)}</span>
                         </>;
                       })() : <>
-                        <span className={`${vaCol} text-right tabular-nums ${cfg.byVaPlus ? "font-bold" : ""} ${vp < 0 ? "text-red-600" : cfg.byVaPlus ? "text-stone-900" : "text-stone-700"}`}>{gOf(p) ? fmtSigned(vp / gOf(p)) : "–"}</span>
-                        <span className="w-11 text-right tabular-nums text-stone-500">{gOf(p)}</span>
+                        <span className={`${vaCol} text-right tabular-nums ${strong("va")} ${vp < 0 ? "text-red-600" : sortKey === "va" ? "text-stone-900" : "text-stone-700"}`}>{gOf(p) ? fmtSigned(vp / gOf(p)) : "–"}</span>
+                        <span className={`w-11 text-right tabular-nums ${sortKey === "g" ? "font-bold text-stone-900" : "text-stone-500"}`}>{gOf(p)}</span>
                       </>}
                     </div>
                   </div>
