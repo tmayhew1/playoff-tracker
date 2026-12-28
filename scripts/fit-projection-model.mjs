@@ -934,5 +934,5 @@ console.log("mvp", mvp);
 console.log("pool sizes", pool.map((p) => p.length));
 console.log("top projected (pooled, baked teams)", [...preview].sort((a, b) => b.va - a.va).slice(0, 15).map((p) => `${p.name} ${p.team} ${p.va.toFixed(0)} (${p.g}g)`));
 console.log("mvp odds", sim.filter((r) => r.mvp > 0.01).sort((a, b) => b.mvp - a.mvp).map((r) => `${bySlug[r.key].name} ${(r.mvp * 100).toFixed(1)}%`));
-console.log("all-nba", allNbaTeams(sim).map((t) => t.map((r) => `${bySlug[r.key].name} ${(r.allNba * 100).toFixed(0)}%`)));
+console.log("all-nba", allNbaTeams(preview.map((p, i) => ({ name: p.name, vpg: p.va / p.g, canQualify: true, odds: sim[i].allNba }))).map((t) => t.map((r) => `${r.name} ${(r.odds * 100).toFixed(0)}%`)));
 console.log(`wrote ${path.relative(ROOT, OUT)} (${(fs.statSync(OUT).size / 1024).toFixed(0)} KB)`);
