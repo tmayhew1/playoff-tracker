@@ -13,6 +13,7 @@ import { ALL_STAR_PICKS } from "../lib/awards";
 import { TEAM_CONF } from "../teams";
 import { scrollBehavior } from "../lib/motion";
 import { usePlayerArm } from "../lib/player-nav";
+import { setAllStarSplit, useAllStarSplit } from "../lib/award-nav";
 
 // The 2026-27 Look Ahead, Explore's projected season (lib/projection-model.js
 // for the model, scripts/fit-projection-model.mjs for the fit, and
@@ -154,7 +155,7 @@ export function mipExpected(p) {
 function mipNow(data, players) {
   const model = data.awardModels?.mip;
   if (!model || !data.inSeason) return null;
-  return mipOdds(players.map((p) => ({ key: p.slug, g: p.ytd?.g || 0, va: p.ytdVa || 0, e: mipExpected(p), best: model.best?.[p.slug]?.[1] ?? null, rookie: !!p.rookie })), model);
+  return mipOdds(players.map((p) => ({ key: p.slug, g: p.ytd?.g || 0, va: p.playedVa || 0, e: mipExpected(p), best: model.best?.[p.slug]?.[1] ?? null, rookie: !!p.rookie })), model);
 }
 
 // Projected standings (lib/projection-model.js projectWins): each roster's
@@ -195,7 +196,8 @@ function byNow(a, b) {
 // Every projected player's simulated odds, for the award boxes on a 2026-27
 // player card (award-boxes.js, which loads this chunk only when one opens).
 // A player outside the simulated field is at zero; a rookie also has ROY. The
-// All-Star odds are the board's default view, 12 a conference.
+// All-Star odds come both ways the board shows them (lib/award-nav.js
+// useAllStarSplit): `allstar` 12 a conference, `allstarAll` 24 league-wide.
 let _odds = null;
 export function lookAheadOdds() {
   return (_odds ||= fetchBakedJson("/api/projections").then((data) => {
@@ -203,7 +205,7 @@ export function lookAheadOdds() {
     return Object.fromEntries(data.players.map((p) => {
       const r = bySlug[p.slug];
       const mip = mipBy?.get(p.slug) ?? null;
-      return [p.slug, { mvp: r?.mvp || 0, mip, roy: p.rookie ? r?.roy || 0 : null, allnba: r?.allNba || 0, allstar: r?.allStarConf || 0, simulated: !!r }];
+      return [p.slug, { mvp: r?.mvp || 0, mip, roy: p.rookie ? r?.roy || 0 : null, allnba: r?.allNba || 0, allstar: r?.allStarConf || 0, allstarAll: r?.allStar || 0, simulated: !!r }];
     }));
   }).catch((e) => { _odds = null; throw e; }));
 }
@@ -507,7 +509,7 @@ const BOARD = {
   roy: { title: "Rookie of the Year", col: "ROY%", odds: (r) => r.roy, rookies: true, note: "Every projected rookie · from VA+ and minutes per game" },
   allnba: { title: "All-NBA", col: "Odds", odds: (r) => r.allNba, note: "The fifteen likeliest, five a team · positionless, as voted since 2023-24 · 65-game rule applied" },
   allstar: { title: "All-Star", col: "Odds", odds: (r, split) => (split ? r.allStarConf : r.allStar), cut: ALL_STAR_PLACES,
-    note: (split, soFar) => `Chance of a selection, from VA+ in the games ${soFar ? "played so far, nothing projected" : "projected"} · ${split ? `${ALL_STAR_PLACES / 2} West, ${ALL_STAR_PLACES / 2} East` : `${ALL_STAR_PLACES} places, either conference`}` },
+    note: (split, soFar) => `Chance of a selection, from VA+ in ${soFar ? "this season’s finished games, a missed game counting as zero" : "the games projected"} · ${split ? `${ALL_STAR_PLACES / 2} West, ${ALL_STAR_PLACES / 2} East` : `${ALL_STAR_PLACES} places, either conference`}` },
 };
 const BOARD_SHOWN = 30;
 const fmtSigned = (x) => (Number.isFinite(x) ? `${x < 0 ? "−" : ""}${fmtNum(Math.abs(x), 1)}` : "–");
@@ -516,7 +518,7 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, pool, usgAdj, su
   // Tap Player, then a name, to open that player's season so far in By Player.
   const arm = usePlayerArm();
   // All-Star: 12 a conference, as the roster is picked, or the 24 likeliest league-wide.
-  const [split, setSplit] = useState(true);
+  const split = useAllStarSplit();
   const subs = (hasModels ? AWARD_SUBS : AWARD_SUBS.filter(([k]) => k === "mvp" || k === "allnba")).filter(([k]) => k !== "mip" || hasMip);
   // A board the payload can't fill (MIP before opening night) falls back to MVP.
   const cur = subs.some(([k]) => k === sub) ? sub : "mvp";
@@ -564,7 +566,7 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, pool, usgAdj, su
           {cur === "allstar" && (
             <div className="mt-1.5 flex border border-stone-300" role="group" aria-label="All-Star places">
               {[[true, `${ALL_STAR_PLACES / 2} West / ${ALL_STAR_PLACES / 2} East`], [false, `${ALL_STAR_PLACES} Total`]].map(([v, label]) => (
-                <button key={label} type="button" aria-pressed={split === v} onClick={() => { setSplit(v); setOpen(null); }}
+                <button key={label} type="button" aria-pressed={split === v} onClick={() => { setAllStarSplit(v); setOpen(null); }}
                   className={`flex-1 text-[9px] font-bold uppercase tracking-wider px-2 py-1 ${split === v ? "bg-stone-900 text-white" : "bg-white text-stone-600 hover:bg-stone-50"}`}>{label}</button>
               ))}
             </div>
@@ -614,7 +616,7 @@ function AwardsBoard({ awards, pBySlug, lga, hasModels, hasMip, pool, usgAdj, su
                       </span>
                       <span className="w-10 text-right tabular-nums font-bold text-stone-900">{pct(odds)}</span>
                       {cfg.improvers ? (() => {
-                        const pre = mipExpected(p), now = p.ytd?.g ? p.ytdVa / p.ytd.g : null;
+                        const pre = mipExpected(p), now = p.ytd?.g ? p.playedVa / p.ytd.g : null;
                         const [bestSeason, best] = p.best || [], bar = mipBar(pre, best);
                         // The higher of the two is the bar; the other steps back.
                         const barCls = (v) => (v !== bar ? "text-stone-400" : v < 0 ? "text-red-600" : "text-stone-700");
@@ -715,16 +717,17 @@ function PreseasonLine({ p, sim, lga, pool }) {
 // The All-Star board's expanded row: the same card on the games the odds read,
 // with the projection, its range and its team context left off.
 function SoFarLine({ p, sim, lga, allStar }) {
+  const own = useSeasonLga(LOOK_AHEAD_SEASON);
   const row = p.picks?.row || p.ytd;
   if (!(row?.g > 0)) return <ProjectedLine p={p} sim={sim} lga={lga} allStar={allStar} />;
-  const view = { ...p, row, va: p.picks.va, vaShown: valueAdd(row, lga), dpm: playedDpm(p), ytd: null, rest: null, pool: null, solo: null };
-  return <ProjectedLine p={view} sim={{ ...sim, hist: null }} lga={lga} allStar={allStar} soFar label={`’27 so far · ${row.g} G`} />;
+  const view = { ...p, row, va: p.picks.va, vaShown: valueAdd(row, own), dpm: playedDpm(p), ytd: null, rest: null, pool: null, solo: null };
+  return <ProjectedLine p={view} sim={{ ...sim, hist: null }} lga={own} allStar={allStar} soFar label={`’27 so far · ${row.g} G`} />;
 }
 
 // The expanded row: the projected per-game line beside the season it grew
 // from, and the 80% range of the simulated VA.
 // `allStar` is the All-Star board's own odds, so the card under a row matches
-// the row whichever way the 24 places are split; elsewhere it is 12 a conference.
+// the row; elsewhere it follows the board's 12 / 12 or 24 choice.
 function ProjectedLine({ p, sim, lga, allStar = null, soFar = false, label = "’27 proj" }) {
   const L = p.last;
   const line = (r, g) => [
@@ -751,7 +754,7 @@ function ProjectedLine({ p, sim, lga, allStar = null, soFar = false, label = "�
             </tr>
             {ytd && (
               <tr className="text-stone-700">
-                <td className="text-left pr-1 whitespace-nowrap" title={`${p.ytd.g} games so far, ${fmt1(p.ytdVa)} VA`}>’27 so far · {p.ytd.g} G</td>
+                <td className="text-left pr-1 whitespace-nowrap" title={`${p.ytd.g} games so far, ${fmt1(p.playedVa)} VA`}>’27 so far · {p.ytd.g} G</td>
                 {ytd.map(([k, v]) => <td key={k} className="text-right px-1">{fmt1(v)}</td>)}
               </tr>
             )}
@@ -813,6 +816,7 @@ function injuryText(inj) {
 }
 
 function Cards({ p, sim, lga, allStar = null, soFar = false }) {
+  const split = useAllStarSplit();
   const goToAward = useContext(AwardGo);
   const L = p.last, inj = p.injury;
   // What sharing a roster did: every pooled resource, biggest move first, and
@@ -854,7 +858,7 @@ function Cards({ p, sim, lga, allStar = null, soFar = false }) {
       ) : def != null && <Defense def={def} g={g} vpTot={vpTot} rookie={dv == null} />}
       {sim?.hist && <Spread sim={sim} g={g} tc={tc} />}
       {(sim || p.mip > 0) && (() => {
-        const odds = [["MVP", sim?.mvp], ["MIP", p.mip], ["ROY", p.rookie ? sim?.roy : 0], ["All-NBA", sim?.allNba], ["All-Star", allStar ?? sim?.allStarConf]].filter(([, x]) => x > 0.005);
+        const odds = [["MVP", sim?.mvp], ["MIP", p.mip], ["ROY", p.rookie ? sim?.roy : 0], ["All-NBA", sim?.allNba], ["All-Star", allStar ?? (split ? sim?.allStarConf : sim?.allStar)]].filter(([, x]) => x > 0.005);
         return odds.length > 0 && (
           // One quiet strip: each award a muted label over its odds, split by
           // hairlines — a tap still opens that award's board.

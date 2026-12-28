@@ -536,6 +536,19 @@ test("the All-Star window stops at the picks, and closes once they're made", asy
   assert.deepEqual([after.g, after.teamGames, after.mp, after.row.g], [2, 2, 60, 2]);
 });
 
+test("the games already played are scored against this season's league, as on Season Leaders", async () => {
+  const { withSeasonToDate } = await import("../app/api/_lib/in-season.js");
+  const { lgaForSeason, valueAdd } = await import("../app/scoring.js");
+  const model = JSON.parse(fs.readFileSync(new URL("../app/data/in-season-model.json", import.meta.url)));
+  const star = PROJ.players[0];
+  const y = { g: 25, mp: 900, pts: 627, ast: 130, stl: 25, blk: 5, tov: 82, drb: 85, orb: 18, fgm: 206, fga: 438, tpm: 60, tpa: 166, ftm: 155, fta: 175 };
+  const toDate = { season: "2026-27", through: "2026-12-26", games: [], players: [{ ...y, name: star.name, slug: star.slug, team: "BOS" }], records: { BOS: { g: 31 } } };
+  const p = withSeasonToDate([{ ...star, team: "BOS" }], toDate, model, PROJ)[0];
+  const own = valueAdd(y, lgaForSeason("2026-27"));
+  assert.ok(Math.abs(own - valueAdd(y, lgaForSeason(PROJ.base))) > 1, "the two leagues price him differently");
+  assert.ok(Math.abs(p.playedVa - own) <= 0.051 && Math.abs(p.picks.va - own) <= 0.051);
+});
+
 test("the games already played carry this season's defense", async () => {
   const { withSeasonToDate } = await import("../app/api/_lib/in-season.js");
   const { defVAInfo } = await import("../app/lib/defense-math.js");
