@@ -538,6 +538,8 @@ function AwardsBoard({ awards, pBySlug, lga, lgaPre, hasModels, hasMip, pool, us
   // so far, where the other boards show the projected season.
   const soFar = cur === "allstar" && hasMip;
   const vpOf = (p) => (soFar ? (p.picks ? picksVaPlus(p) : 0) : p.va + (defenseVa(p) ?? 0));
+  // Wide enough for "Proj VA+" and its sort arrow on one line.
+  const vaCol = soFar ? "w-11" : "w-[4.25rem]";
   const gOf = (p) => (soFar ? p.picks?.g || 0 : p.row.g);
   // All-NBA goes by VA+ per game among players who can still reach the games
   // minimum; every other board goes by odds.
@@ -590,7 +592,7 @@ function AwardsBoard({ awards, pBySlug, lga, lgaPre, hasModels, hasMip, pool, us
               <span className="w-11 text-right" title="VA per game so far">VA</span>
             </>
             : <>
-              <span className={`w-11 text-right ${cfg.byVaPlus ? "text-stone-900 font-semibold" : ""}`} title={soFar ? "VA+ per game so far" : "Projected VA+ per game"}>VA+{cfg.byVaPlus ? " ▾" : ""}</span>
+              <span className={`${vaCol} text-right whitespace-nowrap ${cfg.byVaPlus ? "text-stone-900 font-semibold" : ""}`} title={soFar ? "VA+ per game so far" : "Projected VA+ per game"}>{soFar ? "VA+" : "Proj VA+"}{cfg.byVaPlus ? " ▾" : ""}</span>
               <span className="w-11 text-right" title={soFar ? "Games played so far" : "Projected games"}>{soFar ? "G" : "Proj G"}</span>
             </>}
         </div>
@@ -634,7 +636,7 @@ function AwardsBoard({ awards, pBySlug, lga, lgaPre, hasModels, hasMip, pool, us
                           <span className={`w-11 text-right tabular-nums ${now != null && now < 0 ? "text-red-600" : now != null && now > bar ? "text-emerald-700" : "text-stone-700"}`}>{now == null ? "–" : fmtSigned(now)}</span>
                         </>;
                       })() : <>
-                        <span className={`w-11 text-right tabular-nums ${cfg.byVaPlus ? "font-bold" : ""} ${vp < 0 ? "text-red-600" : cfg.byVaPlus ? "text-stone-900" : "text-stone-700"}`}>{gOf(p) ? fmtSigned(vp / gOf(p)) : "–"}</span>
+                        <span className={`${vaCol} text-right tabular-nums ${cfg.byVaPlus ? "font-bold" : ""} ${vp < 0 ? "text-red-600" : cfg.byVaPlus ? "text-stone-900" : "text-stone-700"}`}>{gOf(p) ? fmtSigned(vp / gOf(p)) : "–"}</span>
                         <span className="w-11 text-right tabular-nums text-stone-500">{gOf(p)}</span>
                       </>}
                     </div>
