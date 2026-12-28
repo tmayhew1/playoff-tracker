@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { fetchBakedJson } from "../lib/fetch-cache";
-import { useAwardNav, useLookAheadNav } from "../lib/award-nav";
+import { useAllStarSplit, useAwardNav, useLookAheadNav } from "../lib/award-nav";
 
 // A player card's award row: one small box per award (MVP, MIP — or ROY for a
 // rookie — All-NBA, All-Star) with this player-season's odds, and Go → into that award's page in
@@ -66,6 +66,7 @@ export function useAwardBoxes({ slug, season, enabled }) {
   const [held, setHeld] = useState(true);
   const goToAward = useAwardNav();
   const openLookAhead = useLookAheadNav();
+  const split = useAllStarSplit();
   const on = enabled && !!slug && !!season;
   useEffect(() => {
     if (!on) return;
@@ -101,7 +102,7 @@ export function useAwardBoxes({ slug, season, enabled }) {
       boxes: list.map((a) => ({
         ...a,
         pending: !settled,
-        p: mine ? mine[a.key] * 100 : null,
+        p: mine ? mine[a.key === "allstar" && !split ? "allstarAll" : a.key] * 100 : null,
         go: openLookAhead && mine?.simulated ? () => openLookAhead({ award: a.key, slug }) : null,
         where: `${season} Look Ahead ${a.label} board`,
       })),

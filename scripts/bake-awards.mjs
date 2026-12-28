@@ -62,6 +62,14 @@
 // the whole season, per scheduled game, and not fit on. Neither are seasons
 // whose roster parsed short (the tournament format from 2025).
 //
+// For the season under way the Look Ahead reads the same number on the games
+// played so far, with nothing projected. A slope is fit at each fifth of the
+// way to the picks (STAR_STAGES), since a few weeks say less than half a season.
+// With 31 team games played, that found 411 of the 597 held out, against 415
+// when the games left before the picks were projected and added; with 10
+// played, 362 against 382. Projecting helps early and is worth little by
+// January, and odds on the season as played are the ones a fan can check.
+//
 // --- MIP --------------------------------------------------------------------------
 // Every regular season since 1981-82, each returning player's actual VA beside
 // what the Look Ahead model (app/lib/projection-model.js) would have projected
@@ -109,7 +117,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { lgaForSeason, valueAdd } from "../app/scoring.js";
 import { defVAInfo } from "../app/lib/defense-math.js";
-import { AWARD_MIN_GAMES, TIME_HISTORY, leagueContext, mipBar, nextSeason, poolTeams, projectPlayer, scheduleLength } from "../app/lib/projection-model.js";
+import { AWARD_MIN_GAMES, TIME_HISTORY, leagueContext, mipBar, nextSeason, poolTeams, projectPlayer, scheduleLength, selectionOdds } from "../app/lib/projection-model.js";
 import { ALL_STAR_LEAD_DAYS, AWARD_RULE_SINCE, MIP_WINNERS, MVP_WINNERS } from "../app/lib/awards.js";
 import { gamesWithBoxes, playerTotals, teamRecords } from "../app/lib/season-to-date.js";
 import { normalizeName } from "../app/lib/format.js";
@@ -464,28 +472,14 @@ const roy = { model: { beta: ROY_BETA.map((b) => rnd(b, 4)), inputs: ["VA+ per 8
 
 // --- All-NBA and All-Star -------------------------------------------------------------
 const SEL_POOL = 80, SEL_SHOWN = 30;
-const sigmoid = (z) => 1 / (1 + Math.exp(-z));
-// The intercept that makes a season's odds add up to its places, by bisection:
-// the sum only rises with the intercept, and Newton's method can stall where
-// every probability is pinned near 0 or 1.
-function calibrate(z, K) {
-  let lo = -Math.max(...z) - 50, hi = -Math.min(...z) + 50;
-  for (let it = 0; it < 200 && hi - lo > 1e-10; it++) {
-    const a = (lo + hi) / 2;
-    let f = -K;
-    for (const v of z) f += sigmoid(v + a);
-    if (f > 0) hi = a; else lo = a;
-  }
-  return (lo + hi) / 2;
-}
 // One slope by Newton's method, each season's intercept recalibrated as it goes.
 function fitSel(F) {
   let b = 0;
   for (let it = 0; it < 60; it++) {
     let g = -2 * RIDGE * b, h = -2 * RIDGE;
     for (const f of F) {
-      const a = calibrate(f.pool.map((r) => b * r.x), f.K);
-      for (const r of f.pool) { const p = sigmoid(a + b * r.x); g += (r.y - p) * r.x; h -= p * (1 - p) * r.x * r.x; }
+      const ps = selProb(f.pool, f.K, b);
+      f.pool.forEach((r, i) => { const p = ps[i]; g += (r.y - p) * r.x; h -= p * (1 - p) * r.x * r.x; });
     }
     const st = g / h;
     b -= st;
@@ -493,7 +487,7 @@ function fitSel(F) {
   }
   return b;
 }
-const selProb = (pool, K, b) => { const a = calibrate(pool.map((r) => b * r.x), K); return pool.map((r) => sigmoid(a + b * r.x)); };
+const selProb = (pool, K, b) => selectionOdds(pool.map((r) => r.x), K, b);
 
 // The All-Star game's date, from the schedule: the Sunday inside the longest
 // midseason gap between games (the break starts after a Thursday).
@@ -511,8 +505,10 @@ function allStarDate(games, year) {
 
 // Each player's season up to the All-Star picks: { through, rows }, where a
 // row is plusBy's with `x` as VA+ per team game and `picks` the games, VA+ per
-// game and line it came from. Without box scores, the whole season per
-// scheduled game (`through` null).
+// game and line it came from. `stages` holds slug -> x with only part of those
+// games played, one map for each of STAR_STAGES. Without box scores, the whole
+// season per scheduled game (`through` null).
+const STAR_STAGES = [0.2, 0.4, 0.6, 0.8];
 function allStarField(season) {
   const dir = path.join(GAMES, season), year = Number(season.slice(0, 4)) + 1;
   const index = fs.existsSync(path.join(dir, "index.json")) ? JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8")) : null;
@@ -524,15 +520,22 @@ function allStarField(season) {
   // Box scores carry names only; a name two players share is left out.
   const byName = new Map(), full = new Map(rowsBy[season].map((r) => [r.slug, r]));
   for (const r of plusBy[season]) { const k = normalizeName(r.name); byName.set(k, byName.has(k) ? null : r); }
-  const rows = [];
-  for (const t of playerTotals(games, through)) {
+  const at = (night, rec) => playerTotals(games, night).flatMap((t) => {
     const r = byName.get(normalizeName(t.name));
-    if (!r) continue;
+    if (!r) return [];
     const s = full.get(r.slug), dpm = (r.vp - valueAdd(s, lga)) / s.mp;
     const vp = valueAdd(t, lga) + dpm * t.mp;
-    rows.push({ ...r, x: vp / Math.max(records[t.team]?.g || 0, t.g), picks: [t.g, rnd(vp / t.g, 2), line(t)] });
-  }
-  return { through, rows: rows.sort((a, b) => b.x - a.x) };
+    return [{ ...r, x: vp / Math.max(rec[t.team]?.g || 0, t.g), picks: [t.g, rnd(vp / t.g, 2), line(t)] }];
+  });
+  // The first night the median team had played each share of its games.
+  const median = (rec) => Object.values(rec).map((r) => r.g).sort((a, b) => a - b)[Object.keys(rec).length >> 1] || 0;
+  const nights = [...new Set(games.map((g) => g.date))].filter((d) => d <= through).sort(), all = median(records);
+  const counts = nights.map((d) => [d, teamRecords(games, d)]);
+  const stages = STAR_STAGES.map((share) => {
+    const [night, rec] = counts.find(([, c]) => median(c) >= share * all);
+    return new Map(at(night, rec).map((r) => [r.slug, r.x]));
+  });
+  return { through, stages, rows: at(through, records).sort((a, b) => b.x - a.x) };
 }
 
 function selectionBoard(kind) {
@@ -540,7 +543,7 @@ function selectionBoard(kind) {
   for (const season of SEASONS) {
     const e = VOTES[season];
     if (!e) continue;
-    let picks, K, partial = false, through = null, all = plusBy[season];
+    let picks, K, partial = false, through = null, stages = null, all = plusBy[season];
     if (kind === "allnba") {
       picks = new Map(Object.entries(e.allNba || {}).flatMap(([team, slugs]) => slugs.map((s) => [s, team])));
       K = picks.size || 15;
@@ -549,7 +552,7 @@ function selectionBoard(kind) {
       picks = new Map(e.allStar.map((s) => [s, "AS"]));
       partial = !!e.allStarPartial;
       K = partial ? 24 : picks.size;
-      ({ through, rows: all } = allStarField(season));
+      ({ through, stages, rows: all } = allStarField(season));
       const missing = [...picks.keys()].filter((s) => !all.some((r) => r.slug === s));
       if (through && missing.length) throw new Error(`All-Stars ${season}: no games before the picks for ${missing.join(", ")}`);
     }
@@ -557,16 +560,24 @@ function selectionBoard(kind) {
     const pool = [...el.slice(0, SEL_POOL), ...all.filter((r) => picks.has(r.slug) && !el.slice(0, SEL_POOL).includes(r))]
       .map((r) => ({ ...r, y: picks.has(r.slug) ? 1 : 0 }));
     seasonsOut[season] = { pool, K, picks, partial, through };
-    if (!partial && picks.size && (kind === "allnba" || through)) train.push({ season, pool, K });
+    if (!partial && picks.size && (kind === "allnba" || through)) train.push({ season, pool, K, stages, all, picks });
   }
   // Held out a season at a time: how many of the K likeliest were picked.
-  let hits = 0, places = 0;
-  for (const f of train) {
-    const p = selProb(f.pool, f.K, fitSel(train.filter((o) => o !== f)));
-    hits += f.pool.map((r, i) => [p[i], r.y]).sort((a, c) => c[0] - a[0]).slice(0, f.K).filter(([, y]) => y).length;
-    places += f.K;
-  }
+  const heldOut = (F) => sum(F.map((f) => {
+    const p = selProb(f.pool, f.K, fitSel(F.filter((o) => o !== f)));
+    return f.pool.map((r, i) => [p[i], r.y]).sort((a, c) => c[0] - a[0]).slice(0, f.K).filter(([, y]) => y).length;
+  }));
+  const hits = heldOut(train), places = sum(train.map((f) => f.K));
   const b = fitSel(train);
+  // All-Star, partway to the picks: the same fit on what had been played by
+  // then, for the season under way. A pick who hadn't played yet reads zero.
+  const stages = kind !== "allstar" ? null : [...STAR_STAGES.map((share, k) => {
+    const F = train.map((f) => {
+      const rows = f.all.map((r) => ({ x: f.stages[k].get(r.slug) ?? 0, y: f.picks.has(r.slug) ? 1 : 0 })).sort((p, q) => q.x - p.x);
+      return { K: f.K, pool: rows.filter((r, i) => i < SEL_POOL || r.y) };
+    });
+    return { share, beta: rnd(fitSel(F), 4), hits: heldOut(F) };
+  }), { share: 1, beta: rnd(b, 4), hits }];
   const out = {};
   for (const [season, S] of Object.entries(seasonsOut)) {
     const p = selProb(S.pool, S.K, b);
@@ -579,7 +590,7 @@ function selectionBoard(kind) {
       ranks: shown.map((e) => ranked.indexOf(e) + 1),
     };
   }
-  return { model: { beta: rnd(b, 4), pool: SEL_POOL, ruleSince: AWARD_RULE_SINCE, minGames: AWARD_MIN_GAMES,
+  return { model: { beta: rnd(b, 4), ...(stages ? { stages } : {}), pool: SEL_POOL, ruleSince: AWARD_RULE_SINCE, minGames: AWARD_MIN_GAMES,
     backtest: { seasons: train.length, hits, places, rate: rnd(hits / places, 3) } }, fields: kind === "allstar" ? [...PICK_FIELDS, "picks"] : PICK_FIELDS, seasons: out };
 }
 const allnba = selectionBoard("allnba");
