@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import {
+import { allStarBeta, allStarOdds,
   allNbaTeams, leagueContext, poolTeams, projectPlayer, projectRookie, projectWins, simulateAwards, vaPlus, mipOdds, AWARD_MIN_GAMES,
 } from "../app/lib/projection-model.js";
 import { lgaForSeason, valueAdd } from "../app/scoring.js";
@@ -105,34 +105,29 @@ test("a player who can't reach 65 games is never on the ballot", () => {
   assert.equal(star.allNba, 0);
 });
 
-test("ROY goes only to rookies and All-Star fills its places", () => {
+test("ROY goes only to rookies", () => {
   const field = PROJ.players.slice(0, 120).map((p, i) => ({ key: p.slug, g: p.row.g, va: p.va, mpg: p.mpg, rookie: i % 10 === 0 }));
-  const res = simulateAwards(field, PROJ.mvp.model, PROJ.pool, { sims: 300, roy: { beta: [0.8, 4.8] }, allStar: { beta: 0.56, places: 24 } });
-  const roy = res.reduce((s, r) => s + r.roy, 0), allStar = res.reduce((s, r) => s + r.allStar, 0);
+  const res = simulateAwards(field, PROJ.mvp.model, PROJ.pool, { sims: 300, roy: { beta: [0.8, 4.8] } });
+  const roy = res.reduce((s, r) => s + r.roy, 0);
   assert.ok(Math.abs(roy - 1) < 1e-9, `ROY odds sum to ${roy}`);
-  assert.ok(Math.abs(allStar - 24) < 1e-9, `All-Star odds sum to ${allStar}`);
   res.forEach((r, i) => { if (!field[i].rookie) assert.equal(r.roy, 0); });
-  const split = simulateAwards(field.map((p, i) => ({ ...p, conf: i % 2 ? "E" : "W" })), PROJ.mvp.model, PROJ.pool, { sims: 300, allStar: { beta: 0.56, places: 24 } });
-  for (const c of [1, 0]) {
-    const sum = split.filter((_, i) => i % 2 === c).reduce((s, r) => s + r.allStarConf, 0);
-    assert.ok(Math.abs(sum - 12) < 1e-9, `12 a conference, got ${sum}`);
-  }
 });
 
-test("All-Star odds read only the games before the picks", () => {
-  const flat = [[[0, 1]], [[0, 1]], [[0, 1]], [[0, 1]]];
-  const run = (star) => simulateAwards([
-    { key: "star", mpg: 32, ...star },
-    ...Array.from({ length: 30 }, (_, i) => ({ key: `p${i}`, mpg: 32, g: 52, va: 52 * 9, maxG: 52, ytd: { g: 30, va: 270 }, picks: { teamGames: 50, left: 20, g: 30, va: 270 } })),
-  ], PROJ.mvp.model, flat, { sims: 400, allStar: { beta: 0.5, places: 12 } })[0];
-  const base = { g: 30, va: 30 * 15, maxG: 52, ytd: { g: 18, va: 18 * 15 }, picks: { teamGames: 50, left: 20, g: 18, va: 18 * 15 } };
-  // 18 played plus 20/52 of the 30 still projected.
-  assert.ok(Math.abs(run(base).picksG - (18 + 30 * 20 / 52)) < 1e-9);
-  // Out until after the picks: only what he has done counts, whatever comes later.
-  const out = { ...base, picks: { ...base.picks, left: 0 } };
-  assert.equal(run(out).picksG, 18);
-  assert.equal(run({ ...out, va: 9999 }).allStar, run(out).allStar);
-  assert.ok(run(out).allStar < run(base).allStar);
+test("All-Star odds fill 24 places, 12 a conference, in order of VA+ per team game", () => {
+  const model = { pool: 80, stages: read("awards.json").allstar.model.stages };
+  const field = Array.from({ length: 120 }, (_, i) => ({ key: `p${i}`, conf: i % 3 ? "W" : "E", x: 16 - i / 6 }));
+  const odds = allStarOdds(field, model, 0.6, 24), sum = (k, c) => field.reduce((s, p) => s + (!c || p.conf === c ? odds.get(p.key)?.[k] || 0 : 0), 0);
+  assert.ok(Math.abs(sum("all") - 24) < 1e-6);
+  for (const c of ["W", "E"]) assert.ok(Math.abs(sum("conf", c) - 12) < 1e-6);
+  assert.equal(odds.size, 80);
+  for (let i = 1; i < 80; i++) assert.ok(odds.get(`p${i}`).all <= odds.get(`p${i - 1}`).all);
+  // Later in the season the same lead is worth more.
+  assert.ok(allStarOdds(field, model, 1, 24).get("p0").all > allStarOdds(field, model, 0.2, 24).get("p0").all);
+  const b = model.stages.map((s) => s.beta);
+  assert.equal(allStarBeta(model.stages, 0), 0);
+  assert.equal(allStarBeta(model.stages, 0.4), b[1]);
+  assert.equal(allStarBeta(model.stages, 1), b.at(-1));
+  assert.ok(Math.abs(allStarBeta(model.stages, 0.5) - (b[1] + b[2]) / 2) < 1e-9);
 });
 
 test("MIP reads only the games played against the preseason bar, never a rookie", () => {
@@ -522,7 +517,7 @@ test("wins: projected defense is baked for every returning player", () => {
 test("the All-Star window stops at the picks, and closes once they're made", async () => {
   const { withSeasonToDate } = await import("../app/api/_lib/in-season.js");
   const { ALL_STAR_PICKS } = await import("../app/lib/awards.js");
-  const { through: last, teamGames } = ALL_STAR_PICKS["2026-27"];
+  const { through: last } = ALL_STAR_PICKS["2026-27"];
   const model = JSON.parse(fs.readFileSync(new URL("../app/data/in-season-model.json", import.meta.url)));
   const line = { mp: 30, pts: 25, ast: 5, stl: 1, blk: 0, tov: 2, drb: 5, orb: 1, fgm: 9, fga: 18, tpm: 3, tpa: 8, ftm: 4, fta: 5 };
   const star = PROJ.players[0];
@@ -533,11 +528,12 @@ test("the All-Star window stops at the picks, and closes once they're made", asy
     const toDate = { season: "2026-27", through: dates.at(-1), games, players: [ytd], records: { BOS: { g: n } } };
     return withSeasonToDate([{ ...star, team: "BOS", injury }], toDate, model, PROJ)[0].picks;
   };
-  assert.equal(at(["2026-12-01", "2026-12-03"]).left, teamGames - 2);
-  assert.equal(at(["2026-12-01", "2026-12-03"], { toMiss: 10 }).left, teamGames - 12);
-  // Two games by the picks, one after: only the two count, and none are left.
+  // Only what has been played, whatever an injury still costs.
+  const now = at(["2026-12-01", "2026-12-03"], { toMiss: 10 });
+  assert.deepEqual([now.g, now.teamGames, now.mp], [2, 2, 60]);
+  // Two games by the picks, one after: only the two count.
   const after = at(["2026-12-01", last, "2027-03-01"]);
-  assert.deepEqual([after.g, after.left, after.teamGames, after.mp], [2, 0, 2, 60]);
+  assert.deepEqual([after.g, after.teamGames, after.mp, after.row.g], [2, 2, 60, 2]);
 });
 
 test("the games already played carry this season's defense", async () => {

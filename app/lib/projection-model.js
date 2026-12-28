@@ -374,24 +374,14 @@ export const tierOf = (mpg) => {
 // 10th/90th and 20th/80th percentiles of the simulated VA (of `rangeVa` when a
 // player has it), and its histogram.
 //
-// Two more awards ride along when their models are passed — the Awards tab's
-// own fits (scripts/bake-awards.mjs), drawn the same way as the MVP ballot:
+// One more award rides along when its model is passed — the Awards tab's own
+// fit (scripts/bake-awards.mjs), drawn the same way as the MVP ballot:
 //
 //   roy      { beta: [b, c] } — among players flagged `rookie`, a ballot on
 //            b·VA/100 + c·(min/10, scaled by games under half a season), the
 //            ROY board's two inputs. No games rule: it doesn't apply to ROY.
-//   allStar  { beta, places } — every player's b·(VA by the picks / his team's
-//            games by then) plus logistic noise, top `places` selected: the
-//            selection logit, one draw at a time. A player's `picks`
-//            { teamGames, left, g, va } says what that window holds: his
-//            team's games in it, the most he can still play in it, and what he
-//            has already done in it. Of the games drawn for the rest of the
-//            season, the window gets its even share. Without `picks` (no games
-//            played yet) the whole season stands in, per scheduled game.
-//            From the same draw, half the places per conference among
-//            players with a `conf` (the real roster's 12 East, 12 West).
 //
-// which add P(ROY), P(All-Star) and P(All-Star by conference) to each result.
+// which adds P(ROY) to each result. (All-Star odds aren't simulated: allStarOdds.)
 //
 // Once the season is under way (lib/in-season.js) a player can also carry
 // `ytd` { g, va, rangeVa } — the games already played, banked as they are —
@@ -399,7 +389,6 @@ export const tierOf = (mpg) => {
 // schedule leaves, and `shrink` how much of the preseason miss is still ahead.
 // Only the rest of the season is drawn; the 65-game rule and the ballot read
 // the two together.
-const logisticNoise = (u) => { const v = Math.min(1 - 1e-12, Math.max(1e-12, u)); return Math.log(v / (1 - v)); };
 // The simulated VA's shape, for the page's histogram: HIST_BINS even bins
 // from lo to hi (the 2nd to 98th percentile, so a stray tail can't flatten
 // the rest), each holding the share of draws inside it.
@@ -411,10 +400,10 @@ function histogram(sorted, lo, hi) {
   return { lo, hi, counts: counts.map((c) => c / sorted.length) };
 }
 
-export function simulateAwards(players, model, pool, { sims = 2000, seed = 2627, schedule = 82, roy = null, allStar = null } = {}) {
+export function simulateAwards(players, model, pool, { sims = 2000, seed = 2627, schedule = 82, roy = null } = {}) {
   const rand = rng(seed);
   const n = players.length;
-  const tally = players.map(() => ({ mvp: 0, allNba: 0, first: 0, roy: 0, allStar: 0, allStarConf: 0, picksG: 0, rankSum: 0, ranked: 0, vas: [] }));
+  const tally = players.map(() => ({ mvp: 0, allNba: 0, first: 0, roy: 0, rankSum: 0, ranked: 0, vas: [] }));
   const rookies = roy ? players.map((p, i) => (p.rookie ? i : -1)).filter((i) => i >= 0) : [];
   const vpg = players.map((p) => (p.g > 0 ? p.va / p.g : 0));
   // The range can be reported on another baseline than the ballot's (VA where
@@ -424,7 +413,6 @@ export function simulateAwards(players, model, pool, { sims = 2000, seed = 2627,
   // rookie projections have made, which run wider than a veteran's.
   const tierPool = players.map((p) => (p.pool?.length ? p.pool : pool[tierOf(p.mpg ?? 0)] || pool[0] || [[0, 1]]));
   const simVa = new Float64Array(n), simG = new Float64Array(n);
-  const starX = new Float64Array(n), starG = new Float64Array(n);
   for (let s = 0; s < sims; s++) {
     for (let i = 0; i < n; i++) {
       const tp = tierPool[i];
@@ -433,14 +421,6 @@ export function simulateAwards(players, model, pool, { sims = 2000, seed = 2627,
       const g = Math.min(p.maxG ?? schedule, Math.max(0, Math.round(p.g * gr)));
       simG[i] = g + (y?.g || 0);
       simVa[i] = (vpg[i] + d) * g + (y?.va || 0);
-      if (allStar) {
-        const w = p.picks;
-        // `g` runs over the maxG games left; the window holds `left` of them.
-        const gw = w ? (p.maxG > 0 ? g * Math.min(1, w.left / p.maxG) : 0) : g;
-        starG[i] = gw + (w ? w.g : 0);
-        starX[i] = ((vpg[i] + d) * gw + (w ? w.va : 0)) / (w ? w.teamGames : schedule);
-        tally[i].picksG += starG[i];
-      }
       tally[i].vas.push((rpg[i] + d) * g + (y ? y.rangeVa ?? y.va : 0));
     }
     const ballot = [];
@@ -465,19 +445,6 @@ export function simulateAwards(players, model, pool, { sims = 2000, seed = 2627,
       }
       if (win >= 0) tally[win].roy++;
     }
-    if (allStar) {
-      const sel = [];
-      for (let i = 0; i < n; i++) if (starG[i] > 0) sel.push([allStar.beta * starX[i] + logisticNoise(rand()), i]);
-      sel.sort((x, y) => y[0] - x[0]);
-      for (let r = 0; r < Math.min(allStar.places, sel.length); r++) tally[sel[r][1]].allStar++;
-      const left = {};
-      for (const [, i] of sel) {
-        const c = players[i].conf;
-        if (!c) continue;
-        left[c] ??= allStar.places / 2;
-        if (left[c] > 0) { left[c]--; tally[i].allStarConf++; }
-      }
-    }
   }
   return players.map((p, i) => {
     const t = tally[i];
@@ -489,9 +456,6 @@ export function simulateAwards(players, model, pool, { sims = 2000, seed = 2627,
       allNba: t.allNba / sims,
       first: t.first / sims,
       roy: t.roy / sims,
-      allStar: t.allStar / sims,
-      allStarConf: t.allStarConf / sims,
-      picksG: allStar ? t.picksG / sims : null,
       meanRank: t.ranked ? t.rankSum / t.ranked : null,
       eligible: t.ranked / sims,
       vaLo: q(0.1), vaHi: q(0.9),
@@ -532,6 +496,50 @@ export function mipOdds(players, { beta, floor }) {
   const m = Math.max(...score.map(([, u]) => u));
   const z = score.reduce((s, [, u]) => s + Math.exp(u - m), 0);
   for (const [k, u] of score) out.set(k, Math.exp(u - m) / z);
+  return out;
+}
+
+// The odds that add up to `K` places under a logistic of slope `beta` on each
+// `xs`. The intercept is found by bisection: the sum only rises with it, and
+// Newton's method can stall where every probability is pinned near 0 or 1.
+export function selectionOdds(xs, K, beta) {
+  if (!xs.length) return [];
+  if (xs.length <= K) return xs.map(() => 1);
+  const z = xs.map((x) => beta * x), sig = (v) => 1 / (1 + Math.exp(-v));
+  let lo = -Math.max(...z) - 50, hi = -Math.min(...z) + 50;
+  for (let it = 0; it < 200 && hi - lo > 1e-10; it++) {
+    const a = (lo + hi) / 2;
+    if (z.reduce((s, v) => s + sig(v + a), -K) > 0) hi = a; else lo = a;
+  }
+  return z.map((v) => sig(v + (lo + hi) / 2));
+}
+
+// How steeply All-Star odds rise with VA+ per team game when this much of the
+// way to the picks has been played (`share`, 0 to 1): a few weeks say less
+// about who will be picked than half a season does. Straight lines between the
+// fitted `stages` [{ share, beta }] (scripts/bake-awards.mjs), from zero.
+export function allStarBeta(stages, share) {
+  let a = { share: 0, beta: 0 };
+  for (const b of stages) {
+    if (share <= b.share) return a.beta + (b.beta - a.beta) * Math.max(0, share - a.share) / (b.share - a.share);
+    a = b;
+  }
+  return a.beta;
+}
+
+// All-Star odds on the season so far, with nothing projected. `players` are
+// { key, x, conf }: VA+ so far per game their team has played, so a missed game
+// counts as zero. Returns key -> { all, conf }: the chance of one of `places`
+// league-wide, and of half of them in the player's own conference. The field is
+// the `pool` best, as in the fit; anyone else is absent.
+export function allStarOdds(players, { stages, pool }, share, places) {
+  const beta = allStarBeta(stages, share), out = new Map();
+  const field = [...players].sort((a, b) => b.x - a.x).slice(0, pool);
+  selectionOdds(field.map((p) => p.x), places, beta).forEach((all, i) => out.set(field[i].key, { all, conf: 0 }));
+  for (const c of new Set(field.map((p) => p.conf).filter(Boolean))) {
+    const own = field.filter((p) => p.conf === c);
+    selectionOdds(own.map((p) => p.x), places / 2, beta).forEach((v, i) => { out.get(own[i].key).conf = v; });
+  }
   return out;
 }
 

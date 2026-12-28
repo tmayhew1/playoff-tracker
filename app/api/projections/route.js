@@ -158,7 +158,7 @@ async function readAwardModels() {
   try {
     const a = JSON.parse(await readFile(join(process.cwd(), "app", "data", "awards.json"), "utf8"));
     return {
-      mvp: { beta: a.mvp.model.beta }, roy: { beta: a.roy.model.beta }, allstar: { beta: a.allstar.model.beta },
+      mvp: { beta: a.mvp.model.beta }, roy: { beta: a.roy.model.beta }, allstar: { stages: a.allstar.model.stages, pool: a.allstar.model.pool },
       mip: a.mip?.model ? { beta: a.mip.model.beta, floor: a.mip.model.floor, best: a.careerBest || {} } : null,
     };
   } catch {

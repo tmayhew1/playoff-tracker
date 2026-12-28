@@ -15,7 +15,7 @@ import { lgaForSeason, valueAdd } from "../../scoring";
 // game was played — the standings' prior reads it), `maxRest` (the games the
 // schedule and a known injury leave), `shrink` (how much of a preseason
 // miss is still ahead, for the simulation), and `picks` (the games that count
-// toward an All-Star place: those before the picks are made).
+// toward an All-Star place: those played before the picks are made).
 //
 // A player on a roster the projection never saw — an international, a
 // two-way call-up — who has played MIN_UNPROJECTED minutes joins too, from a
@@ -64,19 +64,15 @@ export function gamesSoFar(players, toDate) {
 }
 
 // What a player's season holds up to the All-Star picks (lib/awards.js
-// ALL_STAR_PICKS): his team's games by then, the most he can still play (an
-// injury's games come off the front), and his line so far. Once the date has
-// passed, the games played through it are all there is.
-function picksWindow(p, ytd, ytdVa, team, played, outGames, toDate, lga) {
+// ALL_STAR_PICKS): his team's games so far and his own, nothing projected. Once
+// the date has passed, only the games through it, with that line as `row`.
+function picksWindow(ytd, ytdVa, team, played, toDate, lga) {
   const at = ALL_STAR_PICKS[toDate.season];
   if (!at) return null;
-  if (toDate.through <= at.through) {
-    const teamGames = Math.max(at.teamGames, played);
-    return { teamGames, left: Math.max(0, teamGames - played - outGames), g: ytd?.g || 0, mp: ytd?.mp || 0, va: ytdVa };
-  }
+  if (toDate.through <= at.through) return { teamGames: played, g: ytd?.g || 0, mp: ytd?.mp || 0, va: ytdVa };
   const cut = linesAtPicks(toDate, at.through);
   const y = ytd ? cut.players.get(normalizeName(ytd.name)) : null;
-  return { teamGames: Math.max(cut.records[y?.team || team]?.g || at.teamGames, y?.g || 0), left: 0, g: y?.g || 0, mp: y?.mp || 0, va: y ? r1(valueAdd(pickRow(y), lga)) : 0 };
+  return { teamGames: Math.max(cut.records[y?.team || team]?.g || at.teamGames, y?.g || 0), g: y?.g || 0, mp: y?.mp || 0, va: y ? r1(valueAdd(pickRow(y), lga)) : 0, row: y ? pickRow(y) : null };
 }
 const _atPicks = new WeakMap();
 function linesAtPicks(toDate, through) {
@@ -136,7 +132,7 @@ function place(p, ytd, toDate, model, baked, lga, defs, healthyG = p.injury?.hea
     ytd: y, ytdVa, ytdDva: d == null ? null : r1(d),
     rest: roundRow(u.rest), restVa: u.restG > 0 ? r1(valueAdd(u.rest, lga)) : 0,
     maxRest: Math.max(0, 82 - played - outGames),
-    picks: picksWindow(p, ytd, ytdVa, team, played, outGames, toDate, lga),
+    picks: picksWindow(ytd, ytdVa, team, played, toDate, lga),
     shrink: Math.round(missShrink(ytd?.mp, model) * 1000) / 1000,
     row, va: r1(valueAdd(u.row, lga)),
     mpg: row.g > 0 ? r1(row.mp / row.g) : r1(u.mpg),
