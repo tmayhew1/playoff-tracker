@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { allStarBeta, allStarOdds,
+import { allStarBeta, allStarOdds, canReachMinGames,
   allNbaTeams, leagueContext, poolTeams, projectPlayer, projectRookie, projectWins, simulateAwards, vaPlus, mipOdds, AWARD_MIN_GAMES,
 } from "../app/lib/projection-model.js";
 import { lgaForSeason, valueAdd } from "../app/scoring.js";
@@ -87,9 +87,16 @@ test("award simulations are seeded, and their odds add up", () => {
   const allNba = a.reduce((s, r) => s + r.allNba, 0);
   assert.ok(Math.abs(mvp - 1) < 1e-9, `MVP odds sum to ${mvp}`);
   assert.ok(Math.abs(allNba - 15) < 1e-9, `All-NBA odds sum to ${allNba}`);
-  const teams = allNbaTeams(a);
-  assert.deepEqual(teams.map((t) => t.length), [5, 5, 5]);
-  assert.equal(new Set(teams.flat().map((r) => r.key)).size, 15);
+});
+
+test("All-NBA teams go by VA+ per game among players who can still reach 65 games", () => {
+  const field = Array.from({ length: 20 }, (_, i) => ({ key: `p${i}`, vpg: 10 - i / 4, canQualify: true }));
+  // Out in front, with 17 missed and then 18: the last game he can afford.
+  const teams = (missed) => allNbaTeams([...field, { key: "star", vpg: 22.8, canQualify: canReachMinGames(14, 82 - 14 - missed) }]);
+  assert.deepEqual(teams(17).map((t) => t.length), [5, 5, 5]);
+  assert.equal(teams(17)[0][0].key, "star");
+  assert.ok(!teams(18).flat().some((r) => r.key === "star"));
+  assert.deepEqual(teams(18).flat().map((r) => r.key), field.slice(0, 15).map((r) => r.key));
 });
 
 test("a player who can't reach 65 games is never on the ballot", () => {

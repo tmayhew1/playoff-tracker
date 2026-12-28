@@ -543,11 +543,22 @@ export function allStarOdds(players, { stages, pool }, share, places) {
   return out;
 }
 
-// All-NBA teams from simulated odds: the fifteen likeliest, five a team, in
-// order of P(All-NBA) — ties broken by P(1st team).
-export function allNbaTeams(results) {
-  const ranked = [...results].filter((r) => r.allNba > 0)
-    .sort((a, b) => b.allNba - a.allNba || b.first - a.first).slice(0, 15);
+// Can a player still reach the awards' games rule? `g` is the games he has
+// played and `left` the most he can still play: his team's games to come, less
+// those a reported injury will cost him. With no injury, that is 17 or fewer
+// games missed of an 82-game season.
+export const canReachMinGames = (g, left) => g + left >= AWARD_MIN_GAMES;
+
+// The board's order for All-NBA: { key, vpg, canQualify } by projected VA+ per
+// game, among players who can still reach 65 games. Not by P(All-NBA): that is
+// mostly the chance of playing 65 games, and it put a player who makes the
+// First Team whenever he qualifies on the Third. The odds sit beside the order.
+export const allNbaOrder = (players) =>
+  players.filter((p) => p.canQualify).sort((a, b) => b.vpg - a.vpg);
+
+// The three teams: the first fifteen of that order, five a team.
+export function allNbaTeams(players) {
+  const ranked = allNbaOrder(players);
   return [ranked.slice(0, 5), ranked.slice(5, 10), ranked.slice(10, 15)];
 }
 

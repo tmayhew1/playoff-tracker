@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchBakedJson } from "../lib/fetch-cache";
 import { fmtNum, teamColor, withAlpha } from "../lib/format";
 import { Name, TeamChip } from "./player-chips";
+import { SortHeads, sortByCol } from "./sort-heads";
 import { scrollBehavior } from "../lib/motion";
 import { usePlayerArm } from "../lib/player-nav";
 import { mipBar } from "../lib/projection-model";
@@ -118,14 +119,27 @@ function SeasonPicker({ seasons, cur, onPick, children }) {
   );
 }
 
+// The column a board is sorted by is the bold one.
+const oddsCls = (key) => (key === "odds" ? "font-bold text-stone-900" : "text-stone-700");
+const plainCls = (on) => (on ? "font-bold text-stone-900" : "text-stone-500");
+
 const WinnerTag = ({ award }) => (
   <span className="ml-1 shrink-0 text-[8px] font-bold uppercase tracking-wider px-1 border border-amber-400 text-amber-700 bg-amber-50">{award}</span>
 );
+
+const MIP_COLS = [
+  { key: "odds", label: "MIP%", width: "w-10", title: "Chance of the award", value: (r) => r.mip },
+  { key: "vote", label: "Vote", width: "w-7", title: "Share of the vote", value: (r) => r.vote },
+  { key: "proj", label: "Proj", width: "w-8 sm:w-11", title: "Preseason projected VA per game", value: (r) => r.projPg },
+  { key: "best", label: "Best", width: "w-9 sm:w-11", title: "VA per game in the player's best earlier season", value: (r) => r.bestPg },
+  { key: "va", label: "VA", width: "w-8 sm:w-11", title: "VA per game", value: (r) => r.actualPg },
+];
 
 function MipBoard({ data, season, onSeason, focus = null, onGo = null }) {
   // Tap Player, then a name, to open that player's season in By Player.
   const arm = usePlayerArm();
   const [open, setOpen] = useState(null);
+  const [sortKey, setSortKey] = useState("odds");
 
   const seasons = useMemo(() => (data ? Object.keys(data.seasons).sort() : []), [data]);
   const cur = boardSeason(seasons, season);
@@ -136,7 +150,8 @@ function MipBoard({ data, season, onSeason, focus = null, onGo = null }) {
   }, [data]);
 
   const S = data.seasons[cur];
-  const list = S.mip.map(([i, rank]) => ({ ...row(i), rank, i }));
+  const byOdds = S.mip.map(([i, rank]) => ({ ...row(i), rank, i }));
+  const list = sortKey === "odds" ? byOdds : sortByCol(byOdds, MIP_COLS, sortKey).map((r, k) => ({ ...r, rank: k + 1 }));
   useFocusRow(focus, list.map((r) => r.slug), (slug) => setOpen(list.find((r) => r.slug === slug)?.i ?? null));
   const max = Math.max(1e-9, ...list.map((r) => r.mip || 0));
   const winSlug = S.winner?.slug;
@@ -154,23 +169,19 @@ function MipBoard({ data, season, onSeason, focus = null, onGo = null }) {
       <div className="mb-4 border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
           <div className="subhead">Most Improved · {cur}</div>
-          <div className="text-[9px] italic text-stone-400 mt-0.5">VA per game against the preseason projection or the player’s best earlier season, whichever is higher · rookies excluded · half the leader’s games and above zero to count · tap a player for the preseason line</div>
+          <div className="text-[9px] italic text-stone-400 mt-0.5">VA per game against the preseason projection or the player’s best earlier season, whichever is higher · rookies excluded · half the leader’s games and above zero to count · tap a column to sort by it, or a player for the preseason line</div>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 text-[9px] uppercase tracking-wider text-stone-400 py-1 px-1.5 sm:px-2 border-b border-stone-200">
           <span className="w-5 sm:w-6 text-right">#</span>
           <span className="w-8 sm:w-10">Team</span>
           {arm.header("flex-1")}
-          <span className="w-10 text-right text-stone-900 font-semibold">MIP% ▾</span>
-          <span className="w-7 text-right">Vote</span>
-          <span className="w-8 sm:w-11 text-right" title="Preseason projected VA per game">Proj</span>
-          <span className="w-9 sm:w-11 text-right" title="VA per game in the player's best earlier season">Best</span>
-          <span className="w-8 sm:w-11 text-right" title="VA per game">VA</span>
+          <SortHeads cols={MIP_COLS} sortKey={sortKey} onSort={(k) => { setSortKey(k); setOpen(null); }} />
         </div>
         {list.map((r, k) => (
           <MipRow
             key={r.i} r={r} isWinner={r.slug === winSlug}
             width={(r.mip || 0) / max}
-            gap={k === 25}
+            gap={sortKey === "odds" && k === 25} sortKey={sortKey}
             isOpen={open === r.i} onToggle={arm.rowClick({ name: r.name, slug: r.slug, season: cur, scope: "regular" }, () => setOpen(open === r.i ? null : r.i))}
             nameClass={arm.nameClass({ name: r.name, slug: r.slug })}
             onGo={onGo}
@@ -196,7 +207,8 @@ function MipBoard({ data, season, onSeason, focus = null, onGo = null }) {
   );
 }
 
-function MipRow({ r, isWinner, width, gap, isOpen, onToggle, onGo, nameClass = "" }) {
+function MipRow({ r, isWinner, width, gap, sortKey, isOpen, onToggle, onGo, nameClass = "" }) {
+  const strong = (k) => (sortKey === k ? "font-bold" : "");
   const tc = teamColor(r.team);
   // The higher of the preseason number and the best season is the bar; the
   // other steps back.
@@ -222,13 +234,13 @@ function MipRow({ r, isWinner, width, gap, isOpen, onToggle, onGo, nameClass = "
             <Name name={r.name} className={nameClass} />
             {isWinner && <WinnerTag award="MIP" />}
           </span>
-          <span className="w-10 text-right tabular-nums font-bold text-stone-900">{pct(r.mip)}</span>
-          <span className="w-7 text-right tabular-nums text-stone-500">{voteCell(r.vote)}</span>
-          <span className={`w-8 sm:w-11 text-right tabular-nums ${barCls(r.projPg)}`}>{num(r.projPg, 1)}</span>
-          <span className={`w-9 sm:w-11 text-right tabular-nums leading-tight ${r.bestPg == null ? "text-stone-400" : barCls(r.bestPg)}`}>
+          <span className={`w-10 text-right tabular-nums ${oddsCls(sortKey)}`}>{pct(r.mip)}</span>
+          <span className={`w-7 text-right tabular-nums ${plainCls(sortKey === "vote")}`}>{voteCell(r.vote)}</span>
+          <span className={`w-8 sm:w-11 text-right tabular-nums ${strong("proj")} ${barCls(r.projPg)}`}>{num(r.projPg, 1)}</span>
+          <span className={`w-9 sm:w-11 text-right tabular-nums leading-tight ${strong("best")} ${r.bestPg == null ? "text-stone-400" : barCls(r.bestPg)}`}>
             {r.bestPg == null ? "–" : <>{num(r.bestPg, 1)}<span className="block text-[8px] text-stone-400 whitespace-nowrap">{r.bestSeason}</span></>}
           </span>
-          <span className={`w-8 sm:w-11 text-right tabular-nums ${r.actualPg < 0 ? "text-red-600" : r.actualPg > bar ? "text-emerald-700" : "text-stone-700"}`}>{num(r.actualPg, 1)}</span>
+          <span className={`w-8 sm:w-11 text-right tabular-nums ${strong("va")} ${r.actualPg < 0 ? "text-red-600" : r.actualPg > bar ? "text-emerald-700" : "text-stone-700"}`}>{num(r.actualPg, 1)}</span>
         </div>
       </div>
       {isOpen && <Lines r={r} onGo={onGo} />}
@@ -356,15 +368,23 @@ function PickBoard({ award, data, season, onSeason, focus = null, onGo = null })
   const cfg = PICK[award];
   const seasons = useMemo(() => Object.keys(data.seasons).sort(), [data]);
   const [open, setOpen] = useState(null);
+  const [sortKey, setSortKey] = useState("odds");
   const cur = boardSeason(seasons, season);
   const S = data.seasons[cur];
   const F = data.fields;
-  const list = S.rows.map((a, k) => ({ ...Object.fromEntries(F.map((f, j) => [f, a[j]])), rank: S.ranks ? S.ranks[k] : k + 1 }));
+  const cols = [
+    { key: "odds", label: cfg.col, width: "w-10", title: "Chance of the award", value: (r) => r.p },
+    ...(cfg.vote ? [{ key: "vote", label: "Vote", width: "w-8", title: "Share of the vote", value: (r) => r.vote }] : []),
+    { key: "va", label: "VA+", width: "w-11", title: "VA+ per game", value: (r) => r.vaPlusPg },
+    { key: "g", label: "G", width: "w-6", title: "Games", value: (r) => r.g },
+  ];
+  const byOdds = S.rows.map((a, k) => ({ ...Object.fromEntries(F.map((f, j) => [f, a[j]])), rank: S.ranks ? S.ranks[k] : k + 1 }));
+  const list = sortKey === "odds" ? byOdds : sortByCol(byOdds, cols, sortKey).map((r, k) => ({ ...r, rank: k + 1 }));
   useFocusRow(focus, list.map((r) => r.slug), setOpen);
   const max = Math.max(1e-9, ...list.map((r) => r.p));
   const pick = (s) => { onSeason(s); setOpen(null); };
   const m = data.model, bt = m.backtest;
-  const meta = cfg.meta(S, list);
+  const meta = cfg.meta(S, byOdds);
 
   return (
     <div>
@@ -376,16 +396,13 @@ function PickBoard({ award, data, season, onSeason, focus = null, onGo = null })
       <div className="mb-4 border border-stone-300 bg-white">
         <div className="px-3 pt-2.5 pb-1.5 border-b border-stone-200">
           <div className="subhead">{cfg.title} · {cur}</div>
-          <div className="text-[9px] italic text-stone-400 mt-0.5">{cfg.note(m, cur >= m.ruleSince, S)} · VA+ per game · tap a player for the season line</div>
+          <div className="text-[9px] italic text-stone-400 mt-0.5">{cfg.note(m, cur >= m.ruleSince, S)} · VA+ per game · tap a column to sort by it, or a player for the season line</div>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 text-[9px] uppercase tracking-wider text-stone-400 py-1 px-1.5 sm:px-2 border-b border-stone-200">
           <span className="w-5 sm:w-6 text-right">#</span>
           <span className="w-8 sm:w-10">Team</span>
           {arm.header("flex-1")}
-          <span className="w-10 text-right text-stone-900 font-semibold">{cfg.col} ▾</span>
-          {cfg.vote && <span className="w-8 text-right">Vote</span>}
-          <span className="w-11 text-right" title="VA+ per game">VA+</span>
-          <span className="w-6 text-right">G</span>
+          <SortHeads cols={cols} sortKey={sortKey} onSort={(k) => { setSortKey(k); setOpen(null); }} />
         </div>
         {list.map((r, k) => {
           const tc = teamColor(r.team), isOpen = open === r.slug, picked = !!r.pick;
@@ -408,10 +425,10 @@ function PickBoard({ award, data, season, onSeason, focus = null, onGo = null })
                     <Name name={r.name} className={arm.nameClass({ name: r.name, slug: r.slug })} />
                     {picked && <WinnerTag award={cfg.tag(r.pick)} />}
                   </span>
-                  <span className="w-10 text-right tabular-nums font-bold text-stone-900">{pct(r.p)}</span>
-                  {cfg.vote && <span className="w-8 text-right tabular-nums text-stone-500">{voteCell(r.vote)}</span>}
-                  <span className={`w-11 text-right tabular-nums ${r.vaPlusPg < 0 ? "text-red-600" : "text-stone-700"}`}>{num(r.vaPlusPg, 1)}</span>
-                  <span className="w-6 text-right tabular-nums text-stone-500">{r.g}</span>
+                  <span className={`w-10 text-right tabular-nums ${oddsCls(sortKey)}`}>{pct(r.p)}</span>
+                  {cfg.vote && <span className={`w-8 text-right tabular-nums ${plainCls(sortKey === "vote")}`}>{voteCell(r.vote)}</span>}
+                  <span className={`w-11 text-right tabular-nums ${sortKey === "va" ? "font-bold" : ""} ${r.vaPlusPg < 0 ? "text-red-600" : sortKey === "va" ? "text-stone-900" : "text-stone-700"}`}>{num(r.vaPlusPg, 1)}</span>
+                  <span className={`w-6 text-right tabular-nums ${plainCls(sortKey === "g")}`}>{r.g}</span>
                 </div>
               </div>
               {isOpen && (
