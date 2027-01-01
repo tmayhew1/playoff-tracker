@@ -52,7 +52,8 @@ function lineupRows(top) {
 }
 
 // The Look Ahead's way to its own awards board (LookAhead owns the board's
-// state): goToAward(award, slug) switches the board and opens the player.
+// state): go(award, slug) switches the board and opens the player, and
+// `boards` (awardBoards) says who each board lists.
 const AwardGo = createContext(null);
 const AWARD_KEY = { MVP: "mvp", MIP: "mip", ROY: "roy", "All-NBA": "allnba", "All-Star": "allstar" };
 
@@ -86,7 +87,9 @@ function lookAheadModel(data) {
     // a name) but leaves the board and the awards.
     const live = data.rosters === "live";
     const rostered = data.players.filter((p) => !live || p.team).sort((a, b) => b.va - a.va);
-    _model.set(data, { awards: simAwards(data, rostered), mip: mipNow(data, rostered), teams: standings(data, rostered) });
+    const model = { awards: simAwards(data, rostered), mip: mipNow(data, rostered), teams: standings(data, rostered) };
+    const bySlug = Object.fromEntries(rostered.map((p) => [p.slug, p]));
+    _model.set(data, { ...model, boards: awardBoards(data, model, bySlug) });
   }
   return _model.get(data);
 }
@@ -199,14 +202,16 @@ function byNow(a, b) {
 // A player outside the simulated field is at zero; a rookie also has ROY. The
 // All-Star odds come both ways the board shows them (lib/award-nav.js
 // useAllStarSplit): `allstar` 12 a conference, `allstarAll` 24 league-wide.
+// `listed` names the boards the player has a row on, by those same keys.
 let _odds = null;
 export function lookAheadOdds() {
   return (_odds ||= fetchBakedJson("/api/projections").then((data) => {
-    const { awards: { bySlug }, mip: mipBy } = lookAheadModel(data);
+    const { awards: { bySlug }, mip: mipBy, boards } = lookAheadModel(data);
     return Object.fromEntries(data.players.map((p) => {
       const r = bySlug[p.slug];
       const mip = mipBy?.get(p.slug) ?? null;
-      return [p.slug, { mvp: r?.mvp || 0, mip, roy: p.rookie ? r?.roy || 0 : null, allnba: r?.allNba || 0, allstar: r?.allStarConf || 0, allstarAll: r?.allStar || 0, simulated: !!r }];
+      return [p.slug, { mvp: r?.mvp || 0, mip, roy: p.rookie ? r?.roy || 0 : null, allnba: r?.allNba || 0, allstar: r?.allStarConf || 0, allstarAll: r?.allStar || 0,
+        listed: Object.keys(boards).filter((k) => boards[k].listed.has(p.slug)) }];
     }));
   }).catch((e) => { _odds = null; throw e; }));
 }
@@ -282,6 +287,7 @@ export function LookAhead({ target = null, onTargetHandled = null }) {
     ? data.players.filter((p) => !p.team && p.va > 150).sort((a, b) => b.va - a.va) : []), [data]);
   const model = useMemo(() => (data ? lookAheadModel(data) : null), [data]);
   const awards = model?.awards, teams = model?.teams || [];
+  const awardGo = useMemo(() => ({ go: goToAward, boards: model?.boards }), [goToAward, model]);
 
   // Arriving from an award box: open the board it named once the page is up.
   useEffect(() => {
@@ -303,7 +309,7 @@ export function LookAhead({ target = null, onTargetHandled = null }) {
   const rankOf = new Map(players.map((p, i) => [p.slug, i + 1]));
 
   return (
-    <AwardGo.Provider value={goToAward}>
+    <AwardGo.Provider value={awardGo}>
     <div>
       {/* Teams */}
       <div className="mb-4 border border-stone-300 bg-white">
@@ -406,7 +412,7 @@ export function LookAhead({ target = null, onTargetHandled = null }) {
         })}
       </div>
 
-      <AwardsBoard awards={awards} pBySlug={pBySlug} lga={lga} lgaPre={lgaPre} hasModels={!!data.awardModels} hasMip={!!(data.awardModels?.mip && data.inSeason)} pool={data.pool} usgAdj={usgAdj}
+      <AwardsBoard boards={model.boards} pBySlug={pBySlug} lga={lga} lgaPre={lgaPre} pool={data.pool} usgAdj={usgAdj}
         sub={awardSub} setSub={setAwardSub} open={awardOpen} setOpen={setAwardOpen} />
 
       {/* Projected leaders */}
@@ -506,7 +512,7 @@ export function LookAhead({ target = null, onTargetHandled = null }) {
 // player is exactly on their projection.
 const AWARD_SUBS = [["mvp", "MVP"], ["mip", "MIP"], ["roy", "ROY"], ["allnba", "All-NBA"], ["allstar", "All-Star"]];
 const BOARD = {
-  mvp: { title: "Most Valuable Player", col: "MVP%", odds: (r) => r.mvp, note: "The likeliest winners · 65-game rule applied" },
+  mvp: { title: "Most Valuable Player", col: "MVP%", odds: (r) => r.mvp, shown: 10, note: "The 10 likeliest winners · 65-game rule applied" },
   mip: { title: "Most Improved", col: "MIP%", improvers: true,
     note: "VA per game so far against the preseason projection or the player’s best earlier season, whichever is higher · rookies excluded · half the leader’s games and above zero to count" },
   roy: { title: "Rookie of the Year", col: "ROY%", odds: (r) => r.roy, rookies: true, note: "Every projected rookie · from VA+ and minutes per game" },
@@ -526,27 +532,23 @@ const canStillQualify = (p, atPicks = false) => atPicks && p.picks && "row" in p
   ? canReachMinGames(p.picks.g, 82 - p.picks.teamGames)
   : canReachMinGames(p.ytd?.g || 0, p.maxRest ?? 82 - (p.injury?.toMiss || 0));
 
-function AwardsBoard({ awards, pBySlug, lga, lgaPre, hasModels, hasMip, pool, usgAdj, sub, setSub, open, setOpen }) {
-  // Tap Player, then a name, to open that player's season so far in By Player.
-  const arm = usePlayerArm();
-  // All-Star: 12 a conference, as the roster is picked, or the 24 likeliest league-wide.
-  const split = useAllStarSplit();
-  const [sort, setSort] = useState({ board: null, key: null });
-  const subs = (hasModels ? AWARD_SUBS : AWARD_SUBS.filter(([k]) => k === "mvp" || k === "allnba")).filter(([k]) => k !== "mip" || hasMip);
-  // A board the payload can't fill (MIP before opening night) falls back to MVP.
-  const cur = subs.some(([k]) => k === sub) ? sub : "mvp";
+const hasMipBoard = (data) => !!(data.awardModels?.mip && data.inSeason);
+const mipNowOf = (p) => (p.ytd?.g ? p.ytdVa / p.ytd.g : null);
+
+// One board's players in its own order, in the groups it draws, before any
+// column sort. The board and the award boxes that open it (`listed`: who has a
+// row) both read this, so a box only offers a way in when there's a row to open.
+function awardBoard(data, { awards, mip }, pBySlug, cur, split) {
   const cfg = BOARD[cur];
   // MIP isn't simulated, so its board is every candidate, not the simulated field.
   const entries = cfg.improvers
-    ? Object.values(pBySlug).filter((p) => p.mip != null).map((p) => ({ r: awards.bySlug[p.slug] || { key: p.slug }, p, odds: p.mip }))
+    ? Object.values(pBySlug).filter((p) => mip?.get(p.slug) != null).map((p) => ({ r: awards.bySlug[p.slug] || { key: p.slug }, p, odds: mip.get(p.slug) }))
     : awards.res.map((r) => ({ r, p: pBySlug[r.key], odds: cfg.odds(r, split) || 0 }))
       .filter((e) => e.p && (!cfg.rookies || e.p.rookie));
   // The All-Star board reads the games played, and shows those: VA+ and games
   // so far, where the other boards show the projected season.
-  const soFar = cur === "allstar" && hasMip;
+  const soFar = cur === "allstar" && hasMipBoard(data);
   const vpOf = (p) => (soFar ? (p.picks ? picksVaPlus(p) : 0) : p.va + (defenseVa(p) ?? 0));
-  // Wide enough for "Proj VA+" and its sort arrow on one line.
-  const vaCol = soFar ? "w-11" : "w-[4.25rem]";
   const gOf = (p) => (soFar ? p.picks?.g || 0 : p.row.g);
   // All-NBA and All-Star go by VA+ per game among players who can still reach
   // the games minimum; every other board goes by odds.
@@ -554,9 +556,47 @@ function AwardsBoard({ awards, pBySlug, lga, lgaPre, hasModels, hasMip, pool, us
     ? allNbaOrder(entries.map((e) => ({ ...e, vpg: gOf(e.p) ? vpOf(e.p) / gOf(e.p) : -Infinity, canQualify: gOf(e.p) > 0 && canStillQualify(e.p, soFar) })))
     : [...entries].sort((a, b) => b.odds - a.odds || vpOf(b.p) - vpOf(a.p));
   const bySplit = cur === "allstar" && split;
+  const groups = cfg.teams
+    ? [["First Team", 0, 5], ["Second Team", 5, 10], ["Third Team", 10, 15], ["Honorable Mentions", 15, BOARD_SHOWN]]
+      .map(([head, from, to]) => ({ head, rows: ranked.slice(from, to) }))
+    : bySplit
+    ? [["W", "West"], ["E", "East"]].map(([c, head]) => ({
+      head, restart: true, cut: ALL_STAR_PLACES / 2,
+      rows: ranked.filter((e) => TEAM_CONF[e.p.team] === c).slice(0, BOARD_SHOWN / 2),
+    }))
+    : [{ rows: ranked.slice(0, cfg.shown || BOARD_SHOWN), cut: cfg.cut }];
+  return { groups, soFar, bySplit, vpOf, gOf, listed: new Set(groups.flatMap((g) => g.rows.map((e) => e.r.key))) };
+}
+
+// Every board the payload can fill, keyed like lookAheadOdds: the All-Star
+// board both ways it can be split.
+function awardBoards(data, model, pBySlug) {
+  const at = (award, split = false) => awardBoard(data, model, pBySlug, award, split);
+  return {
+    mvp: at("mvp"), allnba: at("allnba"),
+    ...(data.awardModels ? { roy: at("roy"), allstar: at("allstar", true), allstarAll: at("allstar") } : {}),
+    ...(hasMipBoard(data) ? { mip: at("mip") } : {}),
+  };
+}
+const boardKey = (award, split) => (award === "allstar" && !split ? "allstarAll" : award);
+
+function AwardsBoard({ boards, pBySlug, lga, lgaPre, pool, usgAdj, sub, setSub, open, setOpen }) {
+  // Tap Player, then a name, to open that player's season so far in By Player.
+  const arm = usePlayerArm();
+  // All-Star: 12 a conference, as the roster is picked, or the 24 likeliest league-wide.
+  const split = useAllStarSplit();
+  const [sort, setSort] = useState({ board: null, key: null });
+  const subs = AWARD_SUBS.filter(([k]) => boards[k]);
+  // A board the payload can't fill (MIP before opening night) falls back to MVP.
+  const cur = subs.some(([k]) => k === sub) ? sub : "mvp";
+  const cfg = BOARD[cur];
+  // The board's players as the page shows them: VA follows its LG AVG / USG-ADJ switch.
+  const { groups: boardGroups, soFar, bySplit, vpOf, gOf } = boards[boardKey(cur, split)];
+  const ownGroups = boardGroups.map((g) => ({ ...g, rows: g.rows.map((e) => ({ ...e, p: pBySlug[e.p.slug] || e.p })) }));
+  // Wide enough for "Proj VA+" and its sort arrow on one line.
+  const vaCol = soFar ? "w-11" : "w-[4.25rem]";
   // Every number column sorts, high to low; `value` is what it sorts on. The
   // pick belongs to the board it was made on, so each board opens in its own order.
-  const mipNowOf = (p) => (p.ytd?.g ? p.ytdVa / p.ytd.g : null);
   const cols = [
     { key: "odds", label: cfg.col, width: "w-10", title: "Chance of the award", value: (e) => e.odds },
     ...(cfg.improvers ? [
@@ -571,15 +611,6 @@ function AwardsBoard({ awards, pBySlug, lga, lgaPre, hasModels, hasMip, pool, us
   const ownSort = cfg.byVaPlus ? "va" : "odds";
   const sortKey = sort.board === cur && cols.some((c) => c.key === sort.key) ? sort.key : ownSort;
   const strong = (k) => (sortKey === k ? "font-bold" : "");
-  const ownGroups = cfg.teams
-    ? [["First Team", 0, 5], ["Second Team", 5, 10], ["Third Team", 10, 15], ["Honorable Mentions", 15, BOARD_SHOWN]]
-      .map(([head, from, to]) => ({ head, rows: ranked.slice(from, to) }))
-    : bySplit
-    ? [["W", "West"], ["E", "East"]].map(([c, head]) => ({
-      head, restart: true, cut: ALL_STAR_PLACES / 2,
-      rows: ranked.filter((e) => TEAM_CONF[e.p.team] === c).slice(0, BOARD_SHOWN / 2),
-    }))
-    : [{ rows: ranked.slice(0, BOARD_SHOWN), cut: cfg.cut }];
   // Sorted by another column, the same players in one list: the All-NBA teams
   // and the All-Star cut line only mean something in the board's own order.
   // The conferences stay apart.
@@ -845,7 +876,7 @@ function injuryText(inj) {
 
 function Cards({ p, sim, lga, allStar = null, soFar = false }) {
   const split = useAllStarSplit();
-  const goToAward = useContext(AwardGo);
+  const nav = useContext(AwardGo);
   const L = p.last, inj = p.injury;
   // What sharing a roster did: every pooled resource, biggest move first, and
   // the VA it cost or added against the player projected alone.
@@ -889,10 +920,11 @@ function Cards({ p, sim, lga, allStar = null, soFar = false }) {
         const odds = [["MVP", sim?.mvp], ["MIP", p.mip], ["ROY", p.rookie ? sim?.roy : 0], ["All-NBA", sim?.allNba], ["All-Star", allStar ?? (split ? sim?.allStarConf : sim?.allStar)]].filter(([, x]) => x > 0.005);
         return odds.length > 0 && (
           // One quiet strip: each award a muted label over its odds, split by
-          // hairlines — a tap still opens that award's board.
+          // hairlines — a tap opens that award's board when the player is on it.
           <div className="basis-full flex divide-x divide-stone-200 border border-stone-200 bg-white">
             {odds.map(([k, x]) => {
-              const go = goToAward ? () => goToAward(AWARD_KEY[k], p.slug) : null;
+              const award = AWARD_KEY[k];
+              const go = nav?.boards?.[boardKey(award, split)]?.listed.has(p.slug) ? () => nav.go(award, p.slug) : null;
               const Tag = go ? "button" : "span";
               return (
                 <Tag key={k} type={go ? "button" : undefined} onClick={go || undefined}

@@ -73,13 +73,21 @@ test("the ratio favours a role player's leap over a star's of the same size", ()
   assert.ok(ratio(0, 8) > ratio(17, 25));
 });
 
-test("each season's MVP odds sum to one over the field, best first, and every winner is in it", () => {
+test("each season's MVP odds sum to one over the field, and its board is the ten likeliest, best first, winner included", () => {
   const at = (k) => col(MVP, k);
   for (const [season, S] of Object.entries(MVP.seasons)) {
     const p = S.rows.map((r) => r[at("p")]);
-    assert.ok(Math.abs(p.reduce((a, b) => a + b, 0) - 1) < 1e-2, `${season} odds sum to ${p.reduce((a, b) => a + b, 0)}`);
+    // The cards carry the whole field's odds; the board only its top rows.
+    const field = Object.values(ODDS[season]).map((o) => o[0]).filter((x) => x != null);
+    const total = field.reduce((a, b) => a + b, 0) / 100;
+    assert.equal(field.length, S.field, season);
+    assert.ok(Math.abs(total - 1) < 1e-2, `${season} odds sum to ${total}`);
+    assert.equal(S.rows.length, 10, season);
+    const top = S.ranks.slice(0, 9), last = S.ranks[9];
+    assert.deepEqual(top, [1, 2, 3, 4, 5, 6, 7, 8, 9], season);
+    assert.ok(last === 10 || last === S.winner.rank, `${season} last row is #${last}`);
     for (let k = 1; k < p.length; k++) assert.ok(p[k] <= p[k - 1] + 1e-9);
-    if (S.winner) assert.equal(S.rows[S.winner.rank - 1][at("slug")], S.winner.slug);
+    if (S.winner) assert.equal(S.rows[S.ranks.indexOf(S.winner.rank)][at("slug")], S.winner.slug);
     if (season >= MVP.model.ruleSince) for (const r of S.rows) assert.ok(r[at("g")] >= MVP.model.minGames, `${season} ${r[0]} under the games rule`);
     if (S.winner) assert.equal(S.rows.find((r) => r[at("pick")] === "MVP")[at("slug")], S.winner.slug);
   }
@@ -89,7 +97,7 @@ test("a card's odds match the boards, and Go → only points at a listed row", (
   for (const [season, bySlug] of Object.entries(ODDS)) {
     for (const [slug, [mvpP, mvpRank, mipP, mipRank, nbaP, nbaRank, starP, starRank]] of Object.entries(bySlug)) {
       if (mvpRank != null) {
-        const r = MVP.seasons[season].rows[mvpRank - 1];
+        const r = MVP.seasons[season].rows[MVP.seasons[season].ranks.indexOf(mvpRank)];
         assert.equal(r[col(MVP, "slug")], slug);
         assert.ok(Math.abs(r[col(MVP, "p")] * 100 - mvpP) < 1e-6);
       }

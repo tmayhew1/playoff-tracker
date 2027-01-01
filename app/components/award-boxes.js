@@ -96,14 +96,15 @@ export function useAwardBoxes({ slug, season, enabled }) {
     const settled = !!ahead || aheadFailed;
     if (!settled && held) return { ready: false, boxes: null };
     const mine = ahead?.[slug];
+    const oddsKey = (k) => (k === "allstar" && !split ? "allstarAll" : k);
     const list = [AWARDS[0], ...(mine?.roy != null ? [ROY] : mine?.mip != null || !settled ? [AWARDS[1]] : []), AWARDS[2], AWARDS[3]];
     return {
       ready: true,
       boxes: list.map((a) => ({
         ...a,
         pending: !settled,
-        p: mine ? mine[a.key === "allstar" && !split ? "allstarAll" : a.key] * 100 : null,
-        go: openLookAhead && mine?.simulated ? () => openLookAhead({ award: a.key, slug }) : null,
+        p: mine ? mine[oddsKey(a.key)] * 100 : null,
+        go: openLookAhead && mine?.listed.includes(oddsKey(a.key)) ? () => openLookAhead({ award: a.key, slug }) : null,
         where: `${season} Look Ahead ${a.label} board`,
       })),
     };

@@ -575,13 +575,14 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
           )}
         </div>
       </div>
-      {/* Toggle row. Normal view: Basic/By Category left, Compare center,
+      {/* Toggle row, with half a line of room above and below so a tap meant for
+          the row beside it doesn't land here. Normal view: Basic/By Category left, Compare center,
           Per 36 / Per G right (rate toggle only in multi-game rate mode).
           Comparing: the gold vs-chip takes the left slot and the
           Values/Percentiles mode toggle takes the right; view/rate toggles
           hide since the compare view is Basic-first with its own drill-down. */}
       {compare && context && atSeasonLevel ? (
-        <div className="flex justify-between items-center mb-1">
+        <div className="flex justify-between items-center pt-1.5 mb-2.5">
           <CompareButton
             compare={compare}
             picking={picking}
@@ -609,7 +610,7 @@ export function VABreakdown({ p: pSeries, lga = LGA, rsLga = null, teams = TEAMS
           </div>
         </div>
       ) : (
-      <div className="flex justify-between items-center mb-1">
+      <div className="flex justify-between items-center pt-1.5 mb-2.5">
         {!fixedList && <div className="shrink-0 inline-flex items-center border border-stone-300 rounded-sm overflow-hidden text-[9px]">
           <button
             type="button"
@@ -955,7 +956,7 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
         // Comparison toggle row: the gold vs-chip left (where Basic/By
         // Category lives) and Values/Percentiles right (where Per 36/Per G
         // lives); the view/rate toggles hide while comparing.
-        <div className="flex justify-between items-center gap-1 mb-1.5">
+        <div className="flex justify-between items-center gap-1 pt-1.5 mb-3">
           <CompareButton
             compare={compare}
             picking={picking}
@@ -969,7 +970,7 @@ export function VACategoryBreakdown({ player: p, lga, context = null, baseline =
           </div>
         </div>
       ) : (
-      <div className="flex justify-between items-center gap-1 mb-1.5">
+      <div className="flex justify-between items-center gap-1 pt-1.5 mb-3">
         <div className="shrink-0 inline-flex text-[9px] uppercase tracking-wider border border-stone-300 rounded-sm overflow-hidden">
           <button onClick={() => switchView("basic")} className={`px-1.5 py-0.5 ${viewMode === "basic" ? "bg-stone-700 text-white" : "bg-white text-stone-500"}`}>Basic</button>
           <button onClick={() => switchView("detail")} className={`px-1.5 py-0.5 border-l border-stone-300 ${viewMode === "detail" ? "bg-stone-700 text-white" : "bg-white text-stone-500"}`}>By Category</button>
