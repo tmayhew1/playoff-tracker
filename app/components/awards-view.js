@@ -330,8 +330,8 @@ function MipMethod({ model }) {
 const PICK = {
   mvp: {
     title: "Most Valuable Player", col: "MVP%", vote: true,
-    note: (m, ruled) => `The ${m.field} best by VA+${ruled ? `, ${m.minGames}+ games` : ""}, and anyone who drew a vote · ranked by MVP odds`,
-    meta: (S, list) => (S.winner ? `MVP: ${S.winner.name} · ranked #${S.winner.rank} of ${list.length}` : null),
+    note: (m, ruled, S) => `The ${S.winner?.rank > m.shown ? `${m.shown - 1} likeliest winners and the real one` : `${m.shown} likeliest winners`}${ruled ? `, ${m.minGames}+ games` : ""} · ranked by MVP odds`,
+    meta: (S) => (S.winner ? `MVP: ${S.winner.name} · ranked #${S.winner.rank} of ${S.field}` : null),
     tag: () => "MVP",
     tiles: (bt) => [["#1", bt.top1], ["Top 3", bt.top3], ["Top 5", bt.top5], ["Median", `#${bt.medianRank}`]],
     tilesNote: (bt) => `Where the real MVP ranked, ${bt.seasons} seasons, each scored by a model fit on the others.`,
@@ -510,7 +510,7 @@ function PickMethod({ award, model }) {
           ) : award === "mvp" ? (
             <>
               <p><span className="font-semibold text-stone-800">MVP %.</span> Each player’s chance of winning that season’s award: a logistic model on season VA+ (VA plus the D-rating term, scaled to 82 games so the lockout years read the same), fit on all {bt.seasons} winners since 1980-81. VA+ beat plain VA, which the Look Ahead uses. Vote is each player’s share of the real ballot (Basketball-Reference). Fitting to the vote shares instead of the winner left the order unchanged and made the odds less sure of who wins, so they’re shown rather than fit.</p>
-              <p><span className="font-semibold text-stone-800">Who’s counted.</span> Each season’s {model.field} best by VA+, plus anyone who drew a vote; from {model.ruleSince} on, only those who played {model.minGames} games, the league’s eligibility rule.</p>
+              <p><span className="font-semibold text-stone-800">Who’s counted.</span> Each season’s {model.field} best by VA+, plus anyone who drew a vote; from {model.ruleSince} on, only those who played {model.minGames} games, the league’s eligibility rule. The board lists the {model.shown} likeliest; a winner ranked lower takes the last row.</p>
               <p><span className="font-semibold text-stone-800">Blind spots.</span> Voters’ stories (team record, narrative, fatigue) aren’t in it. On average it gave the real winner {Math.round(bt.meanWinnerP * 100)}% before the vote.</p>
             </>
           ) : (

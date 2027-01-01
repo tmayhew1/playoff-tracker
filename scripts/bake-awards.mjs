@@ -17,7 +17,9 @@
 // MVP ranked #1 in 24 of 46 seasons against 22). Fitting to the full vote share
 // instead of the winner was tested too: with one input the order can't change,
 // and the odds came out flatter and less calibrated to who wins, so the vote
-// share is shown on the board rather than fit.
+// share is shown on the board rather than fit. The board lists MVP_SHOWN
+// players: the likeliest, with the real winner in the last row when the model
+// had him lower (Steve Nash, 2004-05).
 //
 // --- ROY ----------------------------------------------------------------------------
 // A conditional logit on two numbers, season VA+ (per 82 games) and minutes per
@@ -138,7 +140,8 @@ const WINNERS = MIP_WINNERS;
 const FLOOR_GRID = [2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50];
 const RIDGE = 0.01;
 const TOP = 25;     // rows kept per season
-const MVP_FIELD = 30;
+const MVP_FIELD = 30;   // the model's candidates, before anyone else who drew a vote
+const MVP_SHOWN = 10;   // rows on the board
 
 // --- Load ----------------------------------------------------------------------
 const rowsBy = {}, ctxBy = {};
@@ -376,17 +379,22 @@ const mvpLoso = (() => {
 const MVP_BETA = fitBeta(mvpFields, mvpX);
 const PICK_FIELDS = ["name", "team", "slug", "g", "vaPlus", "vaPlusPg", "p", "vote", "pick", "line"];
 const pickRow = (r, p, vote, pick) => [r.name, r.team, r.slug, r.g, Math.round(r.vp), rnd(r.vp / r.g, 2), rnd(p, 4), vote == null ? null : rnd(vote, 3), pick, r.line];
-const mvpSeasons = {};
+const mvpSeasons = {}, mvpRanked = {};
 for (const [season, pool] of Object.entries(mvpBy)) {
   const m = Math.max(...pool.map((r) => MVP_BETA * r.x)), z = sum(pool.map((r) => Math.exp(MVP_BETA * r.x - m)));
   const votes = voteShare(season, "mvp"), w = MVP_WINNERS[season];
   const ranked = pool.map((r) => ({ r, p: Math.exp(MVP_BETA * r.x - m) / z })).sort((a, b) => b.p - a.p);
+  const won = ranked.findIndex((e) => e.r.slug === w);
+  const shown = won < MVP_SHOWN ? ranked.slice(0, MVP_SHOWN) : [...ranked.slice(0, MVP_SHOWN - 1), ranked[won]];
+  mvpRanked[season] = ranked;
   mvpSeasons[season] = {
-    winner: w ? { slug: w, name: pool.find((r) => r.slug === w).name, rank: ranked.findIndex((e) => e.r.slug === w) + 1 } : null,
-    rows: ranked.map(({ r, p }) => pickRow(r, p, votes.get(r.slug) || 0, r.slug === w ? "MVP" : null)),
+    winner: w ? { slug: w, name: pool.find((r) => r.slug === w).name, rank: won + 1 } : null,
+    field: ranked.length,
+    rows: shown.map(({ r, p }) => pickRow(r, p, votes.get(r.slug) || 0, r.slug === w ? "MVP" : null)),
+    ranks: shown.map((e) => ranked.indexOf(e) + 1),
   };
 }
-const mvp = { model: { beta: rnd(MVP_BETA, 4), field: MVP_FIELD, ruleSince: AWARD_RULE_SINCE, minGames: AWARD_MIN_GAMES, backtest: mvpLoso }, fields: PICK_FIELDS, seasons: mvpSeasons };
+const mvp = { model: { beta: rnd(MVP_BETA, 4), field: MVP_FIELD, shown: MVP_SHOWN, ruleSince: AWARD_RULE_SINCE, minGames: AWARD_MIN_GAMES, backtest: mvpLoso }, fields: PICK_FIELDS, seasons: mvpSeasons };
 
 // --- ROY ----------------------------------------------------------------------------
 const roySeen = new Set(), royBy = {};
@@ -606,7 +614,11 @@ const odds = {};
 const put = (season, slug, k, v) => { ((odds[season] ||= {})[slug] ||= Array(10).fill(null))[k] = v; };
 const pctOf = (p) => rnd(rnd(p, 4) * 100, 2);
 const P = PICK_FIELDS.indexOf("p"), SLUG = PICK_FIELDS.indexOf("slug");
-for (const [season, S] of Object.entries(mvpSeasons)) S.rows.forEach((r, i) => { put(season, r[SLUG], 0, pctOf(r[P])); put(season, r[SLUG], 1, i + 1); });
+// MVP odds go to everyone the model scored; only the board's rows get a rank.
+for (const [season, ranked] of Object.entries(mvpRanked)) {
+  for (const { r, p } of ranked) put(season, r.slug, 0, pctOf(p));
+  mvpSeasons[season].rows.forEach((r, i) => put(season, r[SLUG], 1, mvpSeasons[season].ranks[i]));
+}
 for (const [season, rs] of Object.entries(bySeason)) {
   const listed = new Map(seasons[season].mip.map(([i, rank]) => [rows[i][FIELDS.indexOf("slug")], rank]));
   for (const r of rs) if (r.mip != null && (r.mip >= 0.005 || listed.has(r.slug))) {
