@@ -150,6 +150,8 @@ test("MIP reads only the games played against the preseason bar, never a rookie"
     { key: "neg", g: 10, va: -10, e: -10 },
     // Far over the bar in under half the leader's games: doesn't count yet.
     { key: "few", g: 4, va: 80, e: -2 },
+    // Far over the bar, but too many games missed to reach 65.
+    { key: "out", g: 8, va: 80, e: -2, canQualify: false },
     // No preseason line: not a candidate.
     { key: "none", g: 10, va: 120, e: null },
   ];
@@ -158,6 +160,7 @@ test("MIP reads only the games played against the preseason bar, never a rookie"
   assert.ok(!odds.has("rook") && !odds.has("none"));
   assert.equal(odds.get("neg"), 0);
   assert.equal(odds.get("few"), 0);
+  assert.equal(odds.get("out"), 0);
   assert.ok(odds.get("leap") > 0.9, `leap ${odds.get("leap")}`);
   // The same two players, scored by hand.
   const u = (va, g, e) => mip.beta * Math.log((va / g + mip.floor) / (e + mip.floor));

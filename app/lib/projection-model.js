@@ -477,11 +477,12 @@ export const mipBar = (expected, best) => (best == null ? expected : Math.max(ex
 // bar (mipBar) — no simulation, and nothing from the in-season projection of
 // the games still to come.
 //
-// `players` are { key, g, va, e, best?, rookie? }: games and plain VA so far,
+// `players` are { key, g, va, e, best?, rookie?, canQualify? }: games and plain VA so far,
 // the preseason VA/G (`e`, null for a player with no preseason line) and the
-// VA/G of their best earlier season (`best`, null for none). Counted, as
-// on the board: not a rookie, at least half the games of the league's leader
-// so far, and above zero VA. Returns key -> P(MIP): 0 for a candidate who
+// VA/G of their best earlier season (`best`, null for none).
+// Counted: not a rookie, at least half the games of the league's leader so
+// far, still able to reach the awards' games rule (`canQualify`, from
+// canReachMinGames; true when not given), and above zero VA. Returns key -> P(MIP): 0 for a candidate who
 // doesn't count yet, and no entry for a rookie or a player without `e`.
 export function mipOdds(players, { beta, floor }) {
   const maxG = Math.max(0, ...players.map((p) => p.g || 0));
@@ -489,7 +490,7 @@ export function mipOdds(players, { beta, floor }) {
   for (const p of players) {
     if (p.rookie || p.e == null) continue;
     out.set(p.key, 0);
-    if (!(p.g > 0) || p.g < maxG / 2 || !(p.va > 0)) continue;
+    if (!(p.g > 0) || p.g < maxG / 2 || p.canQualify === false || !(p.va > 0)) continue;
     score.push([p.key, beta * Math.log(Math.max(0.05, p.va / p.g + floor) / Math.max(0.05, mipBar(p.e, p.best) + floor))]);
   }
   if (!score.length) return out;
