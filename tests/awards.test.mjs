@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "app", "data");
 const AWARDS = JSON.parse(fs.readFileSync(path.join(DATA, "awards.json"), "utf8"));
 const ODDS = JSON.parse(fs.readFileSync(path.join(DATA, "award-odds.json"), "utf8")).odds;
+const read = (f) => JSON.parse(fs.readFileSync(path.join(DATA, f), "utf8"));
 const MIP = AWARDS.mip, MVP = AWARDS.mvp, ROY = AWARDS.roy, NBA = AWARDS.allnba, STAR = AWARDS.allstar;
 const col = (board, k) => board.fields.indexOf(k);
 const row = (i) => Object.fromEntries(MIP.fields.map((k, j) => [k, MIP.rows[i][j]]));
@@ -52,6 +53,23 @@ test("MIP odds only go to players who finished above zero VA", () => {
   }
   // Reggie Bullock, 2023-24: -2.4 VA/G, far above a -5.8 projection — not listed.
   assert.ok(!MIP.seasons["2023-24"].mip.some(([i]) => MIP.rows[i][at("slug")] === "bullore01"));
+});
+
+test("MIP odds only go to players with enough games, and every winner has them", () => {
+  const { ruleSince, minGames, minShare } = MIP.model;
+  for (const [season, S] of Object.entries(MIP.seasons)) {
+    const lead = Math.max(...read(`regular-season-${season}.json`).players.map((r) => r.g));
+    for (const [i] of S.mip) {
+      const r = row(i);
+      // Since the 65-game rule an MIP vote also counts: voters could only pick players ruled eligible.
+      if (season >= ruleSince) assert.ok(r.g >= minGames || r.vote > 0, `${season} ${r.name} ${r.g} G`);
+      else assert.ok(r.g >= (lead - 1) * minShare - 0.01, `${season} ${r.name} ${r.g} of ${lead} G`);
+    }
+    if (S.winner) assert.ok(S.winner.mip, `${season} ${S.winner.name} left out`);
+  }
+  // Micah Potter, 47 games in 2025-26, led that board when half the leader's games was enough.
+  assert.ok(!MIP.seasons["2025-26"].mip.some(([i]) => row(i).name === "Micah Potter"));
+  assert.equal(MIP.seasons["2025-26"].winner.mip, 1);
 });
 
 test("MIP measures against the higher of the expected line and the best earlier season", () => {

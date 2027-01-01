@@ -103,11 +103,29 @@
 // penalty for falling short of it, and years of experience were each tested
 // beside the projection and did no better.
 //
-// The model runs over players who played at least half as many games as the
-// season's leader and finished the season above zero VA — a player still below
-// average isn't the league's most improved, however far below expectation they
-// started (Reggie Bullock 2023-24: -7.4 to -2.4 VA/G led the board before this
-// rule). Every winner since 1985-86 cleared it. VA is measured against an
+// The model runs over players who played enough games and finished the season
+// above zero VA — a player still below average isn't the league's most
+// improved, however far below expectation they started (Reggie Bullock 2023-24:
+// -7.4 to -2.4 VA/G led the board before this rule). Every winner since 1985-86
+// cleared both.
+//
+// Enough games: from 2023-24 on, the league's own 65-game rule, or an MIP vote,
+// since a player voters could pick under 65 had been ruled eligible (Alperen
+// Sengun, 63 games in 2023-24). Before the rule, MIP_MIN_SHARE of the games of
+// the season's leader. Winners have always played: the fewest is Ja Morant's 57
+// of 82 (70%) in 2021-22, then Jimmy Butler's 65 of 83 (78%), and 22 of 850
+// vote-getters fell under this cutoff. Held out a season at a time, against
+// the half-the-leader cutoff used before:
+//
+//   half the leader's games     13 winners first, 21 top three, 30 top five, mean odds 8.0%
+//   this                        14                22            30                      8.8%
+//   75% of it before 2023-24    14                22            30                      9.5%, Morant left out
+//   85% in every season         11                19            25, 8 winners left out
+//
+// A cutoff that leaves a real winner out can't be right, so this stops short of
+// 70%. Shrinking a short season's gain toward zero, and games as a second
+// input, put the winner first about as often (14 or 15) and did no better on
+// the top five. VA is measured against an
 // average player, so expected VA is zero or negative for most role players and
 // a bare ratio is meaningless; the floor c fixes that, and is chosen by
 // leave-one-season-out from FLOOR_GRID. Tested the same way, on the projection
@@ -139,6 +157,7 @@ const ODDS_OUT = path.join(DATA, "award-odds.json");
 const WINNERS = MIP_WINNERS;
 const FLOOR_GRID = [2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50];
 const RIDGE = 0.01;
+const MIP_MIN_SHARE = 2 / 3; // of the leader's games, before the 65-game rule
 const TOP = 25;     // rows kept per season
 const MVP_FIELD = 30;   // the model's candidates, before anyone else who drew a vote
 const MVP_SHOWN = 10;   // rows on the board
@@ -181,6 +200,10 @@ function bestSeason(car, before = null) {
   return best;
 }
 
+// A player's share of an award's vote that season (0 for none), from the bake.
+const voteShare = (season, award) => new Map((VOTES[season]?.voting?.[award] || []).map((v) => [v.slug, v.share ?? 0]));
+const ruled = (season) => season >= AWARD_RULE_SINCE;
+
 // --- Every season, projected the summer before ---------------------------------
 const bySeason = {};
 for (const season of SEASONS.slice(1)) {
@@ -206,9 +229,9 @@ for (const season of SEASONS.slice(1)) {
       eLine: line(q), aLine: line(a),
     };
   });
-  const maxG = Math.max(...out.map((r) => r.g));
+  const maxG = Math.max(...out.map((r) => r.g)), voted = voteShare(season, "mip");
   for (const r of out) {
-    r.qualified = r.g >= maxG / 2;
+    r.qualified = ruled(season) ? r.g >= AWARD_MIN_GAMES || voted.has(r.slug) : r.g >= maxG * MIP_MIN_SHARE;
     r.eligible = r.qualified && r.actual > 0;
   }
   bySeason[season] = out;
@@ -292,8 +315,6 @@ for (const rows of Object.values(bySeason)) {
 const FIELDS = ["name", "team", "season", "slug", "exp", "g", "projG", "actual", "proj", "actualPg", "projPg",
   "ratio", "mip", "eLine", "aLine", "lastSeason", "lastTeam", "lastG", "lastVa", "lastLine", "vote",
   "bestSeason", "bestTeam", "bestG", "bestPg", "bestLine"];
-// A player's share of an award's vote that season (0 for none), from the bake.
-const voteShare = (season, award) => new Map((VOTES[season]?.voting?.[award] || []).map((v) => [v.slug, v.share ?? 0]));
 const rnd = (x, d) => (x == null ? null : Math.round(x * 10 ** d) / 10 ** d);
 const rows = [], idx = new Map();
 const ref = (r) => {
@@ -332,7 +353,7 @@ for (const { slug } of PROJ.players) {
 }
 
 const mip = {
-  model: { floor: FLOOR, beta: rnd(BETA, 4), floorGrid: FLOOR_GRID, backtest },
+  model: { floor: FLOOR, beta: rnd(BETA, 4), ruleSince: AWARD_RULE_SINCE, minGames: AWARD_MIN_GAMES, minShare: rnd(MIP_MIN_SHARE, 3), floorGrid: FLOOR_GRID, backtest },
   fields: FIELDS, rows, seasons,
 };
 
@@ -346,7 +367,6 @@ for (const season of SEASONS) {
     return { slug: r.slug, name: r.name, team: r.team, g: r.g, vp, x: (vp * f) / 100, line: line(r) };
   }).sort((a, b) => b.x - a.x);
 }
-const ruled = (season) => season >= AWARD_RULE_SINCE;
 const eligibleFor = (season) => (r) => !ruled(season) || r.g >= AWARD_MIN_GAMES;
 
 // --- MVP ------------------------------------------------------------------------
