@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { monthBoxes } from "./month-tables";
 import { seasonGames } from "./baked-games";
 import { groupByMonth, seasonMonths } from "./regular-season-games";
+import { onRosters } from "./rosters";
 import { playerTotals } from "./season-to-date";
 import { gameDistributions, projectScore, seasonDistributions, seasonRanks, seasonTotals, standingsThrough } from "./team-context";
 
@@ -26,10 +27,12 @@ const LOOK_AHEAD_SEASON = "2026-27";
 // (projectScore, the Look Ahead's wins its prior, each side's offense moved
 // by its lineup less the names in the Set `out`), and the team's players'
 // season totals (lib/season-to-date.js playerTotals: `players`, each on the
-// team he last played for). `allMonths` is the season by month (lib/regular-season-games.js
+// team he last played for, or with `rosters`, the league's as of now
+// (/api/injuries), on the team he is on today: lib/rosters.js onRosters).
+// `allMonths` is the season by month (lib/regular-season-games.js
 // groupByMonth) when the caller has it; otherwise it's loaded here. Nothing
 // loads until `enabled`. Worked out once per day.
-export function useSeasonContext({ enabled, season, allMonths: given = null, through = null, lga }) {
+export function useSeasonContext({ enabled, season, allMonths: given = null, through = null, lga, rosters = null }) {
   const [loaded, setLoaded] = useState(null);
   const allMonths = given || loaded;
   const [boxes, setBoxes] = useState(null);
@@ -59,7 +62,7 @@ export function useSeasonContext({ enabled, season, allMonths: given = null, thr
   }, [enabled, season]);
 
   const games = useMemo(() => (allMonths || []).flatMap((m) => m.games), [allMonths]);
-  const cache = useMemo(() => new Map(), [games, boxes, projected, lga]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cache = useMemo(() => new Map(), [games, boxes, projected, lga, rosters]); // eslint-disable-line react-hooks/exhaustive-deps
   return useCallback((tri, date) => {
     if (!games.length || !date) return null;
     if (!cache.has(date)) {
@@ -71,10 +74,13 @@ export function useSeasonContext({ enabled, season, allMonths: given = null, thr
         ranks: totals ? seasonRanks(upTo, lga, totals) : null,
         dist: upTo ? gameDistributions(upTo, lga) : null,
         teamDist: totals ? seasonDistributions(totals, lga) : null,
-        players: upTo ? playerTotals(upTo.map((box) => ({ date: box.date, home: box.home, away: box.away, box }))) : null,
+        players: upTo ? onRosters(playerTotals(upTo.map((box) => ({ date: box.date, home: box.home, away: box.away, box }))), rosters) : null,
       });
       const day = cache.get(date);
-      const lineups = (teams, out) => day.players && Object.fromEntries(teams.map((t) => [t, { players: day.players.filter((p) => p.team === t), out }]));
+      // The season's lineup is who played it; tonight's is who is there now.
+      const lineups = (teams, out) => day.players && Object.fromEntries(teams.map((t) => [t, {
+        players: day.players.filter((p) => (p.playedFor ?? p.team) === t), roster: day.players.filter((p) => p.team === t), out,
+      }]));
       Object.assign(day, {
         project: totals ? (away, home, out = null) => projectScore(totals, away, home, lga, projected, lineups([away, home], out)) : null,
       });
@@ -87,5 +93,5 @@ export function useSeasonContext({ enabled, season, allMonths: given = null, thr
       games: totals?.[tri]?.gp ?? null, dist, season: totals?.[tri] || null, teamDist, project,
       players: players?.filter((p) => p.team === tri) || null,
     };
-  }, [games, boxes, projected, lga, cache]);
+  }, [games, boxes, projected, lga, rosters, cache]);
 }

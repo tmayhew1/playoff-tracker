@@ -156,7 +156,7 @@ const PRIOR_GAMES = 10;
 const PACE_PRIOR_GAMES = 5;
 const WINS_PER_NET = 2.7;
 const HOME_EDGE = 1.2;
-// `lineups`, when given ({ [tri]: { players, out } }, lineupFactor's), moves a
+// `lineups`, when given ({ [tri]: { players, out, roster } }, lineupFactor's), moves a
 // side's offense by who is playing tonight, and the projection comes back
 // with each side's predicted shooting (`shots`: { away, home }, a box-score
 // sum each — makes and attempts by type adding up to its points).
@@ -173,7 +173,7 @@ export function projectScore(totals, away, home, lga, priorWins = null, lineups 
     const net = priorWins?.[tri] != null ? (priorWins[tri] - 41) / WINS_PER_NET : 0;
     const w = gp / (gp + PRIOR_GAMES);
     const shrink = (own, prior) => (gp ? w * own + (1 - w) * prior : prior);
-    const lineup = lineups?.[tri] ? lineupFactor(lineups[tri].players, lineups[tri].out, lga, gp) : null;
+    const lineup = lineups?.[tri] ? lineupFactor(lineups[tri].players, lineups[tri].out, lga, gp, lineups[tri].roster) : null;
     return {
       off: shrink(gp && t.own.pts / poss(t.own), lgPPP + net / 200) * (lineup?.factor ?? 1),
       def: shrink(gp && t.opp.pts / poss(t.opp), lgPPP - net / 200),
@@ -287,14 +287,17 @@ const teamMix = (t) => withTotals({
 
 // Tonight's lineup against the season's, for a team's `players` (their season
 // totals, lib/season-to-date.js playerTotals) less the ones in `out` (a Set
-// of names):
+// of names). `roster` is who tonight's lineup is drawn from when that isn't
+// the season's players: after a trade, the season's keep the one who left and
+// tonight's have the one who came.
 // { factor, mix, minutes } — the multiple on the team's offense, tonight's
 // shot distribution, and each available player's minutes ({ name: min }) —
 // or null without anyone's minutes to read.
-export function lineupFactor(players, out, lga, teamGames = 0) {
-  const played = (players || []).filter((p) => p.g > 0 && p.mp > 0);
+export function lineupFactor(players, out, lga, teamGames = 0, roster = players) {
+  const hasPlayed = (p) => p.g > 0 && p.mp > 0;
+  const played = (players || []).filter(hasPlayed);
   const gone = new Set([...(out || [])].map(key));
-  const tonight = expectedMinutes(played.filter((p) => !gone.has(key(p.name))), teamGames);
+  const tonight = expectedMinutes((roster || []).filter((p) => hasPlayed(p) && !gone.has(key(p.name))), teamGames);
   const total = played.reduce((s, p) => s + p.mp, 0);
   if (!tonight.length || !(total > 0)) return null;
   const season = lineupMix(played.map((p) => ({ p, min: 240 * p.mp / total })), lga);
