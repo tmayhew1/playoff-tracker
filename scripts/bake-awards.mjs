@@ -12,7 +12,7 @@
 // --- MVP --------------------------------------------------------------------------
 // A conditional logit on season VA+ (VA plus the D-rating term), on an 82-game
 // footing, over each season's MVP_FIELD best players plus anyone who drew a
-// vote (from 2023-24 on, only those who meet the 65-game rule), fit on every
+// vote (from 2023-24 on, only those eligible under the 65-game rule), fit on every
 // winner since 1980-81. VA+ beat plain VA held out a season at a time (real
 // MVP ranked #1 in 24 of 46 seasons against 22). Fitting to the full vote share
 // instead of the winner was tested too: with one input the order can't change,
@@ -109,9 +109,9 @@
 // -7.4 to -2.4 VA/G led the board before this rule). Every winner since 1985-86
 // cleared both.
 //
-// Enough games: from 2023-24 on, the league's own 65-game rule, or an MIP vote,
-// since a player voters could pick under 65 had been ruled eligible (Alperen
-// Sengun, 63 games in 2023-24). Before the rule, MIP_MIN_SHARE of the games of
+// Enough games: from 2023-24 on, the league's own 65-game rule (eligibleFor:
+// it lets in players ruled eligible on fewer, like Alperen Sengun on 63 in
+// 2023-24). Before the rule, MIP_MIN_SHARE of the games of
 // the season's leader. Winners have always played: the fewest is Ja Morant's 57
 // of 82 (70%) in 2021-22, then Jimmy Butler's 65 of 83 (78%), and 22 of 850
 // vote-getters fell under this cutoff. Held out a season at a time, against
@@ -203,6 +203,16 @@ function bestSeason(car, before = null) {
 // A player's share of an award's vote that season (0 for none), from the bake.
 const voteShare = (season, award) => new Map((VOTES[season]?.voting?.[award] || []).map((v) => [v.slug, v.share ?? 0]));
 const ruled = (season) => season >= AWARD_RULE_SINCE;
+// Who could win an award under the 65-game rule: anyone with the games, and
+// anyone under them that voters backed for an award the rule covers (MVP, MIP,
+// DPOY, All-NBA), since only players ruled eligible can be voted for. The count
+// here can fall short of the league's: appeals were upheld for Luka Doncic and
+// Cade Cunningham, and Victor Wembanyama won DPOY, all on 64 in 2025-26.
+const backed = Object.fromEntries(SEASONS.filter(ruled).map((s) => [s, new Set([
+  ...["mvp", "mip", "dpoy"].flatMap((a) => [...voteShare(s, a).keys()]),
+  ...Object.values(VOTES[s]?.allNba || {}).flat(),
+])]));
+const eligibleFor = (season) => (r) => !ruled(season) || r.g >= AWARD_MIN_GAMES || backed[season].has(r.slug);
 
 // --- Every season, projected the summer before ---------------------------------
 const bySeason = {};
@@ -229,9 +239,9 @@ for (const season of SEASONS.slice(1)) {
       eLine: line(q), aLine: line(a),
     };
   });
-  const maxG = Math.max(...out.map((r) => r.g)), voted = voteShare(season, "mip");
+  const maxG = Math.max(...out.map((r) => r.g)), eligible = eligibleFor(season);
   for (const r of out) {
-    r.qualified = ruled(season) ? r.g >= AWARD_MIN_GAMES || voted.has(r.slug) : r.g >= maxG * MIP_MIN_SHARE;
+    r.qualified = ruled(season) ? eligible(r) : r.g >= maxG * MIP_MIN_SHARE;
     r.eligible = r.qualified && r.actual > 0;
   }
   bySeason[season] = out;
@@ -367,7 +377,6 @@ for (const season of SEASONS) {
     return { slug: r.slug, name: r.name, team: r.team, g: r.g, vp, x: (vp * f) / 100, line: line(r) };
   }).sort((a, b) => b.x - a.x);
 }
-const eligibleFor = (season) => (r) => !ruled(season) || r.g >= AWARD_MIN_GAMES;
 
 // --- MVP ------------------------------------------------------------------------
 const mvpBy = {};

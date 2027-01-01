@@ -13,6 +13,11 @@ const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "app"
 const AWARDS = JSON.parse(fs.readFileSync(path.join(DATA, "awards.json"), "utf8"));
 const ODDS = JSON.parse(fs.readFileSync(path.join(DATA, "award-odds.json"), "utf8")).odds;
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DATA, f), "utf8"));
+// Under 65 games, only players voters backed for an award the rule covers count:
+// they had been ruled eligible.
+const VOTING = read("award-voting.json").seasons;
+const ruledEligible = (season, slug) => ["mvp", "mip", "dpoy"].some((a) => VOTING[season].voting[a]?.some((v) => v.slug === slug))
+  || Object.values(VOTING[season].allNba || {}).flat().includes(slug);
 const MIP = AWARDS.mip, MVP = AWARDS.mvp, ROY = AWARDS.roy, NBA = AWARDS.allnba, STAR = AWARDS.allstar;
 const col = (board, k) => board.fields.indexOf(k);
 const row = (i) => Object.fromEntries(MIP.fields.map((k, j) => [k, MIP.rows[i][j]]));
@@ -61,8 +66,7 @@ test("MIP odds only go to players with enough games, and every winner has them",
     const lead = Math.max(...read(`regular-season-${season}.json`).players.map((r) => r.g));
     for (const [i] of S.mip) {
       const r = row(i);
-      // Since the 65-game rule an MIP vote also counts: voters could only pick players ruled eligible.
-      if (season >= ruleSince) assert.ok(r.g >= minGames || r.vote > 0, `${season} ${r.name} ${r.g} G`);
+      if (season >= ruleSince) assert.ok(r.g >= minGames || ruledEligible(season, r.slug), `${season} ${r.name} ${r.g} G`);
       else assert.ok(r.g >= (lead - 1) * minShare - 0.01, `${season} ${r.name} ${r.g} of ${lead} G`);
     }
     if (S.winner) assert.ok(S.winner.mip, `${season} ${S.winner.name} left out`);
@@ -106,9 +110,17 @@ test("each season's MVP odds sum to one over the field, and its board is the ten
     assert.ok(last === 10 || last === S.winner.rank, `${season} last row is #${last}`);
     for (let k = 1; k < p.length; k++) assert.ok(p[k] <= p[k - 1] + 1e-9);
     if (S.winner) assert.equal(S.rows[S.ranks.indexOf(S.winner.rank)][at("slug")], S.winner.slug);
-    if (season >= MVP.model.ruleSince) for (const r of S.rows) assert.ok(r[at("g")] >= MVP.model.minGames, `${season} ${r[0]} under the games rule`);
+    if (season >= MVP.model.ruleSince) for (const r of S.rows) assert.ok(r[at("g")] >= MVP.model.minGames || ruledEligible(season, r[at("slug")]), `${season} ${r[0]} under the games rule`);
     if (S.winner) assert.equal(S.rows.find((r) => r[at("pick")] === "MVP")[at("slug")], S.winner.slug);
   }
+});
+
+test("players ruled eligible on 64 games are on the 2025-26 MVP board", () => {
+  const slugs = MVP.seasons["2025-26"].rows.map((r) => r[col(MVP, "slug")]);
+  for (const slug of ["wembavi01", "doncilu01", "cunnica01"]) assert.ok(slugs.includes(slug), slug);
+  // Anthony Edwards, 2025-26: short of 65 and no votes, so still off it.
+  const edwards = read("regular-season-2025-26.json").players.find((r) => r.slug === "edwaran01");
+  assert.ok(edwards.g < 65 && !slugs.includes("edwaran01"));
 });
 
 test("a card's odds match the boards, and Go → only points at a listed row", () => {
