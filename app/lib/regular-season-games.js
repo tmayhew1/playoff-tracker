@@ -60,6 +60,11 @@ export function playoffsBegun(season, date = new Date()) {
 const ET_DAY = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
 });
+
+// Whether a month's averages (components/month-averages.js) start open: once
+// the month is past its 15th, Eastern time, when enough has been played for
+// them to mean something. Every finished month qualifies. `key` is "YYYY-MM".
+export const averagesStartOpen = (key, date = new Date()) => ET_DAY.format(date) > `${key}-15`;
 export const etDate = (iso) => ET_DAY.format(new Date(iso));
 
 // Whether a month (YYYYMM) of the season can still gain finished games: it is
