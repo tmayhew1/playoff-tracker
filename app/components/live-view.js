@@ -429,7 +429,8 @@ export function GameCard({ g: feedGame, lgaFor, baselineSeason, lga: lgaIn, boxL
 // closes it; tapping the opponent's name and score in it swaps to the
 // opponent's card (`onSwap`).
 // `injuries` is the league's injury report (/api/injuries; null while it
-// loads, `players` null when it couldn't be read). With it the players split
+// loads, `players` null when it couldn't be read), with the teams' current
+// rosters, which `context` has placed the players on. With it the players split
 // into In and Out (the ones ruled out, faded), and the projection is
 // made for the players in on both sides: the score, and the shooting lines
 // of the tape, which are then the game's predicted ones rather than the
@@ -491,6 +492,11 @@ function PregameCard({ g, tri, lga, context, injuries, onClose, onSwap }) {
             <span className="truncate text-stone-400">{reportNote}</span>
           </div>
           <BoxscoreTable sections={sections} expandedKey={expanded} setExpandedKey={setExpanded} lga={lga} teams={{}} useTeamColor cat={cat} seasonSoFar={seasonSoFar} />
+          {injuries && !injuries.rosters && (
+            <div className="pt-2 text-[9px] leading-snug text-stone-400">
+              Current rosters unavailable, so players are listed with the team they last played for.
+            </div>
+          )}
           {ownShots && (
             <div className="pt-2 text-[9px] leading-snug text-stone-400">
               The score and the 2P, 3P and FT lines are projected for the players in{report ? "" : " (the full roster, without an injury report)"}; Def PPP, wTRB and POSS are the season so far.
@@ -670,11 +676,9 @@ export function LiveView({ onData, focus, onFocusHandled }) {
   }, [focus, data, focusGame, onFocusHandled]);
   // A tapped team's season so far, loaded the first time a card is tapped.
   const [picked, setPicked] = useState(false);
-  const context = useSeasonContext({
-    enabled: picked, season: seasonOf(), lga: data ? lgaFor(data.baselineSeason, "rs") : null,
-  });
-  // The injury report, with it: read when a card is first tapped and again
-  // every INJURY_POLL, so a card left open follows a late scratch.
+  // The injury report and the teams' current rosters, with it: read when a
+  // card is first tapped and again every INJURY_POLL, so a card left open
+  // follows a late scratch or a trade.
   const [injuries, setInjuries] = useState(null);
   useEffect(() => {
     if (!picked) return;
@@ -687,6 +691,9 @@ export function LiveView({ onData, focus, onFocusHandled }) {
     const id = setInterval(load, INJURY_POLL);
     return () => { cancelled = true; clearInterval(id); };
   }, [picked]);
+  const context = useSeasonContext({
+    enabled: picked, season: seasonOf(), lga: data ? lgaFor(data.baselineSeason, "rs") : null, rosters: injuries?.rosters || null,
+  });
   // The rest of the season's days, read once NBA Today first shows, to page
   // on past the live feed's next few.
   const [schedule, setSchedule] = useState(null);

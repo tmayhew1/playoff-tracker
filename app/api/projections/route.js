@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { normalizeName } from "../../lib/format";
 import { withTeamContext } from "../_lib/team-context";
 import { projectRookies, rookieClassNames } from "../_lib/rookies";
+import { ESPN, ESPN_TO_NBA, fetchEspnJson, liveRosters } from "../_lib/espn-rosters";
+import { joinRosters } from "../../lib/rosters";
 import { mergeInjuries, parseEspnInjuries, withInjuries } from "../../lib/injuries";
 import { lgaForSeason, valueAdd } from "../../scoring";
 import { seasonToDateWithFinals } from "../_lib/season-to-date";
@@ -41,79 +43,12 @@ const ESPN_REVALIDATE = 21600;
 // in-season weights were fit on finished games, and a game in progress would
 // swing the odds one way and back.
 
-const ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba";
-const ESPN_TO_NBA = { GS: "GSW", NO: "NOP", NY: "NYK", SA: "SAS", UTAH: "UTA", WSH: "WAS" };
 const MULTI = /^(TOT|\dTM)$/;
-
-async function fetchJson(url, timeoutMs = 5000) {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, { signal: ctrl.signal, next: { revalidate: ESPN_REVALIDATE } });
-    if (!res.ok) throw new Error(`${res.status}`);
-    return await res.json();
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-// { NBA tricode: [display names] } for all 30 teams, or null.
-async function liveRosters() {
-  try {
-    const list = await fetchJson(`${ESPN}/teams`);
-    const teams = (list?.sports?.[0]?.leagues?.[0]?.teams || []).map((t) => t.team).filter((t) => t?.id);
-    if (teams.length < 30) return null;
-    const out = {};
-    await Promise.all(teams.map(async (t) => {
-      const d = await fetchJson(`${ESPN}/teams/${t.id}/roster`);
-      const tri = ESPN_TO_NBA[t.abbreviation] || t.abbreviation;
-      out[tri] = (d?.athletes || []).map((a) => a.fullName || a.displayName).filter(Boolean);
-    }));
-    // A partial answer would quietly drop whole teams' players — all or nothing.
-    return Object.keys(out).length >= 30 && Object.values(out).every((r) => r.length) ? out : null;
-  } catch {
-    return null;
-  }
-}
-
-// Joins roster names to projected players: an exact normalized-name match
-// first, then for whoever is left, surname + first initial when that pair is
-// unique on both sides ("Nic Claxton" / "Nicolas Claxton"), never for a name
-// in `rookies` (this year's draft class and college players).
-function joinRosters(players, rosters, rookies = new Set()) {
-  const byName = new Map();
-  for (const [team, names] of Object.entries(rosters)) {
-    for (const n of names) byName.set(normalizeName(n), { team, name: n, used: false });
-  }
-  const teamOf = new Map();
-  for (const p of players) {
-    const hit = byName.get(normalizeName(p.name));
-    if (hit && !hit.used) { hit.used = true; teamOf.set(p.slug, hit.team); }
-  }
-  const loose = (n) => {
-    const parts = normalizeName(n).split(" ");
-    return parts.length > 1 ? `${parts[0][0]} ${parts.slice(1).join(" ")}` : null;
-  };
-  const count = (list, key) => list.reduce((m, x) => { const k = key(x); if (k) m.set(k, (m.get(k) || 0) + 1); return m; }, new Map());
-  const openRoster = [...byName.values()].filter((r) => !r.used && !rookies.has(normalizeName(r.name)));
-  const openPlayers = players.filter((p) => !teamOf.has(p.slug));
-  const rc = count(openRoster, (r) => loose(r.name)), pc = count(openPlayers, (p) => loose(p.name));
-  for (const p of openPlayers) {
-    const k = loose(p.name);
-    if (!k || rc.get(k) !== 1 || pc.get(k) !== 1) continue;
-    const r = openRoster.find((x) => loose(x.name) === k);
-    r.used = true;
-    teamOf.set(p.slug, r.team);
-  }
-  const unprojected = {};
-  for (const r of byName.values()) if (!r.used) (unprojected[r.team] ||= []).push(r.name);
-  return { teamOf, unprojected };
-}
 
 // ESPN's injury listings, parsed, or null when the feed can't be read.
 async function liveInjuries() {
   try {
-    return parseEspnInjuries(await fetchJson(`${ESPN}/injuries`));
+    return parseEspnInjuries(await fetchEspnJson(`${ESPN}/injuries`, ESPN_REVALIDATE));
   } catch {
     return null;
   }
@@ -200,7 +135,7 @@ export async function GET() {
     return Response.json({ error: "projection not baked — run npm run fit:projections" }, { status: 500 });
   }
   const [rosters, reported, live, awardModels, toDate, inSeasonModel, standings] = await Promise.all([
-    liveRosters(), readInjuries(), liveInjuries(), readAwardModels(), seasonToDateWithFinals(baked.season), readInSeasonModel(), liveStandings(),
+    liveRosters(ESPN_REVALIDATE), readInjuries(), liveInjuries(), readAwardModels(), seasonToDateWithFinals(baked.season), readInSeasonModel(), liveStandings(),
   ]);
   const curated = reported?.season === baked.season ? reported : null;
   let players, unprojected = {};

@@ -1,7 +1,8 @@
+import { ESPN, ESPN_TO_NBA, fetchEspnJson, liveRosters } from "../_lib/espn-rosters";
 import { parseEspnInjuryReport } from "../../lib/injuries";
 
 export const runtime = "nodejs";
-export const maxDuration = 10;
+export const maxDuration = 15;
 // The injury report moves through the day and again in the hours before a
 // tip; ten minutes keeps a pregame card current without a request a tap.
 export const revalidate = 600;
@@ -10,12 +11,13 @@ export const revalidate = 600;
 // is ruled out of tonight's games and who is listed but expected to play.
 // ESPN's injuries feed (lib/injuries.js parseEspnInjuryReport), each player
 // on his NBA tricode:
-//   { asOf, players: [{ name, team, out, status, injury, note, date }] }
+//   { asOf, players: [{ name, team, out, status, injury, note, date }], rosters }
 // When the feed can't be read `players` is null, and the card says the
 // report is unavailable rather than showing everyone as playing.
+// `rosters` is every team's players as of now ({ tricode: [names] }, null when
+// ESPN can't be read): a traded player isn't an injury, so the report alone
+// leaves him in for the team he last played for.
 
-const ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries";
-const ESPN_TO_NBA = { GS: "GSW", NO: "NOP", NY: "NYK", SA: "SAS", UTAH: "UTA", WSH: "WAS" };
 // The feed's team blocks are named in full; an entry without its athlete's
 // team abbreviation is placed by that name.
 const BY_NAME = {
@@ -28,21 +30,20 @@ const BY_NAME = {
   "Washington Wizards": "WAS",
 };
 
-export async function GET() {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 5000);
+async function injuryReport() {
   try {
-    const res = await fetch(ESPN, { signal: ctrl.signal, next: { revalidate } });
-    if (!res.ok) throw new Error(`ESPN ${res.status}`);
-    const players = parseEspnInjuryReport(await res.json()).map(({ teamName, team, ...p }) => ({
+    const players = parseEspnInjuryReport(await fetchEspnJson(`${ESPN}/injuries`, revalidate)).map(({ teamName, team, ...p }) => ({
       ...p, team: (team && (ESPN_TO_NBA[team] || team)) || BY_NAME[teamName] || null,
     }));
-    return Response.json({ asOf: new Date().toISOString(), players }, {
-      headers: { "Cache-Control": "public, s-maxage=600, stale-while-revalidate=1800" },
-    });
+    return { players };
   } catch (e) {
-    return Response.json({ asOf: new Date().toISOString(), players: null, error: e.message || "Injury report unavailable" }, {
-      headers: { "Cache-Control": "no-store" },
-    });
+    return { players: null, error: e.message || "Injury report unavailable" };
   }
+}
+
+export async function GET() {
+  const [report, rosters] = await Promise.all([injuryReport(), liveRosters(revalidate)]);
+  return Response.json({ asOf: new Date().toISOString(), ...report, rosters }, {
+    headers: { "Cache-Control": report.players && rosters ? "public, s-maxage=600, stale-while-revalidate=1800" : "no-store" },
+  });
 }
