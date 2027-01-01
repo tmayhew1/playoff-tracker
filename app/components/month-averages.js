@@ -34,11 +34,13 @@ const DEFAULT_DISPLAY = { view: null, category: null, rate: "perG" };
 // his season by month in the bars above to drill into a month. `onOpenGame({ date, team, name })`
 // opens a game from an open row's breakdown (its selected game's label) —
 // this month's, or another month's read from the chart.
-export function MonthAverages({ month, allMonths, lga, season, team = null, onTeam, focusName = null, focusCat = null, onFocusHandled = null, onOpenGame = null }) {
+//
+// `open` and `onOpenChange` are the month section's, which decides whether the
+// table starts open and carries that from month to month.
+export function MonthAverages({ month, allMonths, lga, season, team = null, onTeam, focusName = null, focusCat = null, onFocusHandled = null, onOpenGame = null, open, onOpenChange: setOpen }) {
   // Tap Player, then a name, to open that player's season in By Player.
   const arm = usePlayerArm();
   const year = month.key.slice(0, 4);
-  const [open, setOpen] = useState(false);
   const [boxes, setBoxes] = useState(() => peekBoxes(season, month));
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState(null);
@@ -275,7 +277,7 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
   useEffect(() => {
     if (!focusName) return;
     if (error) { onFocusHandled?.(); return; }
-    // Collapsed by default: a jump to a player opens the board, which loads it.
+    // A jump to a player opens the board if it's collapsed, which loads it.
     if (!rows) { setOpen(true); return; }
     const key = normalizeName(focusName);
     const hit = rows.find((r) => normalizeName(r.name) === key && (!team || r.team === team));
@@ -306,7 +308,9 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
     <div ref={rootRef} className="mb-3 border border-stone-300 bg-white">
       <div className="flex items-center gap-1.5 pr-2">
         <button
-          onClick={() => setOpen((o) => !o)}
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
           className="flex-1 min-w-0 px-2 py-1.5 text-[10px] uppercase tracking-widest text-stone-600 font-semibold flex items-center gap-1 text-left"
         >
           <span className="text-stone-400">{open ? "▾" : "▸"}</span>
@@ -332,7 +336,9 @@ export function MonthAverages({ month, allMonths, lga, season, team = null, onTe
       {open && (
         <div className="px-2 pb-2">
           {!rows && !error && (
-            <div className="py-2 text-[10px] text-stone-500 italic text-center">
+            // As tall as the top ten it gives way to, so the games below (and
+            // a jump that just scrolled to one) don't move when it loads.
+            <div className="min-h-[392px] flex items-center justify-center text-[10px] text-stone-500 italic text-center">
               {progress?.total ? `Loading box scores… ${progress.done} of ${progress.total}` : "Loading box scores…"}
             </div>
           )}
