@@ -7,7 +7,7 @@ import { PlayoffLeaderboard } from "./leaderboard";
 import { normalizeName, teamColor, teamInk, withAlpha } from "../lib/format";
 import { useSeasonLga } from "../lib/va-mode";
 import { buildScoped } from "../lib/fetch-cache";
-import { dayLabel, groupByDay, groupByMonth, playoffsBegun, seasonMonths, seasonOf } from "../lib/regular-season-games";
+import { averagesStartOpen, dayLabel, groupByDay, groupByMonth, playoffsBegun, seasonMonths, seasonOf } from "../lib/regular-season-games";
 import dynamic from "next/dynamic";
 import { useShareReport } from "../lib/share-state";
 import { LookAheadNavProvider } from "../lib/award-nav";
@@ -179,7 +179,8 @@ export function ExploreRoundSection({ roundKey, series, lga, season, jump = null
 // `pager` ({ prev, next, onStep, open, onOpenChange }) shows one month of the
 // season under way at a time: ‹ › step to the month before or after (as About
 // Last Night steps nights), and the open state is the pager's, so stepping
-// keeps the month open or shut as it was. `filter` ({ team, onTeam }) hands
+// keeps the month open or shut as it was. Its `avgOpen` / `onAvgOpenChange` do
+// the same for the month's averages. `filter` ({ team, onTeam }) hands
 // the team filter to the parent, so it too holds as the month changes.
 export function ExploreMonthSection({ month, allMonths, lga, season, focus: outerFocus = null, onFocusHandled: outerHandled = null, onOpenElsewhere = null, pager = null, filter = null }) {
   // A game opened from the month's own averages (a breakdown's selected game)
@@ -193,6 +194,14 @@ export function ExploreMonthSection({ month, allMonths, lga, season, focus: oute
   const [ownOpen, setOwnOpen] = useState(!!focus);
   const open = pager ? pager.open : ownOpen;
   const setOpen = pager ? pager.onOpenChange : setOwnOpen;
+  // The averages table: as the reader left it, otherwise open once the month
+  // is past its middle.
+  const [ownAvgOpen, setOwnAvgOpen] = useState(null);
+  const avgOpen = (pager ? pager.avgOpen : ownAvgOpen) ?? averagesStartOpen(month.key);
+  const setAvgOpen = pager ? pager.onAvgOpenChange : setOwnAvgOpen;
+  // Once seen open it stays open, so stepping on to a month still in its
+  // first half doesn't shut it.
+  useEffect(() => { if (open && avgOpen) setAvgOpen(true); }, [open, avgOpen, setAvgOpen]);
   // A shared team filter (`filter`: { team, onTeam }) outlives the section:
   // it holds as the pager steps and matches the season's leaderboard.
   const [ownTeam, setOwnTeam] = useState(null);
@@ -292,7 +301,7 @@ export function ExploreMonthSection({ month, allMonths, lga, season, focus: oute
           </>
         )}
       </h2>
-      {open && <MonthAverages month={month} allMonths={allMonths} lga={lga} season={season} team={team} onTeam={setTeam}
+      {open && <MonthAverages open={avgOpen} onOpenChange={setAvgOpen} month={month} allMonths={allMonths} lga={lga} season={season} team={team} onTeam={setTeam}
         focusName={focus?.recent && focusGameId ? focus.name : null} focusCat={focus?.recent ? focus.cat || null : null} onFocusHandled={avgHandled}
         onOpenGame={(f) => (f.date?.startsWith(month.key) ? setOwnFocus({ ...f }) : onOpenElsewhere?.(f))} />}
       {open && days.map((d) => (
@@ -436,8 +445,11 @@ export function RegularSeasonMonths({ season, lga, grouped = false, paged = fals
   // carried from month to month as the arrows step.
   const [pageKey, setPageKey] = useState(null);
   const [pageOpen, setPageOpen] = useState(false);
+  // The averages table, carried the same way; null until it has been open or
+  // been tapped, and the month's own date decides.
+  const [pageAvgOpen, setPageAvgOpen] = useState(null);
   const [pageTeam, setPageTeam] = useState(null);
-  useEffect(() => { setPageKey(null); setPageOpen(false); setPageTeam(null); }, [season]);
+  useEffect(() => { setPageKey(null); setPageOpen(false); setPageAvgOpen(null); setPageTeam(null); }, [season]);
   useEffect(() => { if (focusMonth) setPageKey(focusMonth.key); }, [focusMonth]);
   const onPageOpen = useCallback((o) => setPageOpen(o), []);
 
@@ -458,6 +470,8 @@ export function RegularSeasonMonths({ season, lga, grouped = false, paged = fals
       onStep: setPageKey,
       open: pageOpen,
       onOpenChange: onPageOpen,
+      avgOpen: pageAvgOpen,
+      onAvgOpenChange: setPageAvgOpen,
     };
   }
   const filter = onTeam ? { team, onTeam } : paged ? { team: pageTeam, onTeam: setPageTeam } : null;

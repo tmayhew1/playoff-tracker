@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  dayLabel, etDate, groupByDay, groupByMonth, monthMayChange, monthlyVA, monthTotals, parseScoreboard, seasonMonths,
+  averagesStartOpen, dayLabel, etDate, groupByDay, groupByMonth, monthMayChange, monthlyVA, monthTotals, parseScoreboard, seasonMonths,
 } from "../app/lib/regular-season-games.js";
 import { GET } from "../app/api/regular-season/games/route.js";
 import { GET as LINES } from "../app/api/regular-season/lines/route.js";
@@ -211,4 +211,13 @@ test("/api/regular-season/lines answers several games at once", async (t) => {
   assert.equal((await lines("?ids=abc")).status, 400);
   assert.equal((await lines("")).status, 400);
   assert.equal((await lines(`?ids=${Array.from({ length: 21 }, (_, i) => 401000000 + i).join(",")}`)).status, 400);
+});
+
+test("a month's averages start open once its 15th is over, Eastern", () => {
+  const at = (key, iso) => averagesStartOpen(key, new Date(iso));
+  assert.equal(at("2027-01", "2027-01-02T17:00:00Z"), false);
+  assert.equal(at("2027-01", "2027-01-16T04:30:00Z"), false); // still the 15th in New York
+  assert.equal(at("2027-01", "2027-01-16T05:30:00Z"), true);
+  assert.equal(at("2026-12", "2027-01-02T17:00:00Z"), true);
+  assert.equal(at("2016-02", "2027-01-02T17:00:00Z"), true);
 });
