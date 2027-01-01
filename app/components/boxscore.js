@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { TEAMS } from "../teams";
-import { LGA, valueAddByCategory } from "../scoring";
+import { LGA, valueAddByCategory, valueAddParts } from "../scoring";
 import { VABreakdown } from "./va-breakdown";
 import { fmtNum, normalizeName, ownerBadge, teamColor, teamInk, trimFixed, withAlpha } from "../lib/format";
 import { getSortedPlayers } from "../lib/players";
@@ -20,6 +20,8 @@ export const SHOT_CATS = {
   FT: { made: (p) => p.ftm || 0, att: (p) => p.fta || 0, va: "Free Throws" },
 };
 
+// Wider than a phone held upright, the row adds the boards' other columns:
+// efficiency (EFF, the three shooting categories' VA), steals and blocks.
 // Counts print whole in a game's box and to a tenth in a season's
 // per-game line (the pregame card's).
 // `outlined` lists teams whose badge goes white with a team-color outline
@@ -45,6 +47,7 @@ export function PlayerRow({ p, rowKey, isExpanded, onToggle, dimTeam, outlined, 
     : { backgroundColor: tc, color: "#fff", borderColor: tc };
   const c = cat && SHOT_CATS[cat];
   const v = c ? p.catVA : p.va;
+  const eff = c ? null : valueAddParts(p, lga).efficiency;
   return (
     <div className="border-b border-stone-100 last:border-0" data-row-key={rowKey}>
       <div className="relative overflow-hidden">
@@ -84,8 +87,11 @@ export function PlayerRow({ p, rowKey, isExpanded, onToggle, dimTeam, outlined, 
           <>
             <span className="tabular-nums text-stone-500 w-7 text-right">{Math.round(p.mp)}</span>
             <span className="tabular-nums font-bold text-stone-900 w-6 text-right">{trimFixed(p.pts, 1)}</span>
-            <span className="tabular-nums text-stone-600 w-5 text-right">{trimFixed(p.reb, 1)}</span>
-            <span className="tabular-nums text-stone-600 w-5 text-right">{trimFixed(p.ast, 1)}</span>
+            <span className={`hidden sm:block tabular-nums w-9 text-right ${eff < 0 ? "text-red-600" : "text-stone-600"}`}>{fmtNum(eff, 1)}</span>
+            <span className="tabular-nums text-stone-600 w-5 sm:w-7 text-right">{trimFixed(p.reb, 1)}</span>
+            <span className="tabular-nums text-stone-600 w-5 sm:w-7 text-right">{trimFixed(p.ast, 1)}</span>
+            <span className="hidden sm:block tabular-nums text-stone-600 w-7 text-right">{trimFixed(p.stl || 0, 1)}</span>
+            <span className="hidden sm:block tabular-nums text-stone-600 w-7 text-right">{trimFixed(p.blk || 0, 1)}</span>
           </>
         )}
         <span className={`tabular-nums w-8 text-right font-semibold ${v < 0 ? "text-red-600" : v > 0 ? "text-stone-900" : "text-stone-400"}`}>
@@ -167,8 +173,11 @@ export function BoxscoreTable({ rows: rowsIn, sections, expandedKey, setExpanded
         <>
           <span className="w-7 text-right">MIN</span>
           <span className="w-6 text-right">PTS</span>
-          <span className="w-5 text-right">REB</span>
-          <span className="w-5 text-right">AST</span>
+          <span className="hidden sm:block w-9 text-right">EFF</span>
+          <span className="w-5 sm:w-7 text-right">REB</span>
+          <span className="w-5 sm:w-7 text-right">AST</span>
+          <span className="hidden sm:block w-7 text-right">STL</span>
+          <span className="hidden sm:block w-7 text-right">BLK</span>
           <span className="w-8 text-right">VA</span>
         </>
       )}
