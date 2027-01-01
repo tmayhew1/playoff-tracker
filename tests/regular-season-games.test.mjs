@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  averagesStartOpen, dayLabel, etDate, groupByDay, groupByMonth, monthMayChange, monthlyVA, monthTotals, parseScoreboard, seasonMonths,
+  averagesStartOpen, dayLabel, etDate, groupByDay, groupByMonth, monthMayChange, monthProgress, monthlyVA, monthTotals, parseScoreboard, seasonMonths,
 } from "../app/lib/regular-season-games.js";
 import { GET } from "../app/api/regular-season/games/route.js";
 import { GET as LINES } from "../app/api/regular-season/lines/route.js";
@@ -133,6 +133,40 @@ test("/api/regular-season/games: tonight's month is asked again within the minut
   const res = await route(`?season=${season}&month=${month}`);
   assert.equal(res.status, 200);
   assert.match(res.headers.get("Cache-Control"), /s-maxage=60, stale-while-revalidate=60$/);
+});
+
+test("/api/regular-season/games: the month being played counts the games it has left", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2027-01-15T20:00:00Z") });
+  const later = (id, date, state, extra = {}) => {
+    const e = ev(id, date, "CLE", 0, "DET", 0, { completed: false, ...extra });
+    e.competitions[0].status.type.state = state;
+    return e;
+  };
+  const days = {
+    20270104: [ev("1", "2027-01-05T00:00Z", "LAL", 110, "BOS", 104), later("2", "2027-01-05T00:00Z", "post")], // 2: postponed
+    20270115: [later("3", "2027-01-15T19:00Z", "in"), later("4", "2027-01-16T00:00Z", "pre")],
+    20270120: [later("5", "2027-01-21T00:00Z", "pre"), later("6", "2027-01-21T00:00Z", "pre", { note: "NBA Cup Championship" })],
+  };
+  let lose = null;
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const day = url.slice(-8);
+    return day === lose ? new Response("", { status: 403 }) : new Response(JSON.stringify({ events: days[day] || [] }), { status: 200 });
+  });
+  const jan = await (await route("?season=2026-27&month=202701")).json();
+  assert.deepEqual(jan.games.map((g) => g.gameId), ["1"], "only finals are listed");
+  assert.equal(jan.total, 4, "the final, one on, one tonight, one next week");
+  lose = "20270120";
+  const short = await (await route("?season=2026-27&month=202701")).json();
+  assert.equal(short.total, null, "a lost day ahead withholds the total");
+  assert.deepEqual(short.errors, [], "but every final is in");
+  assert.equal((await (await route("?season=2026-27&month=202612")).json()).total, null, "a finished month needs none");
+});
+
+test("a month's progress: games played over games scheduled, whole once it's done", () => {
+  const games = Array.from({ length: 3 }, () => ({}));
+  assert.equal(monthProgress({ games, total: 12 }), 0.25);
+  assert.equal(monthProgress({ games, total: 2 }), 1);
+  assert.equal(monthProgress({ games, total: null }), 1);
 });
 
 // A stat line in the app's shape.

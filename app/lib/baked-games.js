@@ -31,7 +31,9 @@ const bakedMonth = (season, key) => bakedFile(season, key, unpackMonth);
 
 // The season's games: the baked index, plus a live read of the months the
 // bake hasn't reached. `liveMonth(yyyymm)` reads one month live and resolves
-// to { games, errors } (fetchSeasonMonth by default). Resolves to { games, errors }.
+// to { games, total, errors } (fetchSeasonMonth by default). Resolves to
+// { games, totals, errors }; `totals` holds the games scheduled in each month
+// still being played, by "YYYY-MM".
 export async function seasonGames(season, months, liveMonth = (m) => fetchSeasonMonth(season, m)) {
   const index = await bakedIndex(season);
   const thisMonth = new Date().toISOString().slice(0, 7).replace("-", "");
@@ -41,10 +43,11 @@ export async function seasonGames(season, months, liveMonth = (m) => fetchSeason
     live = months.filter((m) => m >= through && m <= thisMonth);
   }
   const errors = [];
+  const totals = {};
   const lists = await Promise.all(live.map((m) => liveMonth(m)
-    .then((d) => { errors.push(...(d.errors || [])); return d.games || []; })
+    .then((d) => { errors.push(...(d.errors || [])); if (d.total > 0) totals[`${m.slice(0, 4)}-${m.slice(4)}`] = d.total; return d.games || []; })
     .catch((e) => { errors.push(e.message || "Load failed"); return []; })));
-  return { games: [...(index?.games || []), ...lists.flat()], errors, baked: !!index };
+  return { games: [...(index?.games || []), ...lists.flat()], totals, errors, baked: !!index };
 }
 
 // One month of the season's finished games, read live
