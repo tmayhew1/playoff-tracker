@@ -5,9 +5,11 @@ import { fetchBakedJson } from "../lib/fetch-cache";
 import { normalizeName } from "../lib/format";
 import { buildScopePools } from "../lib/players";
 import { useRowLga, useUsgAdjIndex } from "../lib/va-mode";
+import { StripTabs } from "./ui/strip-tabs";
 import { VACategoryBreakdown } from "./va-breakdown";
 
-// One tile per regular season a player has played ("2025-26"), newest first;
+// One tile per regular season a player has played ("2025-26"), newest first,
+// on one line that scrolls sideways like NBA Today's days;
 // a tap opens that season's breakdown card — the same one By Player shows,
 // league context and all — right under the tiles. Used under a Look Ahead row.
 
@@ -48,18 +50,9 @@ export function SeasonTiles({ slug = null, name }) {
   const context = s ? { ...poolsFor(index), self: player, scope: "regular", season: s.season } : null;
   return (
     <div className="mt-1.5">
-      <div className="grid grid-cols-4 sm:grid-cols-6 gap-1">
-        {seasons.map((x) => {
-          const on = x.season === open;
-          return (
-            <button key={x.season} type="button" onClick={() => setOpen(on ? null : x.season)} aria-pressed={on}
-              title={`${x.season} · ${x.team} · ${x.gp} G`}
-              className={`min-h-8 border px-2 py-1 text-[10px] tabular-nums ${on ? "bg-stone-700 border-stone-700 text-white" : "bg-white border-stone-200 text-stone-600 hover:bg-stone-100"}`}>
-              {x.season}
-            </button>
-          );
-        })}
-      </div>
+      <StripTabs label="Seasons" fade="from-stone-50 via-stone-50/95" at={seasons.findIndex((x) => x.season === open)}
+        onPick={(i) => setOpen(seasons[i].season === open ? null : seasons[i].season)}
+        items={seasons.map((x) => ({ key: x.season, label: x.season, title: `${x.season} · ${x.team} · ${x.gp} G` }))} />
       {s && (
         <div className="mt-1 border border-stone-200">
           <VACategoryBreakdown key={s.season} player={s} lga={rowLga(s)} baseline="NBA" context={context} />
