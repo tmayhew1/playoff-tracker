@@ -1,4 +1,4 @@
-import { monthMayChange, parseScoreboard, seasonMonths } from "../../../lib/regular-season-games";
+import { countMonthGames, monthMayChange, parseScoreboard, seasonMonths } from "../../../lib/regular-season-games";
 
 export const runtime = "nodejs";
 export const maxDuration = 15;
@@ -21,11 +21,11 @@ const HEADERS = {
   Accept: "application/json, text/plain, */*",
 };
 
-async function fetchJsonOnce(url, timeoutMs) {
+async function fetchJsonOnce(url, timeoutMs, init) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { headers: HEADERS, signal: ctrl.signal, cache: "no-store" });
+    const res = await fetch(url, { headers: HEADERS, signal: ctrl.signal, ...init });
     if (!res.ok) {
       // ESPN's error body says what it objected to; keep the start of it.
       const why = (await res.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 120);
@@ -48,27 +48,26 @@ async function fetchJsonOnce(url, timeoutMs) {
 }
 
 // Same single retry /api/history gives ESPN's occasional 504s.
-async function fetchJson(url, timeoutMs = 6000) {
+async function fetchJson(url, init = { cache: "no-store" }, timeoutMs = 6000) {
   try {
-    return await fetchJsonOnce(url, timeoutMs);
+    return await fetchJsonOnce(url, timeoutMs, init);
   } catch (e) {
     if (!e.transient) throw e;
     await new Promise((r) => setTimeout(r, 600));
-    return await fetchJsonOnce(url, timeoutMs);
+    return await fetchJsonOnce(url, timeoutMs, init);
   }
 }
 
-// The month's days as YYYYMMDD, stopping at today: a day not yet played has
-// nothing finished to find.
+// The month's days as YYYYMMDD: those up to today, which can hold finished
+// games, and those still `ahead`, which only say how many are left to play.
 function monthDays(yyyymm) {
   const y = Number(yyyymm.slice(0, 4)), m = Number(yyyymm.slice(4));
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const out = [];
+  const days = [], ahead = [];
   for (let d = 1; d <= last; d++) {
-    if (Date.UTC(y, m - 1, d) > Date.now()) break;
-    out.push(`${yyyymm}${String(d).padStart(2, "0")}`);
+    (Date.UTC(y, m - 1, d) > Date.now() ? ahead : days).push(`${yyyymm}${String(d).padStart(2, "0")}`);
   }
-  return out;
+  return { days, ahead };
 }
 
 const dayUrl = (yyyymmdd) =>
@@ -88,12 +87,26 @@ export async function GET(req) {
   }
 
   const errors = [];
-  const days = monthDays(month);
-  const results = await Promise.all(days.map((day) =>
-    fetchJson(dayUrl(day))
-      .then((d) => parseScoreboard(d?.events))
-      .catch((e) => { errors.push(`${day}: ${e.message}`); return []; })));
-  const games = results.flat();
+  const finished = Date.now() >= Date.UTC(Number(season.slice(0, 4)) + 1, 6, 1);
+  const live = !finished && monthMayChange(month);
+  const { days, ahead } = monthDays(month);
+  // A month still being played also counts the games it has left, off the
+  // schedule of its days ahead (kept an hour; it seldom moves).
+  let aheadLost = false;
+  const [results, aheadResults] = await Promise.all([
+    Promise.all(days.map((day) =>
+      fetchJson(dayUrl(day))
+        .then((d) => d?.events || [])
+        .catch((e) => { errors.push(`${day}: ${e.message}`); return []; }))),
+    Promise.all((live && days.length ? ahead : []).map((day) =>
+      fetchJson(dayUrl(day), { next: { revalidate: 3600 } })
+        .then((d) => d?.events || [])
+        .catch(() => { aheadLost = true; return []; }))),
+  ]);
+  const games = parseScoreboard(results.flat());
+  // Null rather than short when a day didn't load: a low total would overstate
+  // how much of the month is done.
+  const total = live && !errors.length && !aheadLost ? countMonthGames([...results, ...aheadResults].flat()) : null;
   if (!games.length && errors.length) {
     return Response.json({ error: `espn scoreboard: ${errors.slice(0, 3).join("; ")}` }, { status: 502 });
   }
@@ -104,12 +117,10 @@ export async function GET(req) {
   // is asked again within the minute, with no long stale window: an hour (and
   // four more served stale) left a game that went final missing from the
   // month and from the players' recent games while the scoreboard showed it.
-  const finished = Date.now() >= Date.UTC(Number(season.slice(0, 4)) + 1, 6, 1);
-  const live = !finished && monthMayChange(month);
   const maxAge = live ? 60 : errors.length || !finished ? 3600 : 604800;
   const stale = live ? 60 : maxAge * 4;
   return Response.json(
-    { season, month, games, errors, source: "espn", fetchedAt: new Date().toISOString() },
+    { season, month, games, total, errors, source: "espn", fetchedAt: new Date().toISOString() },
     { headers: { "Cache-Control": `public, s-maxage=${maxAge}, stale-while-revalidate=${stale}` } },
   );
 }

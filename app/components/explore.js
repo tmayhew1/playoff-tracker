@@ -7,7 +7,7 @@ import { PlayoffLeaderboard } from "./leaderboard";
 import { normalizeName, teamColor, teamInk, withAlpha } from "../lib/format";
 import { useSeasonLga } from "../lib/va-mode";
 import { buildScoped } from "../lib/fetch-cache";
-import { averagesStartOpen, dayLabel, groupByDay, groupByMonth, playoffsBegun, seasonMonths, seasonOf } from "../lib/regular-season-games";
+import { averagesStartOpen, dayLabel, groupByDay, groupByMonth, monthProgress, playoffsBegun, seasonMonths, seasonOf } from "../lib/regular-season-games";
 import dynamic from "next/dynamic";
 import { useShareReport } from "../lib/share-state";
 import { LookAheadNavProvider } from "../lib/award-nav";
@@ -272,7 +272,10 @@ export function ExploreMonthSection({ month, allMonths, lga, season, focus: oute
     <div className="mb-3">
       {/* The heading holds the buttons, not the other way round: a heading
           inside a <button> is invalid, and assistive tech drops it. */}
-      <h2 className="mb-2 flex items-center border-b-2 border-stone-900">
+      <h2 className="relative mb-2 flex items-center border-b-2 border-stone-300">
+        {/* The rule under the month is as long as the share of its games
+            played: all the way across once the month is done. */}
+        <span className="absolute left-0 -bottom-0.5 h-0.5 bg-stone-900" style={{ width: `${monthProgress(month) * 100}%` }} aria-hidden />
         <div className="flex-1 min-w-0 flex items-baseline gap-3 pb-1.5">
           <button
             type="button"
@@ -282,7 +285,7 @@ export function ExploreMonthSection({ month, allMonths, lga, season, focus: oute
           >
             <span className="text-stone-400 text-[10px]" aria-hidden>{open ? "▾" : "▸"}</span>
             {month.label} {month.key.slice(0, 4)}
-            <span className="sr-only">, {open ? teamGames : month.games.length} games</span>
+            <span className="sr-only">, {open ? teamGames : month.games.length} games{monthProgress(month) < 1 ? `, ${Math.round(monthProgress(month) * 100)}% of the month played` : ""}</span>
           </button>
           {teamControl}
           {/* The rest of the bar opens and shuts the month too, as it did
@@ -405,10 +408,10 @@ export function RegularSeasonMonths({ season, lga, grouped = false, paged = fals
     setData(null);
     setError(null);
     seasonGames(season, seasonMonths(season))
-      .then(({ games, errors }) => {
+      .then(({ games, totals, errors }) => {
         if (cancelled) return;
         if (!games.length && errors.length) setError(errors[0]);
-        else setData({ season, months: groupByMonth(games), partial: errors.length > 0 });
+        else setData({ season, months: groupByMonth(games).map((m) => ({ ...m, total: totals[m.key] ?? null })), partial: errors.length > 0 });
       });
     return () => { cancelled = true; };
   }, [season]);

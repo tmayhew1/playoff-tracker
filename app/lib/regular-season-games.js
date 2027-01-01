@@ -103,11 +103,11 @@ export function parseScoreboard(events, { onSkip = null } = {}) {
       type: type ?? null, note: note || null, state: comp.status?.type?.state ?? ev.status?.type?.state ?? null,
     }, why);
     if (type != null ? type !== 2 : !!note) { skip(type != null ? `season type ${type}` : "note on a typeless event"); continue; }
-    if (!(comp.status?.type?.completed ?? ev.status?.type?.completed)) { skip("not final"); continue; }
     // The NBA Cup final is the one Cup game that doesn't count toward the
     // regular season; its earlier knockout rounds do.
     // (It was the In-Season Tournament in its first year, 2023-24.)
     if (/cup|in-season tournament/i.test(note) && /championship|\bfinal\b/i.test(note)) { skip("Cup final"); continue; }
+    if (!(comp.status?.type?.completed ?? ev.status?.type?.completed)) { skip("not final"); continue; }
     if (!Number.isFinite(hScore) || !Number.isFinite(aScore)) { skip("no score"); continue; }
     // ESPN carries phantom copies of some early-2000s games, marked final at
     // 0-0 beside the real one. No real game ends 0-0.
@@ -123,6 +123,22 @@ export function parseScoreboard(events, { onSkip = null } = {}) {
   }
   return out;
 }
+
+// How many regular-season games a month holds, played or not, off its days'
+// scoreboards: the finals plus those on now or still to tip. A postponed game
+// is neither (ESPN marks it over but not completed); it counts on its new date.
+export function countMonthGames(events) {
+  const ids = new Set();
+  for (const g of parseScoreboard(events, {
+    onSkip: (s, why) => { if (why === "not final" && (s.state === "pre" || s.state === "in")) ids.add(s.gameId); },
+  })) ids.add(g.gameId);
+  return ids.size;
+}
+
+// How much of a month has been played, 0 to 1. Only a month that can still
+// gain games carries a `total`; without one it is over, or its schedule didn't
+// load, and it reads as whole.
+export const monthProgress = (month) => (month.total > 0 ? Math.min(1, month.games.length / month.total) : 1);
 
 const byTime = (x, y) => x.gameDateTimeUTC.localeCompare(y.gameDateTimeUTC) || x.gameId.localeCompare(y.gameId);
 
