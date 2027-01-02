@@ -75,6 +75,8 @@ in the commit body.
 - **ESPN** (`site.api.espn.com`, `cdn.espn.com`): live scores, box scores and
   games final since the last bake. Also links to this season's highlight clips
   (`app/api/clips/`), which play on ESPN, never in the app.
+- **YouTube** (Data API, `YOUTUBE_API_KEY`): the NBA channel's videos of this
+  season's games (`app/api/videos/`), played in YouTube's own player.
 - **NBA.com / NBA CDN**: live feed, on-court data for the D Rating.
 - **Minutes**: ESPN reports whole minutes. Basketball-Reference's MM:SS
   replaces them once available, because VA is priced per minute.
