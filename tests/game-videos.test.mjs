@@ -84,3 +84,15 @@ test("without a key there are no videos, and nothing is asked", async () => {
   assert.deepEqual(await videosOn("2026-12-31"), []);
   if (key !== undefined) process.env.YOUTUBE_API_KEY = key;
 });
+
+test("a refusal carries YouTube's reason", async () => {
+  const { fetch } = globalThis, key = process.env.YOUTUBE_API_KEY;
+  process.env.YOUTUBE_API_KEY = "test-key";
+  globalThis.fetch = async () => Response.json({ error: { code: 403, errors: [{ reason: "quotaExceeded" }] } }, { status: 403 });
+  try {
+    await assert.rejects(videosOn("2026-12-31"), /^Error: youtube 403 quotaExceeded$/);
+  } finally {
+    globalThis.fetch = fetch;
+    if (key === undefined) delete process.env.YOUTUBE_API_KEY; else process.env.YOUTUBE_API_KEY = key;
+  }
+});

@@ -26,7 +26,12 @@ async function ask(path, params, revalidate) {
     signal: AbortSignal.timeout(8000),
     next: { revalidate },
   });
-  if (!res.ok) throw new Error(`youtube ${res.status}`);
+  if (!res.ok) {
+    // YouTube's own reason (a key not allowed this API, the day's limit
+    // spent) is what tells one refusal from another.
+    const why = await res.json().then((d) => d?.error?.details?.find((x) => x.reason)?.reason || d?.error?.errors?.[0]?.reason).catch(() => null);
+    throw new Error(`youtube ${res.status}${/^\w+$/.test(why || "") ? ` ${why}` : ""}`);
+  }
   return res.json();
 }
 
