@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { TEAMS } from "../teams";
 import { LGA, valueAddByCategory, valueAddParts } from "../scoring";
 import { VABreakdown } from "./va-breakdown";
+import { GameVideo, PinnedVideo, useGameVideo } from "./game-video";
 import { fmtNum, normalizeName, ownerBadge, teamColor, teamInk, trimFixed, withAlpha } from "../lib/format";
 import { getSortedPlayers } from "../lib/players";
 import { gameLeader } from "../lib/leader";
@@ -320,6 +321,15 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
 
   const isLive = liveGame?.gameStatus === 2;
   const isFinal = liveGame?.gameStatus === 3;
+  // The game's highlights, pinned to the top of the screen while `playing`
+  // (PinnedVideo), with the full box opened to scroll beneath.
+  const video = useGameVideo(liveGame, expanded || !!teamFilter || !!expandedPlayer);
+  const [playing, setPlaying] = useState(false);
+  const boxStartRef = useRef(null);
+  const toggleVideo = () => {
+    if (!playing) setExpanded(true);
+    setPlaying(!playing);
+  };
 
   // A live box follows the scoreboard, not a timer of its own: whatever
   // moves the score, clock, period or status (the parent's poll) reloads
@@ -568,6 +578,13 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
           </div>
         )}
       </button>
+
+      {video && <div className="px-2"><GameVideo open={playing} onToggle={toggleVideo} /></div>}
+      {video && playing && (
+        <PinnedVideo video={video} game={liveGame} onShut={() => setPlaying(false)} target={boxStartRef}
+          onScore={() => rootRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" })} />
+      )}
+      <div ref={boxStartRef} aria-hidden />
 
       {showTop5 && (
         <div className={`px-2 pb-2 border-t ${isLive ? "border-red-200" : "border-stone-200"}`}>
