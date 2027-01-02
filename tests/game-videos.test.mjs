@@ -1,4 +1,4 @@
-// The NBA's YouTube videos, put to games and players (app/lib/game-videos.js)
+// The NBA's YouTube videos, put to their games (app/lib/game-videos.js)
 // and read off the YouTube Data API (app/api/_lib/nba-videos.js). Titles are
 // the channel's own, from 31 December 2026.
 //
@@ -6,7 +6,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gameVideo, playerVideos, shortTitle, titleDate } from "../app/lib/game-videos.js";
+import { gameVideo, titleDate } from "../app/lib/game-videos.js";
 import { videosOn } from "../app/api/_lib/nba-videos.js";
 
 const D = " | December 31, 2026";
@@ -27,7 +27,6 @@ test("a title gives its game's date", () => {
   assert.equal(titleDate(TITLES[0]), "2026-12-31");
   assert.equal(titleDate(TITLES[7]), "2027-01-01");
   assert.equal(titleDate(TITLES[8]), null);
-  assert.equal(shortTitle(TITLES[5]), "Donovan Mitchell WENT OFF for 42 PTS vs Clippers");
 });
 
 test("a game gets its own full highlights, the standard cut first", () => {
@@ -36,12 +35,6 @@ test("a game gets its own full highlights, the standard cut first", () => {
   assert.equal(gameVideo(videos, "NYK", "PHX"), videos[2]);
   assert.equal(gameVideo(videos, "PHX", "NYK"), null);
   for (const t of ["TRAIL BLAZERS", "BLAZERS"]) assert.ok(gameVideo([{ title: `${t} at 76ERS | FULL GAME HIGHLIGHTS${D}` }], "POR", "PHI"), t);
-});
-
-test("a player gets the videos that name him in full", () => {
-  assert.deepEqual(playerVideos(videos, "Luka Doncic"), [videos[4]]);
-  assert.deepEqual(playerVideos(videos, "Austin Reaves"), [videos[4]]);
-  assert.deepEqual(playerVideos(videos, "Davion Mitchell"), []);
 });
 
 // The API's two answers, in the shapes its reference documents.

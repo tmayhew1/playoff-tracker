@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 
 // The NBA's YouTube videos of one date's games (/api/videos?date=YYYY-MM-DD,
-// Eastern): [{ id, title }], matched to games and players in
+// Eastern): [{ id, title }], matched to games in
 // app/lib/game-videos.js. This season's dates only, which also keeps a stray
 // request from spending the day's searches.
 export async function GET(req) {
