@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { TEAMS } from "../teams";
 import { LGA, valueAddByCategory, valueAddParts } from "../scoring";
 import { VABreakdown } from "./va-breakdown";
-import { GameVideo, PlayerClips, PlayerVideos, useGameClips, useGameVideos } from "./game-clips";
+import { GameVideo, PinnedVideo, isGameVideo, PlayerClips, PlayerVideos, useGameClips, useGameVideos } from "./game-clips";
 import { fmtNum, normalizeName, ownerBadge, teamColor, teamInk, trimFixed, withAlpha } from "../lib/format";
 import { getSortedPlayers } from "../lib/players";
 import { gameLeader } from "../lib/leader";
@@ -104,7 +104,7 @@ export function PlayerRow({ p, rowKey, isExpanded, onToggle, dimTeam, outlined, 
           final's Out). A game's own card is always the full By Category
           list, with no Basic toggle. */}
       {isExpanded && <VABreakdown p={p.totals || p} rates={!!p.totals} lga={lga} teams={teams} gameNumber={p.totals ? undefined : gameNumber} onPrev={onPrev} onNext={onNext} useTeamColor={useTeamColor} singleGame={singleGame && !p.totals} fullList={!p.totals} seasonSoFar={seasonSoFar} />}
-      {isExpanded && !p.totals && <PlayerVideos videos={videos} name={p.name} />}
+      {isExpanded && !p.totals && <PlayerVideos desk={videos} name={p.name} />}
       {isExpanded && !p.totals && <PlayerClips clips={clips} name={p.name} />}
     </div>
   );
@@ -118,7 +118,7 @@ export const rowKeyOf = (p, i) => `${p.team}-${p.name}-${i}`;
 // `cat` (a SHOT_CATS key) shows that category's columns, rows carrying
 // their `catVA`. `seasonSoFar` ({ scope, season }) hands each player's card
 // his season to date (see VABreakdown). `clips` are the game's ESPN clips
-// (useGameClips) and `videos` its date's NBA videos (useGameVideos), each
+// (useGameClips) and `videos` the banner's videoDesk of NBA videos, each
 // player's listed under his card.
 export function BoxscoreTable({ rows: rowsIn, sections, expandedKey, setExpandedKey, dimTeam, outlined, partitionOnCourt, lga = LGA, teams = TEAMS, gameNumber, gameNumberFor, useTeamColor, singleGame, cat, seasonSoFar, clips, videos }) {
   const rows = sections ? sections.flatMap((s) => s.rows) : rowsIn;
@@ -329,6 +329,20 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
   const isFinal = liveGame?.gameStatus === 3;
   const clips = useGameClips(liveGame, !!expandedPlayer);
   const videos = useGameVideos(liveGame, expanded || !!teamFilter || !!expandedPlayer);
+  // The video playing, { video, from }: it pins to the top of the screen
+  // (PinnedVideo). The game's own opens the full box to scroll beneath it; a
+  // player's comes up with his card.
+  const [playing, setPlaying] = useState(null);
+  const boxStartRef = useRef(null);
+  const videoDesk = {
+    list: videos,
+    openId: playing?.video.id ?? null,
+    toggle: (video, from) => {
+      if (playing?.video.id === video.id) { setPlaying(null); return; }
+      setPlaying({ video, from });
+      if (isGameVideo(video, liveGame)) setExpanded(true);
+    },
+  };
 
   // A live box follows the scoreboard, not a timer of its own: whatever
   // moves the score, clock, period or status (the parent's poll) reloads
@@ -579,13 +593,19 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
       </button>
 
       {isFinal && videos.length > 0 && (
-        <div className="px-2"><GameVideo videos={videos} game={liveGame} /></div>
+        <div className="px-2"><GameVideo desk={videoDesk} game={liveGame} /></div>
       )}
+      {playing && (
+        <PinnedVideo video={playing.video} game={liveGame} onShut={() => setPlaying(null)}
+          onScore={() => rootRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" })}
+          target={() => playing.from.closest("[data-row-key]") || boxStartRef.current} />
+      )}
+      <div ref={boxStartRef} aria-hidden />
 
       {showTop5 && (
         <div className={`px-2 pb-2 border-t ${isLive ? "border-red-200" : "border-stone-200"}`}>
           <div className="text-[9px] uppercase tracking-widest text-stone-500 py-1">Top 5 by Value Added</div>
-          <BoxscoreTable rows={top5} expandedKey={expandedPlayer} setExpandedKey={setExpandedPlayer} dimTeam={dimTeam} outlined={outlined} lga={lga} teams={teams} gameNumber={gameNumber} gameNumberFor={gameNumberFor} useTeamColor={useTeamColor} singleGame={singleGame} seasonSoFar={seasonSoFar} clips={clips} videos={videos} />
+          <BoxscoreTable rows={top5} expandedKey={expandedPlayer} setExpandedKey={setExpandedPlayer} dimTeam={dimTeam} outlined={outlined} lga={lga} teams={teams} gameNumber={gameNumber} gameNumberFor={gameNumberFor} useTeamColor={useTeamColor} singleGame={singleGame} seasonSoFar={seasonSoFar} clips={clips} videos={videoDesk} />
         </div>
       )}
 
@@ -596,7 +616,7 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
           {!box && !loading && !error && <div className="py-2 text-[10px] text-stone-500 italic text-center">No box score yet</div>}
           {box && teamPlayers.length > 0 && (
             <div className="mt-2">
-              <BoxscoreTable rows={teamPlayers} expandedKey={expandedPlayer} setExpandedKey={setExpandedPlayer} dimTeam={dimTeam} outlined={outlined} lga={lga} teams={teams} gameNumber={gameNumber} gameNumberFor={gameNumberFor} useTeamColor={useTeamColor} singleGame={singleGame} cat={teamCat} seasonSoFar={seasonSoFar} clips={clips} videos={videos}
+              <BoxscoreTable rows={teamPlayers} expandedKey={expandedPlayer} setExpandedKey={setExpandedPlayer} dimTeam={dimTeam} outlined={outlined} lga={lga} teams={teams} gameNumber={gameNumber} gameNumberFor={gameNumberFor} useTeamColor={useTeamColor} singleGame={singleGame} cat={teamCat} seasonSoFar={seasonSoFar} clips={clips} videos={videoDesk}
                 sections={teamOut?.length ? [
                   { label: null, rows: teamPlayers },
                   // A final can't tell a scratch from a coach's decision, so
@@ -617,7 +637,7 @@ function GameBanner({ teamOut, liveGame, gameLabel, dimTeam, staticBox, lga = LG
           {error && <div className="py-2 text-[10px] text-red-600 text-center">{error}</div>}
           {box && sortedPlayers.length > 0 && (
             <div className="mt-2">
-              <BoxscoreTable rows={sortedPlayers} expandedKey={expandedPlayer} setExpandedKey={setExpandedPlayer} dimTeam={dimTeam} outlined={outlined} partitionOnCourt={isLive} lga={lga} teams={teams} gameNumber={gameNumber} gameNumberFor={gameNumberFor} useTeamColor={useTeamColor} singleGame={singleGame} seasonSoFar={seasonSoFar} clips={clips} videos={videos} />
+              <BoxscoreTable rows={sortedPlayers} expandedKey={expandedPlayer} setExpandedKey={setExpandedPlayer} dimTeam={dimTeam} outlined={outlined} partitionOnCourt={isLive} lga={lga} teams={teams} gameNumber={gameNumber} gameNumberFor={gameNumberFor} useTeamColor={useTeamColor} singleGame={singleGame} seasonSoFar={seasonSoFar} clips={clips} videos={videoDesk} />
             </div>
           )}
           {box && sortedPlayers.length === 0 && (
