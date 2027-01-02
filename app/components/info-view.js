@@ -193,7 +193,7 @@ export function InfoView() {
 
       <section className="p-3 bg-white border border-stone-300 text-[10px] text-stone-400 leading-relaxed">
         <h2 className="headline text-stone-900 mb-2">Where the numbers come from</h2>
-        <p className="mb-1">Season, playoff and historical stats come from basketball-reference.com, college from sports-reference.com. Live scores and tonight&apos;s box scores come from ESPN and NBA.com. Once basketball-reference posts a game, its exact minutes replace ESPN&apos;s rounded ones, because VA is measured by the minute.</p>
+        <p className="mb-1">Season, playoff and historical stats come from basketball-reference.com, college from sports-reference.com. Live scores and tonight&apos;s box scores come from ESPN and NBA.com, and clip links open on ESPN. Once basketball-reference posts a game, its exact minutes replace ESPN&apos;s rounded ones, because VA is measured by the minute.</p>
         <p className="mb-1">Every morning a scheduled job saves the latest numbers into the app, so every figure can be traced back to its source. Box-score VA reaches back to 1979-80; shot zones and on-court defense start in 1996-97.</p>
         {status && (
           <p>

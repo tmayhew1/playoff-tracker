@@ -73,7 +73,8 @@ in the commit body.
   draft. Scraped by the R scripts in `scripts/R/`, throttled, with row-count
   and plausibility checks that fail loudly rather than write a bad season.
 - **ESPN** (`site.api.espn.com`, `cdn.espn.com`): live scores, box scores and
-  games final since the last bake.
+  games final since the last bake. Also links to this season's highlight clips
+  (`app/api/clips/`), which play on ESPN, never in the app.
 - **NBA.com / NBA CDN**: live feed, on-court data for the D Rating.
 - **Minutes**: ESPN reports whole minutes. Basketball-Reference's MM:SS
   replaces them once available, because VA is priced per minute.
